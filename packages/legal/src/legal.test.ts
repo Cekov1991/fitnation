@@ -58,3 +58,39 @@ describe('the privacy policy covers the nearby-gym location lookup', () => {
     expect(text(privacyPolicy.sections)).not.toContain('Precise location data');
   });
 });
+
+/**
+ * Subscriptions are live since October 2026 (App Store and Google Play,
+ * managed with RevenueCat), so the terms no longer say Fit Nation charges
+ * nothing, and the privacy policy names RevenueCat. The terms and the
+ * paywall's sentence (PaywallScreen) agree on the 24 hours.
+ */
+describe('the legal documents describe the subscriptions', () => {
+  const blocks = (doc: typeof privacyPolicy, id: string) =>
+    JSON.stringify(doc.sections.find(s => s.id === id)?.blocks ?? null);
+
+  it('the terms explain paying, renewing and cancelling, and no longer say it is free', () => {
+    const payments = blocks(termsOfService, 'payments');
+    expect(payments).not.toContain('We do not currently charge');
+    expect(payments).toContain('renews automatically');
+    expect(payments).toContain('at least 24 hours before the current period ends');
+    expect(payments).toContain('does not cancel it');
+    expect(blocks(termsOfService, 'third-party')).toContain('RevenueCat');
+  });
+
+  it('the privacy policy names RevenueCat and its transfer, and no longer says "if paid features are offered"', () => {
+    expect(blocks(privacyPolicy, 'data-sharing')).toContain('RevenueCat');
+    expect(blocks(privacyPolicy, 'international-transfers')).toContain('RevenueCat in the United States');
+    expect(JSON.stringify(privacyPolicy.sections)).not.toContain('If paid');
+  });
+
+  it('both texts name Laravel Cloud, and the privacy policy names every US provider\'s transfer and its safeguards', () => {
+    expect(blocks(privacyPolicy, 'data-sharing')).toContain('Laravel Cloud');
+    expect(blocks(termsOfService, 'third-party')).toContain('Laravel Cloud');
+    const transfers = blocks(privacyPolicy, 'international-transfers');
+    for (const provider of ['Laravel Cloud', 'Cloudflare', 'Sentry', 'Resend', 'Expo']) {
+      expect(transfers).toContain(provider);
+    }
+    expect(transfers).toContain('ask us for a copy of these safeguards');
+  });
+});

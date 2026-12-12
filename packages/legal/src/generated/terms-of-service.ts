@@ -7,7 +7,7 @@ import type { LegalDocument } from '../types';
 export const termsOfService: LegalDocument = {
   "slug": "terms-of-service",
   "title": "Terms of Service",
-  "lastUpdated": "August 23, 2026",
+  "lastUpdated": "December 12, 2026",
   "path": "/terms",
   "canonicalUrl": "https://joinfitnation.com/terms",
   "description": "The terms that govern your use of the Fit Nation platform, including health disclaimers and acceptable use.",
@@ -408,16 +408,122 @@ export const termsOfService: LegalDocument = {
           "kind": "p",
           "spans": [
             {
-              "text": "We do not currently charge end-users for the Platform. All user-facing features are accessible without payment at this time."
+              "text": "Using the Platform requires access, which you can get in one of these ways:"
             }
+          ]
+        },
+        {
+          "kind": "ul",
+          "items": [
+            [
+              {
+                "text": "Free trial for new accounts",
+                "bold": true
+              },
+              {
+                "text": " — a new account can use the Platform free for a limited period, shown in the app, with nothing to pay and nothing to cancel. When it ends, the app asks you to subscribe."
+              }
+            ],
+            [
+              {
+                "text": "Subscription",
+                "bold": true
+              },
+              {
+                "text": " — a monthly or yearly plan, bought in the mobile app through the Apple App Store or Google Play."
+              }
+            ],
+            [
+              {
+                "text": "Through a partner gym",
+                "bold": true
+              },
+              {
+                "text": " — some partner gyms cover their members' access, and others give their members a discount on a subscription."
+              }
+            ],
+            [
+              {
+                "text": "Complimentary access",
+                "bold": true
+              },
+              {
+                "text": " — access we may grant at our discretion, for the period we state."
+              }
+            ]
           ]
         },
         {
           "kind": "p",
           "spans": [
             {
-              "text": "Subscription, in-app purchase, or one-time-purchase features may be introduced in the future. If they are, we will update these Terms and present the updated terms to you before any purchase is required. Continued use after a paid feature becomes available and applicable billing terms are accepted constitutes agreement to those terms."
+              "text": "Subscriptions are sold and billed by Apple or Google, under their own terms, to the store account you buy with:"
             }
+          ]
+        },
+        {
+          "kind": "ul",
+          "items": [
+            [
+              {
+                "text": "The price, including any discount, is shown in the app before you buy. Taxes depend on your country."
+              }
+            ],
+            [
+              {
+                "text": "A subscription renews automatically at the end of each period unless you cancel it at least 24 hours before the current period ends.",
+                "bold": true
+              },
+              {
+                "text": " Your store account is charged for the next period within the 24 hours before it starts."
+              }
+            ],
+            [
+              {
+                "text": "You manage or cancel a subscription in your store account: on iPhone, in "
+              },
+              {
+                "text": "Settings → your name → Subscriptions",
+                "bold": true
+              },
+              {
+                "text": "; on Android, in the "
+              },
+              {
+                "text": "Google Play",
+                "bold": true
+              },
+              {
+                "text": " app, under "
+              },
+              {
+                "text": "Payments & subscriptions → Subscriptions",
+                "bold": true
+              },
+              {
+                "text": ". Deleting the app or your Fit Nation account does not cancel it."
+              }
+            ],
+            [
+              {
+                "text": "After you cancel, you keep access until the end of the period you have paid for."
+              }
+            ],
+            [
+              {
+                "text": "If a plan starts with a free trial from the store, it becomes a paid subscription when the trial ends, unless you cancel at least 24 hours before the trial ends."
+              }
+            ],
+            [
+              {
+                "text": "Refunds are handled by Apple or Google under their refund policies."
+              }
+            ],
+            [
+              {
+                "text": "We may change our prices. A new price applies from your next renewal, and Apple or Google tells you beforehand, as their rules require."
+              }
+            ]
           ]
         }
       ]
@@ -445,6 +551,15 @@ export const termsOfService: LegalDocument = {
               },
               {
                 "text": " — cloud hosting, database, and media file storage"
+              }
+            ],
+            [
+              {
+                "text": "Laravel Cloud",
+                "bold": true
+              },
+              {
+                "text": " — runs our servers and databases"
               }
             ],
             [
@@ -499,6 +614,15 @@ export const termsOfService: LegalDocument = {
               },
               {
                 "text": " — Android app distribution"
+              }
+            ],
+            [
+              {
+                "text": "RevenueCat",
+                "bold": true
+              },
+              {
+                "text": " — subscription management for purchases made through the App Store and Google Play"
               }
             ]
           ]
