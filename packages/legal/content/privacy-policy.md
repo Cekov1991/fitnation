@@ -1,6 +1,6 @@
 ---
 title: Privacy Policy
-lastUpdated: November 8, 2026
+lastUpdated: December 12, 2026
 path: /privacy
 canonicalUrl: https://joinfitnation.com/privacy
 description: How Fit Nation collects, uses, stores and protects your personal and training data.
@@ -22,6 +22,7 @@ Creating an account is required to access the Platform's core features. We colle
 - Email address
 - Password (stored as a cryptographic hash — we never store your plaintext password)
 - Partner identifier (used to apply the correct white-label branding)
+- Your access: a free trial, access through a partner gym, or a subscription with its plan, status, and renewal or end date. We never receive your payment details
 
 ### b. Fitness & Training Data
 
@@ -51,11 +52,10 @@ of a nearby-gym lookup — see [Location & Nearby Gyms](#location):
 
 ### e. What We Do NOT Collect
 
-- Payment card, bank account, or other financial account details. If paid
-  features are offered, purchases are processed by the Apple App Store or
-  Google Play; you provide your payment details directly to Apple or Google
-  under their own terms, and those details are never transmitted to or stored
-  by us
+- Payment card, bank account, or other financial account details.
+  Subscriptions are bought through the Apple App Store or Google Play; you
+  provide your payment details directly to Apple or Google under their own
+  terms, and those details are never transmitted to or stored by us
 - Location history or background location. If you allow it, your location is
   read momentarily in the foreground only to find nearby partner gyms and is
   never stored — see [Location & Nearby Gyms](#location)
@@ -90,6 +90,7 @@ We use your data to:
 - Generate personalised workout recommendations using our algorithmic workout generator
 - Track and display your training progress and performance metrics
 - Apply the correct partner branding to your experience
+- Manage your access to the Platform: your free trial, your subscription, or your access through a partner gym
 - Offer you nearby partner gyms, if you have enabled location (see [Location & Nearby Gyms](#location))
 - Send service-related communications (account verification, password reset, security alerts)
 - Improve Platform features, usability, and reliability
@@ -131,6 +132,7 @@ We share only the minimum necessary data with the following trusted service prov
 - **Resend** — transactional email delivery for verification, password reset, and security notifications; processes email addresses and message content for these purposes only
 - **Expo (expo.dev)** — over-the-air JavaScript bundle updates for the mobile app
 - **Apple App Store / Google Play** — app distribution; crash reports and device diagnostics are collected by these platforms under their own privacy policies, not by us
+- **RevenueCat** — manages subscriptions bought through the App Store and Google Play. It receives your Fit Nation account ID and your purchases from Apple or Google, never your payment details, and tells us your subscription status. RevenueCat is based in the United States (see [International Data Transfers](#international-transfers))
 
 All service providers are required to process data securely and in accordance with applicable data protection laws.
 
@@ -144,7 +146,7 @@ Aggregate analytics — such as the gym-wide member count and percentile ranking
 
 ## International Data Transfers {#international-transfers}
 
-Your data is primarily processed on Amazon Web Services infrastructure located in Frankfurt, Germany (AWS eu-central-1 region), which is within the European Economic Area (EEA). EU data protection standards apply to this processing.
+Your data is primarily processed on Amazon Web Services infrastructure located in Frankfurt, Germany (AWS eu-central-1 region), which is within the European Economic Area (EEA). EU data protection standards apply to this processing. Subscription records are also processed by RevenueCat in the United States, outside the EEA, under appropriate safeguards such as Standard Contractual Clauses.
 
 For users located outside the EEA, your data may be transferred to and processed in the EEA. By using the Platform, you consent to this transfer. We rely on the adequacy of the EEA's data protection framework and, where required, appropriate safeguards such as Standard Contractual Clauses.
 

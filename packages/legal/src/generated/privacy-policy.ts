@@ -7,7 +7,7 @@ import type { LegalDocument } from '../types';
 export const privacyPolicy: LegalDocument = {
   "slug": "privacy-policy",
   "title": "Privacy Policy",
-  "lastUpdated": "November 8, 2026",
+  "lastUpdated": "December 12, 2026",
   "path": "/privacy",
   "canonicalUrl": "https://joinfitnation.com/privacy",
   "description": "How Fit Nation collects, uses, stores and protects your personal and training data.",
@@ -74,6 +74,11 @@ export const privacyPolicy: LegalDocument = {
             [
               {
                 "text": "Partner identifier (used to apply the correct white-label branding)"
+              }
+            ],
+            [
+              {
+                "text": "Your access: a free trial, access through a partner gym, or a subscription with its plan, status, and renewal or end date. We never receive your payment details"
               }
             ]
           ]
@@ -211,7 +216,7 @@ export const privacyPolicy: LegalDocument = {
           "items": [
             [
               {
-                "text": "Payment card, bank account, or other financial account details. If paid features are offered, purchases are processed by the Apple App Store or Google Play; you provide your payment details directly to Apple or Google under their own terms, and those details are never transmitted to or stored by us"
+                "text": "Payment card, bank account, or other financial account details. Subscriptions are bought through the Apple App Store or Google Play; you provide your payment details directly to Apple or Google under their own terms, and those details are never transmitted to or stored by us"
               }
             ],
             [
@@ -332,6 +337,11 @@ export const privacyPolicy: LegalDocument = {
             [
               {
                 "text": "Apply the correct partner branding to your experience"
+              }
+            ],
+            [
+              {
+                "text": "Manage your access to the Platform: your free trial, your subscription, or your access through a partner gym"
               }
             ],
             [
@@ -573,6 +583,22 @@ export const privacyPolicy: LegalDocument = {
               {
                 "text": " — app distribution; crash reports and device diagnostics are collected by these platforms under their own privacy policies, not by us"
               }
+            ],
+            [
+              {
+                "text": "RevenueCat",
+                "bold": true
+              },
+              {
+                "text": " — manages subscriptions bought through the App Store and Google Play. It receives your Fit Nation account ID and your purchases from Apple or Google, never your payment details, and tells us your subscription status. RevenueCat is based in the United States (see "
+              },
+              {
+                "text": "International Data Transfers",
+                "href": "#international-transfers"
+              },
+              {
+                "text": ")"
+              }
             ]
           ]
         },
@@ -638,7 +664,7 @@ export const privacyPolicy: LegalDocument = {
           "kind": "p",
           "spans": [
             {
-              "text": "Your data is primarily processed on Amazon Web Services infrastructure located in Frankfurt, Germany (AWS eu-central-1 region), which is within the European Economic Area (EEA). EU data protection standards apply to this processing."
+              "text": "Your data is primarily processed on Amazon Web Services infrastructure located in Frankfurt, Germany (AWS eu-central-1 region), which is within the European Economic Area (EEA). EU data protection standards apply to this processing. Subscription records are also processed by RevenueCat in the United States, outside the EEA, under appropriate safeguards such as Standard Contractual Clauses."
             }
           ]
         },
