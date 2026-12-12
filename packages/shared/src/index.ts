@@ -4,7 +4,7 @@ export { initAuth, getAuthStorage, setOnUnauthorized, setOnSubscriptionRequired,
 export type { AuthStorage } from './auth'
 
 // API
-export { api, authApi, partnersApi, profileApi, onboardingApi, devicesApi, notificationSettingsApi, exercisesApi, muscleGroupsApi, categoriesApi, classificationsApi, metricsApi, plansApi, programsApi, routinesApi, templatesApi, plannerApi, sessionsApi, publicStationsApi } from './api'
+export { api, authApi, partnersApi, profileApi, onboardingApi, devicesApi, notificationSettingsApi, nutritionApi, exercisesApi, muscleGroupsApi, categoriesApi, classificationsApi, metricsApi, plansApi, programsApi, routinesApi, templatesApi, plannerApi, sessionsApi, publicStationsApi } from './api'
 
 // Types
 export type * from './types/api'

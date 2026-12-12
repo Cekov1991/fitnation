@@ -7,7 +7,7 @@ import type { LegalDocument } from '../types';
 export const termsOfService: LegalDocument = {
   "slug": "terms-of-service",
   "title": "Terms of Service",
-  "lastUpdated": "August 23, 2026",
+  "lastUpdated": "December 12, 2026",
   "path": "/terms",
   "canonicalUrl": "https://joinfitnation.com/terms",
   "description": "The terms that govern your use of the Fit Nation platform, including health disclaimers and acceptable use.",
@@ -65,6 +65,11 @@ export const termsOfService: LegalDocument = {
             [
               {
                 "text": "Workout session tracking and performance progress monitoring"
+              }
+            ],
+            [
+              {
+                "text": "Nutrition: a food, calorie and weight tracker with calorie and macro targets, inside the mobile app"
               }
             ],
             [
@@ -273,6 +278,14 @@ export const termsOfService: LegalDocument = {
               "text": "You are solely responsible for determining whether any activity is appropriate for you."
             }
           ]
+        },
+        {
+          "kind": "p",
+          "spans": [
+            {
+              "text": "The same applies to Nutrition. Its calorie and macro targets, and its estimates of the energy you burn, are general guidance, not medical or dietary advice. Consult a doctor or a registered dietitian before changing how you eat, especially if you have a medical condition or a history of eating disorders, or are pregnant or breastfeeding."
+            }
+          ]
         }
       ]
     },
@@ -400,8 +413,35 @@ export const termsOfService: LegalDocument = {
       ]
     },
     {
-      "id": "payments",
+      "id": "nutrition",
       "number": 9,
+      "title": "Nutrition Disclaimer",
+      "blocks": [
+        {
+          "kind": "p",
+          "spans": [
+            {
+              "text": "Nutrition works out calorie and macro targets from published formulas and the details you enter. They are informational and not prescriptive, and they may not suit every user or health condition."
+            }
+          ]
+        },
+        {
+          "kind": "p",
+          "spans": [
+            {
+              "text": "Scan label uses artificial intelligence",
+              "bold": true
+            },
+            {
+              "text": " (Claude, by Anthropic) to read the numbers on a food's nutrition label. It can misread a label, so check the numbers before you save the food. Fit Nation does not guarantee the accuracy of food data, targets, or scanned labels."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "payments",
+      "number": 10,
       "title": "Subscriptions & Payments",
       "blocks": [
         {
@@ -424,7 +464,7 @@ export const termsOfService: LegalDocument = {
     },
     {
       "id": "third-party",
-      "number": 10,
+      "number": 11,
       "title": "Third-Party Services",
       "blocks": [
         {
@@ -485,6 +525,15 @@ export const termsOfService: LegalDocument = {
             ],
             [
               {
+                "text": "Anthropic",
+                "bold": true
+              },
+              {
+                "text": " — reads nutrition labels for Nutrition's Scan label"
+              }
+            ],
+            [
+              {
                 "text": "Apple App Store",
                 "bold": true
               },
@@ -522,7 +571,7 @@ export const termsOfService: LegalDocument = {
     },
     {
       "id": "acceptable-use",
-      "number": 11,
+      "number": 12,
       "title": "Acceptable Use",
       "blocks": [
         {
@@ -585,7 +634,7 @@ export const termsOfService: LegalDocument = {
     },
     {
       "id": "ip",
-      "number": 12,
+      "number": 13,
       "title": "Intellectual Property",
       "blocks": [
         {
@@ -623,7 +672,7 @@ export const termsOfService: LegalDocument = {
     },
     {
       "id": "ugc",
-      "number": 13,
+      "number": 14,
       "title": "User-Generated Content",
       "blocks": [
         {
@@ -661,7 +710,7 @@ export const termsOfService: LegalDocument = {
     },
     {
       "id": "privacy",
-      "number": 14,
+      "number": 15,
       "title": "Data & Privacy",
       "blocks": [
         {
@@ -683,7 +732,7 @@ export const termsOfService: LegalDocument = {
     },
     {
       "id": "availability",
-      "number": 15,
+      "number": 16,
       "title": "Availability & Service Interruptions",
       "blocks": [
         {
@@ -706,7 +755,7 @@ export const termsOfService: LegalDocument = {
     },
     {
       "id": "warranties",
-      "number": 16,
+      "number": 17,
       "title": "Disclaimer of Warranties",
       "blocks": [
         {
@@ -741,7 +790,7 @@ export const termsOfService: LegalDocument = {
     },
     {
       "id": "liability",
-      "number": 17,
+      "number": 18,
       "title": "Limitation of Liability",
       "blocks": [
         {
@@ -779,7 +828,7 @@ export const termsOfService: LegalDocument = {
     },
     {
       "id": "termination",
-      "number": 18,
+      "number": 19,
       "title": "Account Suspension and Termination",
       "blocks": [
         {
@@ -818,7 +867,7 @@ export const termsOfService: LegalDocument = {
     },
     {
       "id": "indemnification",
-      "number": 19,
+      "number": 20,
       "title": "Indemnification",
       "blocks": [
         {
@@ -853,7 +902,7 @@ export const termsOfService: LegalDocument = {
     },
     {
       "id": "force-majeure",
-      "number": 20,
+      "number": 21,
       "title": "Force Majeure",
       "blocks": [
         {
@@ -868,7 +917,7 @@ export const termsOfService: LegalDocument = {
     },
     {
       "id": "governing-law",
-      "number": 21,
+      "number": 22,
       "title": "Governing Law",
       "blocks": [
         {
@@ -883,7 +932,7 @@ export const termsOfService: LegalDocument = {
     },
     {
       "id": "severability",
-      "number": 22,
+      "number": 23,
       "title": "Severability",
       "blocks": [
         {
@@ -898,7 +947,7 @@ export const termsOfService: LegalDocument = {
     },
     {
       "id": "entire-agreement",
-      "number": 23,
+      "number": 24,
       "title": "Entire Agreement",
       "blocks": [
         {
@@ -913,7 +962,7 @@ export const termsOfService: LegalDocument = {
     },
     {
       "id": "changes",
-      "number": 24,
+      "number": 25,
       "title": "Changes to These Terms",
       "blocks": [
         {

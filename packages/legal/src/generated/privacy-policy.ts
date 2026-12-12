@@ -7,7 +7,7 @@ import type { LegalDocument } from '../types';
 export const privacyPolicy: LegalDocument = {
   "slug": "privacy-policy",
   "title": "Privacy Policy",
-  "lastUpdated": "November 8, 2026",
+  "lastUpdated": "December 12, 2026",
   "path": "/privacy",
   "canonicalUrl": "https://joinfitnation.com/privacy",
   "description": "How Fit Nation collects, uses, stores and protects your personal and training data.",
@@ -136,7 +136,60 @@ export const privacyPolicy: LegalDocument = {
           "kind": "h3",
           "spans": [
             {
-              "text": "c. Technical & Usage Data"
+              "text": "c. Nutrition Data"
+            }
+          ]
+        },
+        {
+          "kind": "p",
+          "spans": [
+            {
+              "text": "Collected only if you use Nutrition, the food and weight tracker inside the app — see "
+            },
+            {
+              "text": "Nutrition",
+              "href": "#nutrition"
+            },
+            {
+              "text": ". Like your fitness data, it may qualify as health data, and we process it only with your explicit consent and solely to provide Nutrition:"
+            }
+          ]
+        },
+        {
+          "kind": "ul",
+          "items": [
+            [
+              {
+                "text": "Sex, birth date, height, weight and goal weight"
+              }
+            ],
+            [
+              {
+                "text": "Weigh-ins and waist measurements"
+              }
+            ],
+            [
+              {
+                "text": "The foods you log, with their amounts and meals, the foods you create, and your meal plans"
+              }
+            ],
+            [
+              {
+                "text": "Your calorie and macro targets, steps, and gym sessions"
+              }
+            ],
+            [
+              {
+                "text": "Photos of nutrition labels, when you use Scan label (read once and never stored)"
+              }
+            ]
+          ]
+        },
+        {
+          "kind": "h3",
+          "spans": [
+            {
+              "text": "d. Technical & Usage Data"
             }
           ]
         },
@@ -169,7 +222,7 @@ export const privacyPolicy: LegalDocument = {
           "kind": "h3",
           "spans": [
             {
-              "text": "d. Location Data"
+              "text": "e. Location Data"
             }
           ]
         },
@@ -202,7 +255,7 @@ export const privacyPolicy: LegalDocument = {
           "kind": "h3",
           "spans": [
             {
-              "text": "e. What We Do NOT Collect"
+              "text": "f. What We Do NOT Collect"
             }
           ]
         },
@@ -299,8 +352,54 @@ export const privacyPolicy: LegalDocument = {
       ]
     },
     {
-      "id": "how-we-use",
+      "id": "nutrition",
       "number": 3,
+      "title": "Nutrition",
+      "blocks": [
+        {
+          "kind": "p",
+          "spans": [
+            {
+              "text": "Nutrition is a food, calorie and weight tracker that opens inside the Fit Nation mobile app. It is part of the Platform and covered by this Privacy Policy, and its data is kept in its own database on our servers in Frankfurt, Germany. The first time you open it, we create its account from your Fit Nation account: your name, your email address and, from your profile, your gender, height, weight, fitness goal and workout length, which fill in its first screens so you don't type them again."
+            }
+          ]
+        },
+        {
+          "kind": "ul",
+          "items": [
+            [
+              {
+                "text": "Scan label",
+                "bold": true
+              },
+              {
+                "text": " reads the nutrition table on a food's pack from a photo you take or choose. The photo is sent to Anthropic, whose artificial intelligence model, Claude, reads the numbers (see "
+              },
+              {
+                "text": "Data Sharing & Third Parties",
+                "href": "#data-sharing"
+              },
+              {
+                "text": "). We don't store the photo, and you check the numbers before you save the food."
+              }
+            ],
+            [
+              {
+                "text": "Nutrition keeps you signed in with a login cookie and a security cookie that protects against forged requests, in a private browser view inside the app. Neither is used for tracking, and the login ends after 2 hours without use."
+              }
+            ],
+            [
+              {
+                "text": "When you delete your Fit Nation account, your Nutrition account and all its data are deleted too."
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "how-we-use",
+      "number": 4,
       "title": "How We Use Your Information",
       "blocks": [
         {
@@ -348,6 +447,18 @@ export const privacyPolicy: LegalDocument = {
             ],
             [
               {
+                "text": "Provide Nutrition: work out your calorie and macro targets, track your food, weight and progress, and read the nutrition labels you scan (see "
+              },
+              {
+                "text": "Nutrition",
+                "href": "#nutrition"
+              },
+              {
+                "text": ")"
+              }
+            ],
+            [
+              {
                 "text": "Send service-related communications (account verification, password reset, security alerts)"
               }
             ],
@@ -380,7 +491,7 @@ export const privacyPolicy: LegalDocument = {
     },
     {
       "id": "legal-basis",
-      "number": 4,
+      "number": 5,
       "title": "Legal Basis for Processing",
       "blocks": [
         {
@@ -409,7 +520,7 @@ export const privacyPolicy: LegalDocument = {
                 "bold": true
               },
               {
-                "text": " — for health-related fitness data (special category data under GDPR Article 9)"
+                "text": " — for health-related fitness and nutrition data (special category data under GDPR Article 9)"
               }
             ],
             [
@@ -451,18 +562,25 @@ export const privacyPolicy: LegalDocument = {
     },
     {
       "id": "workout-generator",
-      "number": 5,
+      "number": 6,
       "title": "Workout Generator & Data Processing",
       "blocks": [
         {
           "kind": "p",
           "spans": [
             {
-              "text": "We do not use artificial intelligence.",
+              "text": "The workout generator does not use artificial intelligence.",
               "bold": true
             },
             {
-              "text": " Workout recommendations on the Platform are produced by a deterministic algorithm that applies a set of rules and logic to the fitness profile data you provide (goal, experience, training days, workout duration)."
+              "text": " Workout recommendations on the Platform are produced by a deterministic algorithm that applies a set of rules and logic to the fitness profile data you provide (goal, experience, training days, workout duration). The only artificial intelligence on the Platform is Nutrition's Scan label, which reads the numbers on a nutrition label (see "
+            },
+            {
+              "text": "Nutrition",
+              "href": "#nutrition"
+            },
+            {
+              "text": ")."
             }
           ]
         },
@@ -506,7 +624,7 @@ export const privacyPolicy: LegalDocument = {
     },
     {
       "id": "data-sharing",
-      "number": 6,
+      "number": 7,
       "title": "Data Sharing & Third Parties",
       "blocks": [
         {
@@ -567,6 +685,22 @@ export const privacyPolicy: LegalDocument = {
             ],
             [
               {
+                "text": "Anthropic",
+                "bold": true
+              },
+              {
+                "text": " — reads the nutrition label in a photo when you use Scan label in Nutrition, with its artificial intelligence model Claude. It receives only the photo, uses it only to answer that request, and does not use it to train its models. Anthropic is based in the United States (see "
+              },
+              {
+                "text": "International Data Transfers",
+                "href": "#international-transfers"
+              },
+              {
+                "text": ")"
+              }
+            ],
+            [
+              {
                 "text": "Apple App Store / Google Play",
                 "bold": true
               },
@@ -603,7 +737,7 @@ export const privacyPolicy: LegalDocument = {
               "bold": true
             },
             {
-              "text": ". They cannot see your fitness profile, workout history, set logs, performance metrics, personal records, or any other training data."
+              "text": ". They cannot see your fitness profile, workout history, set logs, performance metrics, personal records, Nutrition data, or any other training data."
             }
           ]
         },
@@ -631,7 +765,7 @@ export const privacyPolicy: LegalDocument = {
     },
     {
       "id": "international-transfers",
-      "number": 7,
+      "number": 8,
       "title": "International Data Transfers",
       "blocks": [
         {
@@ -649,12 +783,20 @@ export const privacyPolicy: LegalDocument = {
               "text": "For users located outside the EEA, your data may be transferred to and processed in the EEA. By using the Platform, you consent to this transfer. We rely on the adequacy of the EEA's data protection framework and, where required, appropriate safeguards such as Standard Contractual Clauses."
             }
           ]
+        },
+        {
+          "kind": "p",
+          "spans": [
+            {
+              "text": "When you use Scan label in Nutrition, the photo of the label is sent to Anthropic in the United States, outside the EEA. This transfer relies on appropriate safeguards such as Standard Contractual Clauses."
+            }
+          ]
         }
       ]
     },
     {
       "id": "storage",
-      "number": 8,
+      "number": 9,
       "title": "Browser Storage & Authentication",
       "blocks": [
         {
@@ -699,6 +841,15 @@ export const privacyPolicy: LegalDocument = {
               {
                 "text": ", a secure encrypted storage layer on your device."
               }
+            ],
+            [
+              {
+                "text": "Nutrition",
+                "bold": true
+              },
+              {
+                "text": " — inside the mobile app, Nutrition keeps you signed in with a login cookie and a security cookie against forged requests, in a private browser view. Its login ends after 2 hours without use."
+              }
             ]
           ]
         },
@@ -714,7 +865,7 @@ export const privacyPolicy: LegalDocument = {
     },
     {
       "id": "security",
-      "number": 9,
+      "number": 10,
       "title": "Data Storage & Security",
       "blocks": [
         {
@@ -770,7 +921,7 @@ export const privacyPolicy: LegalDocument = {
     },
     {
       "id": "retention",
-      "number": 10,
+      "number": 11,
       "title": "Data Retention",
       "blocks": [
         {
@@ -808,7 +959,7 @@ export const privacyPolicy: LegalDocument = {
     },
     {
       "id": "your-rights",
-      "number": 11,
+      "number": 12,
       "title": "Your Rights",
       "blocks": [
         {
@@ -914,28 +1065,28 @@ export const privacyPolicy: LegalDocument = {
     },
     {
       "id": "account-deletion",
-      "number": 12,
+      "number": 13,
       "title": "Account Deletion",
       "blocks": [
         {
           "kind": "p",
           "spans": [
             {
-              "text": "You can delete your account at any time from your "
+              "text": "You can delete your account at any time: in the app, under "
+            },
+            {
+              "text": "Profile → Account → Delete account",
+              "bold": true
+            },
+            {
+              "text": ", where you confirm by typing DELETE; on the website, at the bottom of your "
             },
             {
               "text": "Profile",
               "bold": true
             },
             {
-              "text": " screen — scroll to the bottom and tap "
-            },
-            {
-              "text": "Delete account",
-              "bold": true
-            },
-            {
-              "text": ". You will be asked to confirm your password. Upon deletion:"
+              "text": " page. Upon deletion:"
             }
           ]
         },
@@ -962,6 +1113,11 @@ export const privacyPolicy: LegalDocument = {
               },
               {
                 "text": " to power aggregate Platform analytics such as gym-wide member counts and percentile rankings."
+              }
+            ],
+            [
+              {
+                "text": "Your Nutrition account and all its data (food logs, meal plans, weigh-ins and the rest) are permanently deleted, not anonymised."
               }
             ],
             [
@@ -995,7 +1151,7 @@ export const privacyPolicy: LegalDocument = {
     },
     {
       "id": "children",
-      "number": 13,
+      "number": 14,
       "title": "Children's Privacy",
       "blocks": [
         {
@@ -1025,7 +1181,7 @@ export const privacyPolicy: LegalDocument = {
     },
     {
       "id": "marketing",
-      "number": 14,
+      "number": 15,
       "title": "Marketing & Communications",
       "blocks": [
         {
@@ -1068,7 +1224,7 @@ export const privacyPolicy: LegalDocument = {
     },
     {
       "id": "breach",
-      "number": 15,
+      "number": 16,
       "title": "Data Breach Notification",
       "blocks": [
         {
@@ -1083,7 +1239,7 @@ export const privacyPolicy: LegalDocument = {
     },
     {
       "id": "governing-law",
-      "number": 16,
+      "number": 17,
       "title": "Governing Law",
       "blocks": [
         {
@@ -1098,7 +1254,7 @@ export const privacyPolicy: LegalDocument = {
     },
     {
       "id": "controller",
-      "number": 17,
+      "number": 18,
       "title": "Data Controller & Contact",
       "blocks": [
         {
@@ -1151,7 +1307,7 @@ export const privacyPolicy: LegalDocument = {
     },
     {
       "id": "acceptance",
-      "number": 18,
+      "number": 19,
       "title": "Acceptance",
       "blocks": [
         {

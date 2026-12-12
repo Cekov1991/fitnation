@@ -58,3 +58,37 @@ describe('the privacy policy covers the nearby-gym location lookup', () => {
     expect(text(privacyPolicy.sections)).not.toContain('Precise location data');
   });
 });
+
+/**
+ * App #113: Nutrition (Deficit, opened inside the app) is part of the Platform
+ * under this policy, with Stefan as its data controller (decided 2026-12-11).
+ * So the policy names its data, Anthropic (Claude reads Scan label photos) and
+ * that transfer outside the EEA, and its deletion with the account, and it no
+ * longer says the Platform uses no artificial intelligence at all.
+ */
+describe('the legal documents cover Nutrition', () => {
+  const blocks = (doc: typeof privacyPolicy, id: string) =>
+    JSON.stringify(doc.sections.find(s => s.id === id)?.blocks ?? null);
+
+  it('has a #nutrition section: Scan label, Anthropic, and deletion with the account', () => {
+    const body = blocks(privacyPolicy, 'nutrition');
+    expect(body).toContain('Scan label');
+    expect(body).toContain('Anthropic');
+    expect(body).toMatch(/delete your Fit Nation account, your Nutrition account and all its data are deleted/);
+  });
+
+  it('names Anthropic as a service provider, and the transfer outside the EEA', () => {
+    expect(blocks(privacyPolicy, 'data-sharing')).toContain('Anthropic');
+    expect(blocks(privacyPolicy, 'international-transfers')).toMatch(/Anthropic in the United States, outside the EEA/);
+  });
+
+  it('limits "no artificial intelligence" to the workout generator', () => {
+    expect(JSON.stringify(privacyPolicy.sections)).not.toContain('We do not use artificial intelligence.');
+    expect(blocks(privacyPolicy, 'workout-generator')).toContain('The workout generator does not use artificial intelligence.');
+  });
+
+  it('the terms disclaim Nutrition and Scan label, and list Anthropic', () => {
+    expect(blocks(termsOfService, 'nutrition')).toContain('Scan label uses artificial intelligence');
+    expect(blocks(termsOfService, 'third-party')).toContain('Anthropic');
+  });
+});

@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { authApi, profileApi, onboardingApi, devicesApi, notificationSettingsApi, plansApi, programsApi, routinesApi, templatesApi, exercisesApi, sessionsApi, metricsApi, plannerApi, muscleGroupsApi, categoriesApi, classificationsApi, partnersApi, publicStationsApi } from '../api';
+import { authApi, profileApi, onboardingApi, devicesApi, notificationSettingsApi, nutritionApi, plansApi, programsApi, routinesApi, templatesApi, exercisesApi, sessionsApi, metricsApi, plannerApi, muscleGroupsApi, categoriesApi, classificationsApi, partnersApi, publicStationsApi } from '../api';
 import { getAuthStorage, AUTH_TOKEN_KEY } from '../auth';
 import { failureOf } from '../http';
 import type {
@@ -114,6 +114,32 @@ export function useUpdateNotificationSettings() {
     onSuccess: response => {
       queryClient.setQueryData(queryKeys.profile.all(), response.user);
     }
+  });
+}
+
+// ============================================================================
+// NUTRITION HOOKS
+// ============================================================================
+
+/**
+ * Asks for Deficit's one-time login link (backend #160). A mutation, not a
+ * query: each link works once, so none is ever cached. `silent`: the Nutrition
+ * screen shows its own error, not the global toast. A 403 here is
+ * `nutrition_unavailable` (the subscription gate's 403 is its own kind): the
+ * member can't open it any more, so the profile is refetched and the Profile
+ * tab stops offering the row.
+ */
+export function useOpenNutrition() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => nutritionApi.open(),
+    meta: { silent: true },
+    onError: error => {
+      const failure = failureOf(error);
+      if (failure.kind === 'http' && failure.status === 403) {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.profile.all() });
+      }
+    },
   });
 }
 

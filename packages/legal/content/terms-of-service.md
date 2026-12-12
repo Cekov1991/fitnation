@@ -1,6 +1,6 @@
 ---
 title: Terms of Service
-lastUpdated: August 23, 2026
+lastUpdated: December 12, 2026
 path: /terms
 canonicalUrl: https://joinfitnation.com/terms
 description: The terms that govern your use of the Fit Nation platform, including health disclaimers and acceptable use.
@@ -18,6 +18,7 @@ Fit Nation is a fitness training platform operated by **Stefan Cekov**, an indiv
 - An algorithmic workout generator tailored to your fitness profile
 - An exercise library with guidance and video demonstrations
 - Workout session tracking and performance progress monitoring
+- Nutrition: a food, calorie and weight tracker with calorie and macro targets, inside the mobile app
 - White-label access for partner organisations
 
 Fit Nation is intended as a support tool to help users better understand and manage their training. It does not replace professional advice, supervision, or medical guidance.
@@ -65,6 +66,8 @@ Fit Nation does not monitor your health condition or activity in real time and c
 
 You are solely responsible for determining whether any activity is appropriate for you.
 
+The same applies to Nutrition. Its calorie and macro targets, and its estimates of the energy you burn, are general guidance, not medical or dietary advice. Consult a doctor or a registered dietitian before changing how you eat, especially if you have a medical condition or a history of eating disorders, or are pregnant or breastfeeding.
+
 ## No Professional Relationship {#no-professional}
 
 Use of the Platform does not create any coach-client, trainer-client, or medical professional relationship.
@@ -93,6 +96,12 @@ You acknowledge that:
 
 All decisions based on such outputs are made at your own discretion and risk. Fit Nation does not guarantee the accuracy, suitability, or effectiveness of generated workout plans.
 
+## Nutrition Disclaimer {#nutrition}
+
+Nutrition works out calorie and macro targets from published formulas and the details you enter. They are informational and not prescriptive, and they may not suit every user or health condition.
+
+**Scan label uses artificial intelligence** (Claude, by Anthropic) to read the numbers on a food's nutrition label. It can misread a label, so check the numbers before you save the food. Fit Nation does not guarantee the accuracy of food data, targets, or scanned labels.
+
 ## Subscriptions & Payments {#payments}
 
 We do not currently charge end-users for the Platform. All user-facing features are accessible without payment at this time.
@@ -108,6 +117,7 @@ Fit Nation relies on the following third-party services to operate the Platform:
 - **Sentry** — crash reporting and error diagnostics
 - **Resend** — transactional email delivery
 - **Expo (expo.dev)** — over-the-air app updates
+- **Anthropic** — reads nutrition labels for Nutrition's Scan label
 - **Apple App Store** — iOS app distribution
 - **Google Play** — Android app distribution
 

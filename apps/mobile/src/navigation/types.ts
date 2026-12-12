@@ -56,6 +56,8 @@ export type AppStackParamList = {
   EditPlan: { planId: number }
   EditProfileSection: { section: ProfileSectionKey }
   Subscription: undefined
+  /** Deficit inside the app (app #113): opened from the Profile tab while `user.nutrition` is true. */
+  Nutrition: undefined
   CreateWorkout: { planId?: number; planName?: string } | undefined
   EditWorkout: { templateId: number }
   ManageExercises: { templateId: number }

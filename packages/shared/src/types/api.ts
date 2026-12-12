@@ -72,6 +72,12 @@ export interface UserResource {
   push_enabled: boolean;
   entitlements: string[];
   subscription: SubscriptionResource | null;
+  /**
+   * Whether the member can open Nutrition (backend #160): shows its row on the
+   * Profile tab. A payload cached before the server sent it lacks it, so the
+   * row reads it fail-closed (apps/mobile/src/lib/nutrition.ts, app ADR 0004).
+   */
+  nutrition?: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -130,6 +136,15 @@ export interface DeviceResource {
 }
 export interface UpdateNotificationSettingsInput {
   push_enabled: boolean;
+}
+
+// ============================================
+// NUTRITION — Deficit inside the app (backend #160)
+// ============================================
+
+/** POST /nutrition/open: Deficit's one-time login link. It works once, for 60 seconds. */
+export interface NutritionLinkResponse {
+  url: string;
 }
 
 // ============================================
