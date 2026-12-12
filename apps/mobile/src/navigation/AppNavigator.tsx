@@ -22,6 +22,7 @@ import { CreatePlanScreen } from '../screens/placeholders/CreatePlanScreen'
 import { EditPlanScreen } from '../screens/placeholders/EditPlanScreen'
 import { EditProfileSectionScreen } from '../screens/placeholders/EditProfileSectionScreen'
 import { SubscriptionScreen } from '../screens/placeholders/SubscriptionScreen'
+import { NutritionScreen } from '../screens/placeholders/NutritionScreen'
 import { CreateWorkoutScreen } from '../screens/placeholders/CreateWorkoutScreen'
 import { EditWorkoutScreen } from '../screens/placeholders/EditWorkoutScreen'
 import { ManageExercisesScreen } from '../screens/placeholders/ManageExercisesScreen'
@@ -122,6 +123,7 @@ export function AppNavigator({ launchReady }: AppNavigatorProps) {
       <Stack.Screen name="EditPlan" component={EditPlanScreen} options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="EditProfileSection" component={EditProfileSectionScreen} options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="Subscription" component={SubscriptionScreen} options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="Nutrition" component={NutritionScreen} options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="CreateWorkout" component={CreateWorkoutScreen} options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="EditWorkout" component={EditWorkoutScreen} options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="ManageExercises" component={ManageExercisesScreen} options={{ animation: 'slide_from_right' }} />

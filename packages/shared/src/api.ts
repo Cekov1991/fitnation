@@ -28,6 +28,7 @@ import type {
   RegisterDeviceInput,
   DeviceResource,
   UpdateNotificationSettingsInput,
+  NutritionLinkResponse,
   DataResponse,
   ListResponse,
   DataMessageResponse,
@@ -262,6 +263,19 @@ export const notificationSettingsApi = {
       method: 'PATCH',
       body: JSON.stringify(data)
     });
+  }
+};
+
+// ============================================================================
+// NUTRITION — Deficit inside the app (backend #160)
+// ============================================================================
+
+export const nutritionApi = {
+  // A one-time login link for Deficit, which the app opens in its Nutrition
+  // screen. 403 `nutrition_unavailable` when the member can't open it (Deficit
+  // isn't asked), 503 `nutrition_failed` when Deficit can't be reached.
+  open: async (): Promise<NutritionLinkResponse> => {
+    return authed<NutritionLinkResponse>('/nutrition/open', { method: 'POST' });
   }
 };
 
@@ -728,6 +742,7 @@ export const api = {
   onboarding: onboardingApi,
   devices: devicesApi,
   notificationSettings: notificationSettingsApi,
+  nutrition: nutritionApi,
   exercises: exercisesApi,
   muscleGroups: muscleGroupsApi,
   categories: categoriesApi,

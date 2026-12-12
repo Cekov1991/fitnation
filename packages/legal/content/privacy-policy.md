@@ -36,21 +36,31 @@ By providing such data, you explicitly consent to the processing of your health-
 - Workout history and completed sessions
 - Exercise logs, set and rep data, performance metrics
 
-### c. Technical & Usage Data
+### c. Nutrition Data
+
+Collected only if you use Nutrition, the food and weight tracker inside the app — see [Nutrition](#nutrition). Like your fitness data, it may qualify as health data. Nutrition asks for your explicit consent the first time you open it, and we process this data only with that consent and solely to provide Nutrition:
+
+- Sex, birth date, height, weight and goal weight
+- Weigh-ins and waist measurements
+- The foods you log, with their amounts and meals, the foods you create, and your meal plans
+- Your calorie and macro targets, steps, and gym sessions
+- Photos of nutrition labels, when you use Scan label (we don't keep them)
+
+### d. Technical & Usage Data
 
 - Device type and model
 - Operating system and app version
 - IP address (logged by our hosting infrastructure)
 - General usage activity within the app
 
-### d. Location Data
+### e. Location Data
 
 Collected only if you grant the location permission, and only for the moment
 of a nearby-gym lookup — see [Location & Nearby Gyms](#location):
 
 - Your device's coordinates at the moment the app looks up partner gyms near you
 
-### e. What We Do NOT Collect
+### f. What We Do NOT Collect
 
 - Payment card, bank account, or other financial account details.
   Subscriptions are bought through the Apple App Store or Google Play; you
@@ -82,6 +92,15 @@ the registered partner gym locations, and immediately discarded. In particular:
 If you decline the location permission, the app works exactly as before:
 declining disables only this feature, and nothing else.
 
+## Nutrition {#nutrition}
+
+Nutrition is a food, calorie and weight tracker that opens inside the Fit Nation mobile app. It is part of the Platform and covered by this Privacy Policy, and its data is kept in its own database on our servers in Frankfurt, Germany. The first time you open it, we create its account from your Fit Nation account: your name, your email address and, from your profile, your gender, height, weight, fitness goal and workout length, which fill in its first screens so you don't type them again.
+
+- **Your consent:** the first time you open Nutrition, it asks for your explicit consent before you start. If you don't agree, just go back: Nutrition then saves nothing about your food or your body.
+- **Scan label** reads the nutrition table on a food's pack from a photo you take or choose. The photo is sent to Anthropic, whose artificial intelligence model, Claude, reads the numbers (see [Data Sharing & Third Parties](#data-sharing)). We don't store the photo, and you check the numbers before you save the food.
+- Nutrition keeps you signed in with a login cookie and a security cookie that protects against forged requests, in a private browser view inside the app. Neither is used for tracking, and the login ends after 2 hours without use.
+- When you delete your Fit Nation account, your Nutrition account and all its data are deleted too.
+
 ## How We Use Your Information {#how-we-use}
 
 We use your data to:
@@ -92,6 +111,7 @@ We use your data to:
 - Apply the correct partner branding to your experience
 - Manage your access to the Platform: your free trial, your subscription, or your access through a partner gym
 - Offer you nearby partner gyms, if you have enabled location (see [Location & Nearby Gyms](#location))
+- Provide Nutrition: work out your calorie and macro targets, track your food, weight and progress, and read the nutrition labels you scan (see [Nutrition](#nutrition))
 - Send service-related communications (account verification, password reset, security alerts)
 - Improve Platform features, usability, and reliability
 - Ensure platform security and detect misuse
@@ -104,7 +124,7 @@ We do not sell, rent, or trade your personal data.
 We process personal data under the following legal bases (GDPR Article 6 and Article 9):
 
 - **Contract performance** — to provide access to the Platform and its core features
-- **Explicit consent** — for health-related fitness data (special category data under GDPR Article 9)
+- **Explicit consent** — for health-related fitness and nutrition data (special category data under GDPR Article 9)
 - **Legitimate interests** — to improve, secure, and optimise the Platform
 - **Legal obligations** — to comply with applicable laws
 
@@ -112,7 +132,7 @@ You may withdraw your consent for health-related data processing at any time by 
 
 ## Workout Generator & Data Processing {#workout-generator}
 
-**We do not use artificial intelligence.** Workout recommendations on the Platform are produced by a deterministic algorithm that applies a set of rules and logic to the fitness profile data you provide (goal, experience, training days, workout duration).
+**The workout generator does not use artificial intelligence.** Workout recommendations on the Platform are produced by a deterministic algorithm that applies a set of rules and logic to the fitness profile data you provide (goal, experience, training days, workout duration). The only artificial intelligence on the Platform is Nutrition's Scan label, which reads the numbers on a nutrition label (see [Nutrition](#nutrition)).
 
 You acknowledge that:
 
@@ -132,6 +152,7 @@ We share only the minimum necessary data with the following trusted service prov
 - **Sentry** — crash reporting and error diagnostics for the mobile app and backend; receives limited diagnostic data such as IP address, authenticated user ID, and request metadata when an error occurs. Sensitive fields (passwords, tokens) are scrubbed automatically
 - **Resend** — transactional email delivery for verification, password reset, and security notifications; processes email addresses and message content for these purposes only
 - **Expo (expo.dev)** — over-the-air JavaScript bundle updates for the mobile app
+- **Anthropic** — reads the nutrition label in a photo when you use Scan label in Nutrition, with its artificial intelligence model Claude. It receives only the photo, uses it to read the label, and never uses it to train its models. Anthropic may keep a request for a limited time where its safety checks or the law require it. Anthropic is based in the United States (see [International Data Transfers](#international-transfers))
 - **Apple App Store / Google Play** — app distribution; crash reports and device diagnostics are collected by these platforms under their own privacy policies, not by us
 - **RevenueCat** — manages subscriptions bought through the App Store and Google Play. It receives your Fit Nation account ID and your purchases from Apple or Google, never your payment details, and tells us your subscription status. RevenueCat is based in the United States (see [International Data Transfers](#international-transfers))
 
@@ -139,7 +160,7 @@ All service providers are required to process data securely and in accordance wi
 
 ### Data Sharing With Partner Gyms
 
-When you select a partner gym during sign-up, that gym's administrators can see **only your name, your email address, and the fact that you are a registered member of their gym**. They cannot see your fitness profile, workout history, set logs, performance metrics, personal records, or any other training data.
+When you select a partner gym during sign-up, that gym's administrators can see **only your name, your email address, and the fact that you are a registered member of their gym**. They cannot see your fitness profile, workout history, set logs, performance metrics, personal records, Nutrition data, or any other training data.
 
 Aggregate analytics — such as the gym-wide member count and percentile rankings displayed within the Platform — are computed server-side without exposing any individual user's data to gym administrators.
 
@@ -153,12 +174,15 @@ Some of our other service providers are also based in the United States: Laravel
 
 For users located outside the EEA, your data may be transferred to and processed in the EEA. By using the Platform, you consent to this transfer. We rely on the adequacy of the EEA's data protection framework and, where required, appropriate safeguards such as Standard Contractual Clauses.
 
+When you use Scan label in Nutrition, the photo of the label is sent to Anthropic in the United States, outside the EEA. This transfer relies on appropriate safeguards such as Standard Contractual Clauses.
+
 ## Browser Storage & Authentication {#storage}
 
 Fit Nation uses browser and device storage strictly to keep you signed in:
 
 - **Web app** — your authentication token is stored in your browser's `localStorage`. No third-party tracking cookies are set.
 - **Mobile app** — your authentication token is stored in `expo-secure-store`, a secure encrypted storage layer on your device.
+- **Nutrition** — inside the mobile app, Nutrition keeps you signed in with a login cookie and a security cookie against forged requests, in a private browser view. Its login ends after 2 hours without use.
 
 We do not use cookies for advertising, analytics, or tracking purposes. No cookie consent banner is shown because no non-essential cookies are set.
 
@@ -202,11 +226,12 @@ You also have the right to lodge a complaint with the data protection authority 
 
 ## Account Deletion {#account-deletion}
 
-You can delete your account at any time from your **Profile** screen — scroll to the bottom and tap **Delete account**. You will be asked to confirm your password. Upon deletion:
+You can delete your account at any time: in the app, under **Profile → Account → Delete account**, where you confirm by typing DELETE; on the website, at the bottom of your **Profile** page. Upon deletion:
 
 - Your name and email address are permanently anonymised so they can no longer be associated with you.
 - Your account record is soft-deleted and cannot be reactivated.
 - Your training data (workout sessions, set logs, exercise history) may be retained in **anonymised, non-identifiable form** to power aggregate Platform analytics such as gym-wide member counts and percentile rankings.
+- Your Nutrition account and all its data (food logs, meal plans, weigh-ins and the rest) are permanently deleted, not anonymised.
 - Certain records may be retained for a limited period where required by law.
 - Account deletion is irreversible.
 

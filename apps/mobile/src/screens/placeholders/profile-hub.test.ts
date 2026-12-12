@@ -62,6 +62,16 @@ describe('the Profile hub', () => {
     expect(sheet).not.toMatch(/contact support|change gyms?/i)
   })
 
+  // App #113: Nutrition (Deficit inside the app) is a row on the tab, shown
+  // only while the server says so (fail-closed, ADR 0004), opening its own
+  // screen on the stack, so the tabs are hidden.
+  it('offers Nutrition only behind the server flag, as a row that opens its screen', () => {
+    expect(hub).toMatch(/\{showsNutrition\(profile\) && \(/)
+    expect(hub).toMatch(/title="Nutrition"/)
+    expect(hub).toMatch(/navigation\.navigate\('Nutrition'\)/)
+    expect(read('../../navigation/AppNavigator.tsx')).toMatch(/<Stack\.Screen name="Nutrition" component=\{NutritionScreen\}/)
+  })
+
   it('the Subscription page is registered and manages through the shared card', () => {
     expect(read('../../navigation/AppNavigator.tsx')).toMatch(/<Stack\.Screen name="Subscription" component=\{SubscriptionScreen\}/)
     const page = read('SubscriptionScreen.tsx')

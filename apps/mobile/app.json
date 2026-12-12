@@ -3,7 +3,7 @@
     "name": "Fit Nation",
     "slug": "fit-nation",
     "scheme": "fitnation",
-    "version": "1.0.14",
+    "version": "1.0.15",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -14,6 +14,7 @@
       "bundleIdentifier": "com.fitnation.app",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
+        "NSCameraUsageDescription": "Fit Nation uses the camera when you scan a food's nutrition label in Nutrition.",
         "NSLocationWhenInUseUsageDescription": "Fit Nation uses your location once, when you choose, to find your gym and offer its membership benefits.",
         "UISupportedInterfaceOrientations": [
           "UIInterfaceOrientationPortrait"
@@ -92,7 +93,8 @@
           }
         }
       ],
-      "./plugins/withGradleJvmArgs.js"
+      "./plugins/withGradleJvmArgs.js",
+      "./plugins/withCameraIntentQuery.js"
     ],
     "extra": {
       "apiUrl": "$EXPO_PUBLIC_API_URL",

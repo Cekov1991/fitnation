@@ -4,7 +4,7 @@ import * as Application from 'expo-application'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useNavigation } from '@react-navigation/native'
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
-import { User, Ruler, Target, Dumbbell, LogOut, Building2 } from 'lucide-react-native'
+import { User, Ruler, Target, Dumbbell, LogOut, Building2, Utensils } from 'lucide-react-native'
 import { privacyPolicy } from '@fit-nation/legal'
 import type { LucideIcon } from 'lucide-react-native'
 import {
@@ -34,6 +34,7 @@ import { PROFILE_SECTIONS } from '../../components/profile'
 import type { ProfileSectionKey } from '../../components/profile'
 import { grantPushPermission } from '../../lib/notifications'
 import { showsChangeGymLine } from '../../lib/joinPrompt'
+import { showsNutrition } from '../../lib/nutrition'
 import { usePushPermissionStatus } from '../../hooks/usePushPermissionStatus'
 import { Entitlement, useEntitlements } from '../../hooks/useEntitlements'
 import type { AppStackParamList } from '../../navigation/types'
@@ -178,6 +179,20 @@ export function ProfileScreen() {
             />
           ))}
         </Card>
+
+        {/* Nutrition (Deficit inside the app, app #113): only while the server
+            says this member can open it, fail-closed on a missing flag. */}
+        {showsNutrition(profile) && (
+          <Card style={{ padding: 0, overflow: 'hidden' }}>
+            <ProfileSectionRow
+              icon={Utensils}
+              title="Nutrition"
+              summary="Food, calories and weight"
+              first
+              onPress={() => navigation.navigate('Nutrition')}
+            />
+          </Card>
+        )}
 
         {/* Subscribing is one tap from here: without access, and through the
             Signup Trial, whose days left show on the card. A plan that exists
