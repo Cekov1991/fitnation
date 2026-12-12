@@ -37,13 +37,13 @@ By providing such data, you explicitly consent to the processing of your health-
 
 ### c. Nutrition Data
 
-Collected only if you use Nutrition, the food and weight tracker inside the app — see [Nutrition](#nutrition). Like your fitness data, it may qualify as health data, and we process it only with your explicit consent and solely to provide Nutrition:
+Collected only if you use Nutrition, the food and weight tracker inside the app — see [Nutrition](#nutrition). Like your fitness data, it may qualify as health data. Nutrition asks for your explicit consent the first time you open it, and we process this data only with that consent and solely to provide Nutrition:
 
 - Sex, birth date, height, weight and goal weight
 - Weigh-ins and waist measurements
 - The foods you log, with their amounts and meals, the foods you create, and your meal plans
 - Your calorie and macro targets, steps, and gym sessions
-- Photos of nutrition labels, when you use Scan label (read once and never stored)
+- Photos of nutrition labels, when you use Scan label (we don't keep them)
 
 ### d. Technical & Usage Data
 
@@ -96,6 +96,7 @@ declining disables only this feature, and nothing else.
 
 Nutrition is a food, calorie and weight tracker that opens inside the Fit Nation mobile app. It is part of the Platform and covered by this Privacy Policy, and its data is kept in its own database on our servers in Frankfurt, Germany. The first time you open it, we create its account from your Fit Nation account: your name, your email address and, from your profile, your gender, height, weight, fitness goal and workout length, which fill in its first screens so you don't type them again.
 
+- **Your consent:** the first time you open Nutrition, it asks for your explicit consent before you start. If you don't agree, just go back: Nutrition then saves nothing about your food or your body.
 - **Scan label** reads the nutrition table on a food's pack from a photo you take or choose. The photo is sent to Anthropic, whose artificial intelligence model, Claude, reads the numbers (see [Data Sharing & Third Parties](#data-sharing)). We don't store the photo, and you check the numbers before you save the food.
 - Nutrition keeps you signed in with a login cookie and a security cookie that protects against forged requests, in a private browser view inside the app. Neither is used for tracking, and the login ends after 2 hours without use.
 - When you delete your Fit Nation account, your Nutrition account and all its data are deleted too.
@@ -149,7 +150,7 @@ We share only the minimum necessary data with the following trusted service prov
 - **Sentry** — crash reporting and error diagnostics for the mobile app and backend; receives limited diagnostic data such as IP address, authenticated user ID, and request metadata when an error occurs. Sensitive fields (passwords, tokens) are scrubbed automatically
 - **Resend** — transactional email delivery for verification, password reset, and security notifications; processes email addresses and message content for these purposes only
 - **Expo (expo.dev)** — over-the-air JavaScript bundle updates for the mobile app
-- **Anthropic** — reads the nutrition label in a photo when you use Scan label in Nutrition, with its artificial intelligence model Claude. It receives only the photo, uses it only to answer that request, and does not use it to train its models. Anthropic is based in the United States (see [International Data Transfers](#international-transfers))
+- **Anthropic** — reads the nutrition label in a photo when you use Scan label in Nutrition, with its artificial intelligence model Claude. It receives only the photo, uses it to read the label, and never uses it to train its models. Anthropic may keep a request for a limited time where its safety checks or the law require it. Anthropic is based in the United States (see [International Data Transfers](#international-transfers))
 - **Apple App Store / Google Play** — app distribution; crash reports and device diagnostics are collected by these platforms under their own privacy policies, not by us
 
 All service providers are required to process data securely and in accordance with applicable data protection laws.

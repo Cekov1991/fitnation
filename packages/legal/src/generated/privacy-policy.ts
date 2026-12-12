@@ -151,7 +151,7 @@ export const privacyPolicy: LegalDocument = {
               "href": "#nutrition"
             },
             {
-              "text": ". Like your fitness data, it may qualify as health data, and we process it only with your explicit consent and solely to provide Nutrition:"
+              "text": ". Like your fitness data, it may qualify as health data. Nutrition asks for your explicit consent the first time you open it, and we process this data only with that consent and solely to provide Nutrition:"
             }
           ]
         },
@@ -180,7 +180,7 @@ export const privacyPolicy: LegalDocument = {
             ],
             [
               {
-                "text": "Photos of nutrition labels, when you use Scan label (read once and never stored)"
+                "text": "Photos of nutrition labels, when you use Scan label (we don't keep them)"
               }
             ]
           ]
@@ -367,6 +367,15 @@ export const privacyPolicy: LegalDocument = {
         {
           "kind": "ul",
           "items": [
+            [
+              {
+                "text": "Your consent:",
+                "bold": true
+              },
+              {
+                "text": " the first time you open Nutrition, it asks for your explicit consent before you start. If you don't agree, just go back: Nutrition then saves nothing about your food or your body."
+              }
+            ],
             [
               {
                 "text": "Scan label",
@@ -689,7 +698,7 @@ export const privacyPolicy: LegalDocument = {
                 "bold": true
               },
               {
-                "text": " — reads the nutrition label in a photo when you use Scan label in Nutrition, with its artificial intelligence model Claude. It receives only the photo, uses it only to answer that request, and does not use it to train its models. Anthropic is based in the United States (see "
+                "text": " — reads the nutrition label in a photo when you use Scan label in Nutrition, with its artificial intelligence model Claude. It receives only the photo, uses it to read the label, and never uses it to train its models. Anthropic may keep a request for a limited time where its safety checks or the law require it. Anthropic is based in the United States (see "
               },
               {
                 "text": "International Data Transfers",

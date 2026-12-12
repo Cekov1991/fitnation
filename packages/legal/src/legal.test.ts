@@ -70,8 +70,9 @@ describe('the legal documents cover Nutrition', () => {
   const blocks = (doc: typeof privacyPolicy, id: string) =>
     JSON.stringify(doc.sections.find(s => s.id === id)?.blocks ?? null);
 
-  it('has a #nutrition section: Scan label, Anthropic, and deletion with the account', () => {
+  it('has a #nutrition section: consent at the first open, Scan label, Anthropic, and deletion with the account', () => {
     const body = blocks(privacyPolicy, 'nutrition');
+    expect(body).toContain('the first time you open Nutrition, it asks for your explicit consent');
     expect(body).toContain('Scan label');
     expect(body).toContain('Anthropic');
     expect(body).toMatch(/delete your Fit Nation account, your Nutrition account and all its data are deleted/);
