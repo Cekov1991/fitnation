@@ -104,15 +104,29 @@ Nutrition works out calorie and macro targets from published formulas and the de
 
 ## Subscriptions & Payments {#payments}
 
-We do not currently charge end-users for the Platform. All user-facing features are accessible without payment at this time.
+Using the Platform requires access, which you can get in one of these ways:
 
-Subscription, in-app purchase, or one-time-purchase features may be introduced in the future. If they are, we will update these Terms and present the updated terms to you before any purchase is required. Continued use after a paid feature becomes available and applicable billing terms are accepted constitutes agreement to those terms.
+- **Free trial for new accounts** — a new account can use the Platform free for a limited period, shown in the app, with nothing to pay and nothing to cancel. When it ends, the app asks you to subscribe.
+- **Subscription** — a monthly or yearly plan, bought in the mobile app through the Apple App Store or Google Play.
+- **Through a partner gym** — some partner gyms cover their members' access, and others give their members a discount on a subscription.
+- **Complimentary access** — access we may grant at our discretion, for the period we state.
+
+Subscriptions are sold and billed by Apple or Google, under their own terms, to the store account you buy with:
+
+- The price, including any discount, is shown in the app before you buy. Taxes depend on your country.
+- **A subscription renews automatically at the end of each period unless you cancel it at least 24 hours before the current period ends.** Your store account is charged for the next period within the 24 hours before it starts.
+- You manage or cancel a subscription in your store account: on iPhone, in **Settings → your name → Subscriptions**; on Android, in the **Google Play** app, under **Payments & subscriptions → Subscriptions**. Deleting the app or your Fit Nation account does not cancel it.
+- After you cancel, you keep access until the end of the period you have paid for.
+- If a plan starts with a free trial from the store, it becomes a paid subscription when the trial ends, unless you cancel at least 24 hours before the trial ends.
+- Refunds are handled by Apple or Google under their refund policies.
+- We may change our prices. A new price applies from your next renewal, and Apple or Google tells you beforehand, as their rules require.
 
 ## Third-Party Services {#third-party}
 
 Fit Nation relies on the following third-party services to operate the Platform:
 
 - **Amazon Web Services (AWS Frankfurt)** — cloud hosting, database, and media file storage
+- **Laravel Cloud** — runs our servers and databases
 - **Cloudflare** — content delivery network and DDoS protection
 - **Sentry** — crash reporting and error diagnostics
 - **Resend** — transactional email delivery
@@ -120,6 +134,7 @@ Fit Nation relies on the following third-party services to operate the Platform:
 - **Anthropic** — reads nutrition labels for Nutrition's Scan label
 - **Apple App Store** — iOS app distribution
 - **Google Play** — Android app distribution
+- **RevenueCat** — subscription management for purchases made through the App Store and Google Play
 
 We are not responsible for the availability, performance, accuracy, or policies of these third-party services. Your use of such services is subject to their respective terms and policies. For details on what data these processors handle, please refer to our [Privacy Policy](/privacy).
 

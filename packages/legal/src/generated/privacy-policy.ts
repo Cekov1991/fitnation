@@ -75,6 +75,11 @@ export const privacyPolicy: LegalDocument = {
               {
                 "text": "Partner identifier (used to apply the correct white-label branding)"
               }
+            ],
+            [
+              {
+                "text": "Your access: a free trial, access through a partner gym, or a subscription with its plan, status, and renewal or end date. We never receive your payment details"
+              }
             ]
           ]
         },
@@ -264,7 +269,7 @@ export const privacyPolicy: LegalDocument = {
           "items": [
             [
               {
-                "text": "Payment card, bank account, or other financial account details. If paid features are offered, purchases are processed by the Apple App Store or Google Play; you provide your payment details directly to Apple or Google under their own terms, and those details are never transmitted to or stored by us"
+                "text": "Payment card, bank account, or other financial account details. Subscriptions are bought through the Apple App Store or Google Play; you provide your payment details directly to Apple or Google under their own terms, and those details are never transmitted to or stored by us"
               }
             ],
             [
@@ -440,6 +445,11 @@ export const privacyPolicy: LegalDocument = {
             [
               {
                 "text": "Apply the correct partner branding to your experience"
+              }
+            ],
+            [
+              {
+                "text": "Manage your access to the Platform: your free trial, your subscription, or your access through a partner gym"
               }
             ],
             [
@@ -658,6 +668,22 @@ export const privacyPolicy: LegalDocument = {
             ],
             [
               {
+                "text": "Laravel Cloud",
+                "bold": true
+              },
+              {
+                "text": " — runs our servers and databases on the AWS infrastructure in Frankfurt, Germany. Laravel is based in the United States (see "
+              },
+              {
+                "text": "International Data Transfers",
+                "href": "#international-transfers"
+              },
+              {
+                "text": ")"
+              }
+            ],
+            [
+              {
                 "text": "Cloudflare",
                 "bold": true
               },
@@ -715,6 +741,22 @@ export const privacyPolicy: LegalDocument = {
               },
               {
                 "text": " — app distribution; crash reports and device diagnostics are collected by these platforms under their own privacy policies, not by us"
+              }
+            ],
+            [
+              {
+                "text": "RevenueCat",
+                "bold": true
+              },
+              {
+                "text": " — manages subscriptions bought through the App Store and Google Play. It receives your Fit Nation account ID and your purchases from Apple or Google, never your payment details, and tells us your subscription status. RevenueCat is based in the United States (see "
+              },
+              {
+                "text": "International Data Transfers",
+                "href": "#international-transfers"
+              },
+              {
+                "text": ")"
               }
             ]
           ]
@@ -781,7 +823,22 @@ export const privacyPolicy: LegalDocument = {
           "kind": "p",
           "spans": [
             {
-              "text": "Your data is primarily processed on Amazon Web Services infrastructure located in Frankfurt, Germany (AWS eu-central-1 region), which is within the European Economic Area (EEA). EU data protection standards apply to this processing."
+              "text": "Your data is primarily processed on Amazon Web Services infrastructure located in Frankfurt, Germany (AWS eu-central-1 region), which is within the European Economic Area (EEA). EU data protection standards apply to this processing. Subscription records are also processed by RevenueCat in the United States, outside the EEA, under appropriate safeguards such as Standard Contractual Clauses."
+            }
+          ]
+        },
+        {
+          "kind": "p",
+          "spans": [
+            {
+              "text": "Some of our other service providers are also based in the United States: Laravel Cloud, Cloudflare, Sentry, Resend and Expo. When they process your data outside the EEA, the transfer relies on appropriate safeguards such as Standard Contractual Clauses or the EU-U.S. Data Privacy Framework. You can ask us for a copy of these safeguards at "
+            },
+            {
+              "text": "support@fitnation.mk",
+              "href": "mailto:support@fitnation.mk"
+            },
+            {
+              "text": "."
             }
           ]
         },
