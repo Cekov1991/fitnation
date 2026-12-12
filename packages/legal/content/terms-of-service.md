@@ -117,6 +117,7 @@ Subscriptions are sold and billed by Apple or Google, under their own terms, to 
 Fit Nation relies on the following third-party services to operate the Platform:
 
 - **Amazon Web Services (AWS Frankfurt)** — cloud hosting, database, and media file storage
+- **Laravel Cloud** — runs our servers and databases
 - **Cloudflare** — content delivery network and DDoS protection
 - **Sentry** — crash reporting and error diagnostics
 - **Resend** — transactional email delivery

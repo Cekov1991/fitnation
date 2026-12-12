@@ -127,6 +127,7 @@ Fit Nation does not perform automated decision-making that produces legal or sim
 We share only the minimum necessary data with the following trusted service providers who act as data processors on our behalf:
 
 - **Amazon Web Services (AWS)** — cloud hosting, database, and media file storage located in Frankfurt, Germany
+- **Laravel Cloud** — runs our servers and databases on the AWS infrastructure in Frankfurt, Germany. Laravel is based in the United States (see [International Data Transfers](#international-transfers))
 - **Cloudflare** — content delivery network and DDoS protection sitting in front of our website and API; processes IP addresses and request metadata for routing and security purposes
 - **Sentry** — crash reporting and error diagnostics for the mobile app and backend; receives limited diagnostic data such as IP address, authenticated user ID, and request metadata when an error occurs. Sensitive fields (passwords, tokens) are scrubbed automatically
 - **Resend** — transactional email delivery for verification, password reset, and security notifications; processes email addresses and message content for these purposes only
@@ -147,6 +148,8 @@ Aggregate analytics — such as the gym-wide member count and percentile ranking
 ## International Data Transfers {#international-transfers}
 
 Your data is primarily processed on Amazon Web Services infrastructure located in Frankfurt, Germany (AWS eu-central-1 region), which is within the European Economic Area (EEA). EU data protection standards apply to this processing. Subscription records are also processed by RevenueCat in the United States, outside the EEA, under appropriate safeguards such as Standard Contractual Clauses.
+
+Some of our other service providers are also based in the United States: Laravel Cloud, Cloudflare, Sentry, Resend and Expo. When they process your data outside the EEA, the transfer relies on appropriate safeguards such as Standard Contractual Clauses or the EU-U.S. Data Privacy Framework. You can ask us for a copy of these safeguards at [support@fitnation.mk](mailto:support@fitnation.mk).
 
 For users located outside the EEA, your data may be transferred to and processed in the EEA. By using the Platform, you consent to this transfer. We rely on the adequacy of the EEA's data protection framework and, where required, appropriate safeguards such as Standard Contractual Clauses.
 

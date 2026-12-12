@@ -541,6 +541,22 @@ export const privacyPolicy: LegalDocument = {
             ],
             [
               {
+                "text": "Laravel Cloud",
+                "bold": true
+              },
+              {
+                "text": " — runs our servers and databases on the AWS infrastructure in Frankfurt, Germany. Laravel is based in the United States (see "
+              },
+              {
+                "text": "International Data Transfers",
+                "href": "#international-transfers"
+              },
+              {
+                "text": ")"
+              }
+            ],
+            [
+              {
                 "text": "Cloudflare",
                 "bold": true
               },
@@ -665,6 +681,21 @@ export const privacyPolicy: LegalDocument = {
           "spans": [
             {
               "text": "Your data is primarily processed on Amazon Web Services infrastructure located in Frankfurt, Germany (AWS eu-central-1 region), which is within the European Economic Area (EEA). EU data protection standards apply to this processing. Subscription records are also processed by RevenueCat in the United States, outside the EEA, under appropriate safeguards such as Standard Contractual Clauses."
+            }
+          ]
+        },
+        {
+          "kind": "p",
+          "spans": [
+            {
+              "text": "Some of our other service providers are also based in the United States: Laravel Cloud, Cloudflare, Sentry, Resend and Expo. When they process your data outside the EEA, the transfer relies on appropriate safeguards such as Standard Contractual Clauses or the EU-U.S. Data Privacy Framework. You can ask us for a copy of these safeguards at "
+            },
+            {
+              "text": "support@fitnation.mk",
+              "href": "mailto:support@fitnation.mk"
+            },
+            {
+              "text": "."
             }
           ]
         },

@@ -83,4 +83,14 @@ describe('the legal documents describe the subscriptions', () => {
     expect(blocks(privacyPolicy, 'international-transfers')).toContain('RevenueCat in the United States');
     expect(JSON.stringify(privacyPolicy.sections)).not.toContain('If paid');
   });
+
+  it('both texts name Laravel Cloud, and the privacy policy names every US provider\'s transfer and its safeguards', () => {
+    expect(blocks(privacyPolicy, 'data-sharing')).toContain('Laravel Cloud');
+    expect(blocks(termsOfService, 'third-party')).toContain('Laravel Cloud');
+    const transfers = blocks(privacyPolicy, 'international-transfers');
+    for (const provider of ['Laravel Cloud', 'Cloudflare', 'Sentry', 'Resend', 'Expo']) {
+      expect(transfers).toContain(provider);
+    }
+    expect(transfers).toContain('ask us for a copy of these safeguards');
+  });
 });

@@ -555,6 +555,15 @@ export const termsOfService: LegalDocument = {
             ],
             [
               {
+                "text": "Laravel Cloud",
+                "bold": true
+              },
+              {
+                "text": " — runs our servers and databases"
+              }
+            ],
+            [
+              {
                 "text": "Cloudflare",
                 "bold": true
               },
