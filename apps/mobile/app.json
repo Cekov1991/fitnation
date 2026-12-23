@@ -82,6 +82,7 @@
         }
       ],
       "./plugins/withGradleJvmArgs.js",
+      "./plugins/withOptionalFeatures.js",
       "./plugins/withCameraIntentQuery.js"
     ],
     "extra": {
