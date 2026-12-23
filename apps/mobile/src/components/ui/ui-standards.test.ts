@@ -113,6 +113,12 @@ describe('ui standards', () => {
     expect(offenders(everything().filter((f) => !f.includes('/components/profile/')), optionMap, allow)).toEqual([]);
   });
 
+  it('the status bar is set once, in RootNavigator', () => {
+    // react-native's <StatusBar> also moves the whole app below the bar on Android.
+    const allow = new Set<string>(['navigation/RootNavigator.tsx']);
+    expect(offenders(everything(), /\bStatusBar\b/g, allow)).toEqual([]);
+  });
+
   it('screens use SCREEN.paddingX for their gutter, not a literal', () => {
     // 20 and 24 were the strays; 16 matches the token and is tolerated inline.
     const literal = /\b(?:paddingHorizontal:\s*(?:20|24)\b|px-[56]\b)/g;
