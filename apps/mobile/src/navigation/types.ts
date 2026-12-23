@@ -6,6 +6,8 @@ import type { ProfileSectionKey } from '../components/profile/profileSections'
 
 // Auth stack
 export type AuthStackParamList = {
+  /** What the app does, for a phone nobody has signed in on. */
+  Welcome: undefined
   Login: undefined
   Register: undefined
   ForgotPassword: undefined

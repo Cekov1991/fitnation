@@ -12,6 +12,7 @@ import { hasBackendAppAccess } from '../navigation/gate'
 import { clearFirstWorkout } from '../lib/firstWorkoutReminder'
 import { restoreSession } from '../lib/session'
 import { readCachedUser, writeCachedUser } from '../lib/userCache'
+import { markSignedInBefore } from '../lib/signedInBefore'
 
 // Wire up storage injection (called once at module load)
 initAuth({
@@ -86,6 +87,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
     // The last payload we saw, for booting offline (finding #4). Best effort.
     void writeCachedUser(nextUser)
+    if (nextUser) void markSignedInBefore()
   }, [queryClient])
 
   // Server rejected the token (deleted user, revoked session, expired token).
