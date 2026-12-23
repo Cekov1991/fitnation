@@ -1,5 +1,5 @@
-import { useMemo } from 'react'
-import { ScrollView, Text, View } from 'react-native'
+import { useEffect, useMemo, useRef } from 'react'
+import { AppState, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { LinearGradient } from 'expo-linear-gradient'
 import { Award, CheckCircle2, Clock, Dumbbell, Target, TrendingUp, Trophy } from 'lucide-react-native'
@@ -14,6 +14,7 @@ import { Card } from '../../components/ui/Card'
 import { ErrorState } from '../../components/ui/ErrorState'
 import { SectionLabel } from '../../components/ui/SectionLabel'
 import { nextUp } from '../../lib/nextUp'
+import { goodWorkoutFinished, wasGoodWorkout } from '../../lib/storeReview'
 import type { AppScreenProps } from '../../navigation/types'
 
 type Props = AppScreenProps<'WorkoutSummary'>
@@ -35,6 +36,24 @@ export function WorkoutSummaryScreen({ route, navigation }: Props) {
 
   const { data: programs } = usePrograms()
   const next = nextUp(programs, sessionData?.workout_template_id)
+
+  // This screen opens once per finished workout, so it is where they count.
+  const countedRef = useRef(false)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  useEffect(() => {
+    if (!sessionData || countedRef.current) return
+    countedRef.current = true
+    const plannedSets = exercises.reduce((sum, exercise) => sum + (exercise.session_exercise.target_sets ?? 0), 0)
+    if (wasGoodWorkout(stats.totalSets, plannedSets)) {
+      void goodWorkoutFinished(() => mountedRef.current && AppState.currentState === 'active')
+    }
+  }, [sessionData, exercises, stats.totalSets])
 
   const handleDone = () => {
     navigation.reset({
