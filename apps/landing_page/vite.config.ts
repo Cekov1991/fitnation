@@ -61,7 +61,13 @@ export default defineConfig({
         crawlLinks: true,
         failOnError: true,
       },
-      pages: [{ path: "/" }, { path: "/privacy" }, { path: "/terms" }],
+      // `/get` only passes people on to a store, so it stays out of the sitemap.
+      pages: [
+        { path: "/" },
+        { path: "/privacy" },
+        { path: "/terms" },
+        { path: "/get", sitemap: { exclude: true } },
+      ],
       // Generated from `pages` + whatever `crawlLinks` discovers, so it stays
       // correct as routes are added. `host` is required — sitemap URLs must be
       // absolute.

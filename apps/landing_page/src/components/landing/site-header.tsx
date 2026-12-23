@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
 
-import { APP_STORE_URL, logoUrl } from "./data";
+import { logoUrl } from "./data";
+import { useStoreLinks } from "./use-store-links";
 
 const links = [
   { href: "#features", label: "Features" },
@@ -12,6 +13,7 @@ const links = [
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const { appStore, own } = useStoreLinks();
 
   return (
     <header className="sticky top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-5">
@@ -43,7 +45,7 @@ export function SiteHeader() {
               ))}
             </nav>
             <a
-              href={APP_STORE_URL}
+              href={own ?? appStore}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-11 items-center rounded-full bg-navy px-5 text-sm font-semibold text-navy-foreground transition-[transform,background-color,box-shadow] duration-300 hover:-translate-y-0.5 hover:bg-accent hover:shadow-[0_10px_30px_-10px_var(--accent)] active:translate-y-0"
