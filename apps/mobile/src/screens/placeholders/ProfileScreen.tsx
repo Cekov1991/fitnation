@@ -11,7 +11,7 @@ import {
   useProfile,
   useUpdateNotificationSettings,
   useWeightUnit,
-  useHeightUnit,
+  formatHeight,
   setPushEnabled,
   labelFor,
   FITNESS_GOAL_OPTIONS,
@@ -67,10 +67,9 @@ export function ProfileScreen() {
   const [optimisticPush, setOptimisticPush] = useState<boolean | null>(null)
   const pushEnabled = optimisticPush ?? profile?.push_enabled ?? true
 
-  // The backend formats height/weight for the stored unit_system, so these
-  // are label-only. Never convert on the client.
+  // The backend formats height/weight for the stored unit_system, so this is
+  // label-only. Never convert on the client.
   const weightLabel = useWeightUnit()
-  const heightLabel = useHeightUnit()
 
   // Permission grant then setting save, as one named action (0026). The flip is
   // optimistic while the save runs and reverts if it fails; the failed save
@@ -145,7 +144,7 @@ export function ProfileScreen() {
     account: profile?.email || NOT_SET,
     about: joinParts([
       details?.age != null ? String(details.age) : null,
-      details?.height != null ? `${details.height} ${heightLabel}` : null,
+      details?.height != null ? formatHeight(details.height, details.unit_system) : null,
       details?.weight != null ? `${details.weight} ${weightLabel}` : null,
     ]),
     goal: labelFor(FITNESS_GOAL_OPTIONS, details?.fitness_goal) || NOT_SET,

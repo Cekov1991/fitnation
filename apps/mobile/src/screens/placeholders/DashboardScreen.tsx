@@ -45,6 +45,7 @@ import type {
 import { useAuth } from '../../context/AuthContext'
 import { useTheme } from '../../context/ThemeContext'
 import { isOnline } from '../../lib/connectivity'
+import { firstNameOf } from '../../lib/firstName'
 import { greeting, startHint } from '../../lib/firstWorkout'
 import { clearFirstWorkout, useFirstWorkout } from '../../lib/firstWorkoutReminder'
 import { isWorkoutCompleted } from '../../lib/programOverview'
@@ -109,7 +110,7 @@ export function DashboardScreen() {
   const { colors } = useTheme()
   const primaryButtonContent = useButtonContentColor('primary')
   const { user } = useAuth()
-  const firstName = user?.name?.trim().split(' ')[0] ?? null
+  const firstName = firstNameOf(user?.name)
   const navigation = useNavigation<Nav>()
   const [activeTab, setActiveTab] = useState<PlanType>('programs')
   const [selectedTemplateId, setSelectedTemplateId] = useState<number | null>(null)

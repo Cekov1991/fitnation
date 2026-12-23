@@ -18,6 +18,6 @@ describe('the onboarding wizard validates before Continue', () => {
   })
 
   it('hands the errors to the About section', () => {
-    expect(screen).toMatch(/<AboutSection draft=\{state\} onChange=\{set\} errors=\{errors\} \/>/)
+    expect(screen).toMatch(/<AboutSection draft=\{state\} onChange=\{set\} errors=\{errors\}/)
   })
 })

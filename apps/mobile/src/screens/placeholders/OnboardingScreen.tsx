@@ -2,7 +2,7 @@ import { useReducer, useState, useEffect, useRef } from 'react'
 import { View, Text, ScrollView, Animated, StyleSheet } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useMutation } from '@tanstack/react-query'
-import { profileApi, onboardingApi, plansApi, submitOnboarding, withAlpha, DEFAULT_SPLIT_FOCUS, FITNESS_GOAL_OPTIONS, labelFor } from '@fit-nation/shared'
+import { profileApi, onboardingApi, plansApi, submitOnboarding, withAlpha, DEFAULT_SPLIT_FOCUS, FITNESS_GOAL_OPTIONS, defaultUnitSystem, labelFor } from '@fit-nation/shared'
 import type { UpdateProfileInput, UserResource } from '@fit-nation/shared'
 import { useTheme } from '../../context/ThemeContext'
 import { useAuth } from '../../context/AuthContext'
@@ -23,7 +23,9 @@ import {
 import type { SectionErrors } from '../../components/profile'
 import { SCREEN } from '../../constants/layout'
 import { isOnline } from '../../lib/connectivity'
+import { firstNameOf } from '../../lib/firstName'
 import { beginFirstWorkout } from '../../lib/firstWorkoutReminder'
+import { currentTimezone } from '../../lib/notifications'
 import type { AppScreenProps } from '../../navigation/types'
 import { hasBackendAppAccess, onboardingExit } from '../../navigation/gate'
 
@@ -42,6 +44,8 @@ export function OnboardingScreen({ navigation }: AppScreenProps<'Onboarding'>) {
   // Read once for the same reason: a returning user regenerating a plan has no
   // first workout ahead.
   const [isFirstTime] = useState(() => !user?.onboarding_completed_at)
+  // Email sign-up asks for no name, and Google or Apple may not pass one on.
+  const [asksFirstName] = useState(() => firstNameOf(user?.name) === null)
 
   // Pre-fill from existing profile so re-entrant users see their saved data
   const [state, dispatch] = useReducer(onboardingReducer, {
@@ -52,7 +56,7 @@ export function OnboardingScreen({ navigation }: AppScreenProps<'Onboarding'>) {
     height: user?.profile?.height ?? undefined,
     // No rounding: imperial body weight arrives at the nearest 0.5 lb.
     weight: user?.profile?.weight ?? undefined,
-    unit_system: user?.profile?.unit_system ?? 'metric',
+    unit_system: user?.profile?.unit_system ?? defaultUnitSystem(currentTimezone()),
     training_experience: user?.profile?.training_experience ?? undefined,
     training_days_per_week: user?.profile?.training_days_per_week ?? undefined,
     // Preselected so the new question never blocks Continue: a member who
@@ -85,7 +89,9 @@ export function OnboardingScreen({ navigation }: AppScreenProps<'Onboarding'>) {
       if (!(await isOnline())) {
         throw new Error('No internet connection. Reconnect and try again.')
       }
-      const { currentStep: _, ...profileData } = state
+      // An empty name is no answer: left out, so the server keeps what it has.
+      const { currentStep: _, name, ...answers } = state
+      const profileData = { ...answers, name: name?.trim() || undefined }
       const outcome = await submitOnboarding(
         {
           saveProfile: profile => profileApi.updateProfile(profile),
@@ -171,7 +177,7 @@ export function OnboardingScreen({ navigation }: AppScreenProps<'Onboarding'>) {
         colors={colors}
         phase={phase}
         errorMsg={errorMsg}
-        firstName={user?.name?.trim().split(' ')[0] ?? null}
+        firstName={firstNameOf(state.name) ?? firstNameOf(user?.name)}
         goalLabel={labelFor(FITNESS_GOAL_OPTIONS, state.fitness_goal)}
         days={state.training_days_per_week ?? 0}
         signupTrialPromise={signupTrialPromise}
@@ -219,7 +225,7 @@ export function OnboardingScreen({ navigation }: AppScreenProps<'Onboarding'>) {
             </>
           )}
           {section === 'goal' && <GoalSection value={state.fitness_goal} onChange={v => set({ fitness_goal: v })} />}
-          {section === 'about' && <AboutSection draft={state} onChange={set} errors={errors} />}
+          {section === 'about' && <AboutSection draft={state} onChange={set} errors={errors} asksFirstName={asksFirstName} />}
           {section === 'training' && <TrainingSection draft={state} onChange={set} />}
         </Animated.View>
       </ScrollView>
