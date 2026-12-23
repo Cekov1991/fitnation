@@ -273,9 +273,13 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
         sessionId,
         swapExerciseId: detail.session_exercise.id,
         swapMuscleGroupId: detail.session_exercise.exercise?.muscle_groups?.find(m => m.is_primary)?.id.toString(),
+        swapping: {
+          exerciseId: detail.session_exercise.exercise_id,
+          inWorkout: exercises.map(ex => ex.session_exercise.exercise_id),
+        },
       })
     },
-    [navigation, sessionId]
+    [navigation, sessionId, exercises]
   )
 
   const handleRemove = useCallback(
@@ -485,6 +489,7 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
             isRestRunning={isRestRunning}
             onStartRest={handleStartRest}
             onNext={nextIndex != null ? handleNext : undefined}
+            onSwap={() => handleSwap(currentExercise)}
           />
         ) : (
           <EmptyState
@@ -515,6 +520,7 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
         onSwap={() => runOnMenuExercise(handleSwap)}
         onRemove={() => runOnMenuExercise(handleRemove)}
         canRemove={exerciseCount > 1}
+        loggedSets={menuExercise?.logged_sets.length ?? 0}
         isRemoveLoading={removeSessionExercise.isPending}
       />
 

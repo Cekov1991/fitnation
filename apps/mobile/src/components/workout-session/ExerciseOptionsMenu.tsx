@@ -1,7 +1,7 @@
 import { Modal, View, Text, TouchableOpacity, Pressable, ActivityIndicator, StyleSheet } from 'react-native'
 import { withAlpha } from '@fit-nation/shared'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { X, Eye, RefreshCw, Trash2 } from 'lucide-react-native'
+import { ArrowUpDown, X, Eye, Trash2 } from 'lucide-react-native'
 import { useTheme } from '../../context/ThemeContext'
 
 interface ExerciseOptionsMenuProps {
@@ -12,6 +12,8 @@ interface ExerciseOptionsMenuProps {
   onRemove: () => void
   isRemoveLoading?: boolean
   canRemove: boolean
+  /** Sets logged on this exercise today: a swap takes them out of the workout, so the menu says so. */
+  loggedSets: number
 }
 
 export function ExerciseOptionsMenu({
@@ -22,6 +24,7 @@ export function ExerciseOptionsMenu({
   onRemove,
   isRemoveLoading = false,
   canRemove,
+  loggedSets,
 }: ExerciseOptionsMenuProps) {
   const { colors } = useTheme()
 
@@ -65,8 +68,12 @@ export function ExerciseOptionsMenu({
                 />
                 <MenuButton
                   title="Swap Exercise"
-                  subtitle="Replace with another exercise"
-                  icon={<RefreshCw size={20} color={colors.secondary} />}
+                  subtitle={
+                    loggedSets > 0
+                      ? `Also removes the ${loggedSets === 1 ? 'set' : `${loggedSets} sets`} you logged`
+                      : 'Replace with another exercise'
+                  }
+                  icon={<ArrowUpDown size={20} color={colors.secondary} />}
                   iconBg={withAlpha(colors.secondary, 0.145)}
                   borderColor={colors.border}
                   bgColor={colors.bgElevated}

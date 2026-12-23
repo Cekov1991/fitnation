@@ -43,6 +43,7 @@ spellings of the same caption.
 | The Profile hub's subscription status (plan or gym, renewal date, Manage Subscription / See Plans) | `profile/SubscriptionCard` |
 | An exercise with its thumbnail, name, second line, trailing control | `exercises/ExerciseRow` |
 | A row from an `ExerciseResource` in a FlatList | `exercises/ExerciseCard` (thin `ExerciseRow` wrapper) |
+| The Swap / Add button on a picker's row | `exercises/PickExerciseButton`; what a swap offers, and in which order, in `lib/swapCandidates.ts` |
 | A − / + value control on a gradient set card (weight, reps) — tappable centre for keyboard entry, suggestion as placeholder | `workout-session/StepperField` |
 | The exercise's reference blocks behind the set card's ⓘ button — progression story (with its Use/Keep choice), all-time best, last-session table | `workout-session/ExerciseInfoSheet` |
 | A surface block in a stack | `ui/Card` |
@@ -51,7 +52,7 @@ spellings of the same caption.
 | Confirm before a destructive action | `ui/ConfirmDialog` |
 | Delete the account (a bottom sheet confirmed by typing DELETE, never a password) | `profile/DeleteAccountSheet`; copy in `profile/deleteAccountCopy.ts` |
 | The Join Prompt's nearby-gym offer (Partner name, benefits checklist, Join / Not Interested / Maybe Later) | `partners/JoinGymSheet`; the run/skip, throttle, dismissal-routing, nearest-pick and change-gyms-support-line rules live in `lib/joinPrompt.ts`; the foreground re-check host is `partners/ForegroundJoinPrompt` |
-| Drag-to-reorder list, swipe actions | `ui/SortableList`, `ui/SwipeAction` |
+| Drag-to-reorder list, swipe actions, the line that says rows swipe | `ui/SortableList`, `ui/SwipeAction`, `SwipeHint` in the same file |
 
 ### Rule 2 — numbers live in tokens, not in screens
 
