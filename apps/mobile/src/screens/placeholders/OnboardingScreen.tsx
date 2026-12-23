@@ -7,6 +7,7 @@ import type { UpdateProfileInput, UserResource } from '@fit-nation/shared'
 import { useTheme } from '../../context/ThemeContext'
 import { useAuth } from '../../context/AuthContext'
 import { onboardingReducer, FIRST_STEP } from '../Onboarding/onboardingReducer'
+import { asksHeardFrom, onboardingSteps } from '../Onboarding/onboardingSteps'
 import { signupTrialOffer } from '../Onboarding/signupTrialCopy'
 import { PlanBuildingContent, PLAN_BUILD_BG } from '../../components/ui/PlanGeneratingOverlay'
 import { Button } from '../../components/ui/Button'
@@ -14,8 +15,8 @@ import { ErrorState } from '../../components/ui/ErrorState'
 import {
   AboutSection,
   GoalSection,
+  HeardFromSection,
   TrainingSection,
-  ONBOARDING_SECTIONS,
   PROFILE_SECTIONS,
   isSectionComplete,
   validateSection,
@@ -28,9 +29,6 @@ import { beginFirstWorkout } from '../../lib/firstWorkoutReminder'
 import { currentTimezone } from '../../lib/notifications'
 import type { AppScreenProps } from '../../navigation/types'
 import { hasBackendAppAccess, onboardingExit } from '../../navigation/gate'
-
-// Steps 1-3 are the questions; step 4 builds the plan.
-const TOTAL_DATA_STEPS = 3
 
 type Phase = 'saving-profile' | 'generating-plan' | 'done' | 'error'
 
@@ -46,6 +44,8 @@ export function OnboardingScreen({ navigation }: AppScreenProps<'Onboarding'>) {
   const [isFirstTime] = useState(() => !user?.onboarding_completed_at)
   // Email sign-up asks for no name, and Google or Apple may not pass one on.
   const [asksFirstName] = useState(() => firstNameOf(user?.name) === null)
+  // The last step builds the plan; the ones before it are questions.
+  const [steps] = useState(() => onboardingSteps(asksHeardFrom(user)))
 
   // Pre-fill from existing profile so re-entrant users see their saved data
   const [state, dispatch] = useReducer(onboardingReducer, {
@@ -69,9 +69,11 @@ export function OnboardingScreen({ navigation }: AppScreenProps<'Onboarding'>) {
   const fadeAnim = useRef(new Animated.Value(1)).current
 
   const step = state.currentStep
-  const isBuilding = step === 4
-  // Steps 1–3 are the shared profile sections; the wizard only adds the chrome.
-  const section = isBuilding ? null : ONBOARDING_SECTIONS[step - 1]
+  const current = steps[step - 1]
+  const isBuilding = current === 'build'
+  const isLastQuestion = steps[step] === 'build'
+  // The shared profile sections; the wizard only adds the chrome.
+  const section = current === 'build' || current === 'heard_from' ? null : current
 
   useEffect(() => {
     fadeAnim.setValue(0)
@@ -169,6 +171,8 @@ export function OnboardingScreen({ navigation }: AppScreenProps<'Onboarding'>) {
     setErrorMsg(null)
     setPhase('saving-profile')
     back()
+    // Where they heard about us cannot be what failed: go to the answers that can.
+    if (steps.includes('heard_from')) back()
   }
 
   if (isBuilding) {
@@ -197,7 +201,7 @@ export function OnboardingScreen({ navigation }: AppScreenProps<'Onboarding'>) {
           <Button label="Back" variant="ghost" size="sm" onPress={back} style={styles.backButton} />
         ) : null}
         <View style={styles.segments}>
-          {Array.from({ length: TOTAL_DATA_STEPS }, (_, i) => (
+          {Array.from({ length: steps.length - 1 }, (_, i) => (
             <View
               key={i}
               style={[
@@ -220,29 +224,42 @@ export function OnboardingScreen({ navigation }: AppScreenProps<'Onboarding'>) {
             <>
               <Text style={[styles.headline, { color: colors.textPrimary }]}>{PROFILE_SECTIONS[section].question}</Text>
               <Text style={[styles.subhead, { color: colors.textSecondary }]}>
-                {section === 'training' ? 'Last step — then we build your plan.' : PROFILE_SECTIONS[section].hint}
+                {isLastQuestion ? 'Last step — then we build your plan.' : PROFILE_SECTIONS[section].hint}
               </Text>
             </>
           )}
           {section === 'goal' && <GoalSection value={state.fitness_goal} onChange={v => set({ fitness_goal: v })} />}
           {section === 'about' && <AboutSection draft={state} onChange={set} errors={errors} asksFirstName={asksFirstName} />}
           {section === 'training' && <TrainingSection draft={state} onChange={set} />}
+          {current === 'heard_from' && (
+            <>
+              <Text style={[styles.headline, { color: colors.textPrimary }]}>Where did you hear about us?</Text>
+              <Text style={[styles.subhead, { color: colors.textSecondary }]}>One tap, then we build your plan.</Text>
+              <HeardFromSection
+                value={state.heard_from}
+                onChange={(heard_from) => {
+                  set({ heard_from })
+                  next()
+                }}
+              />
+            </>
+          )}
         </Animated.View>
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
-        <Button
-          label={step === 3 ? 'Build My Plan' : 'Continue'}
-          disabled={!canProceed()}
-          onPress={next}
-        />
+        {current === 'heard_from' ? (
+          <Button label="Skip" variant="ghost" onPress={next} />
+        ) : (
+          <Button label={isLastQuestion ? 'Build My Plan' : 'Continue'} disabled={!canProceed()} onPress={next} />
+        )}
       </View>
 
     </SafeAreaView>
   )
 }
 
-// ─── Step 4: Building your plan ──────────────────────────────────────────────
+// ─── Last step: building your plan ──────────────────────────────────────────────
 
 function BuildStep({ colors, phase, errorMsg, firstName, goalLabel, days, signupTrialPromise, onRetry, onBack, onFinished }: {
   colors: ReturnType<typeof useTheme>['colors']

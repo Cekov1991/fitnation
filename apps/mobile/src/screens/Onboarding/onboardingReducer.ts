@@ -9,11 +9,11 @@ type OnboardingAction =
   | { type: 'BACK' }
   | { type: 'SET'; payload: Partial<UpdateProfileInput> }
 
-// Steps: 1=Goal, 2=About you, 3=How you train, 4=Building your plan.
-// The flow opens on the first question — there is no welcome step to go back to,
-// so BACK clamps at FIRST_STEP rather than at zero.
+// Which question a step is comes from onboardingSteps(). The flow opens on the
+// first one — there is no welcome step to go back to, so BACK clamps at
+// FIRST_STEP rather than at zero — and TOTAL_STEPS is the longest walk.
 export const FIRST_STEP = 1
-export const TOTAL_STEPS = 4
+export const TOTAL_STEPS = 5
 
 export function onboardingReducer(state: OnboardingState, action: OnboardingAction): OnboardingState {
   switch (action.type) {

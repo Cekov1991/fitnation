@@ -16,6 +16,18 @@ export type TrainingExperience = 'beginner' | 'intermediate' | 'advanced';
  */
 export type SplitFocus = 'balanced' | 'upper_focus' | 'lower_focus';
 export type StrengthLevel = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';
+/** Where someone first heard of Fit Nation, as they answer it in onboarding. */
+export type HeardFrom =
+  | 'instagram'
+  | 'facebook'
+  | 'tiktok'
+  | 'youtube'
+  | 'google'
+  | 'app_store'
+  | 'chatgpt'
+  | 'friend'
+  | 'gym'
+  | 'other';
 export type BalanceLevel = 'EXCELLENT' | 'GOOD' | 'FAIR' | 'NEEDS_IMPROVEMENT';
 export type TrendDirection = 'up' | 'down' | 'same';
 export type BodyRegion = 'upper' | 'lower' | 'core';
@@ -78,6 +90,12 @@ export interface UserResource {
    * row reads it fail-closed (apps/mobile/src/lib/nutrition.ts, app ADR 0004).
    */
   nutrition?: boolean;
+  /**
+   * Where they first heard of Fit Nation. `null`: not answered yet, so
+   * onboarding asks. Absent: the server does not ask (switched off, or older
+   * than the question), so neither does the app (app ADR 0004).
+   */
+  heard_from?: HeardFrom | null;
   created_at: string;
   updated_at: string;
 }
@@ -742,6 +760,8 @@ export interface UpdateProfileInput {
    * before a regenerate; null (or []) clears it back to Full gym.
    */
   equipment_types?: string[] | null;
+  /** Answered once, in onboarding; see UserResource.heard_from. */
+  heard_from?: HeardFrom;
 }
 
 // ============================================

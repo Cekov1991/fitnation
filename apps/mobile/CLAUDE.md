@@ -38,7 +38,8 @@ spellings of the same caption.
 | Larger heading with an inline action ("See all") | `ui/SectionHeader` |
 | A load that failed | `ui/ErrorState` (`onRetry`) |
 | Nothing to show — full page, or in the flow of a list | `ui/EmptyState` (`variant="page" \| "card"`) |
-| A profile question — goal, about you (units/age/height/weight/gender), training, account | `profile/GoalSection`, `AboutSection`, `TrainingSection`, `AccountSection`; metadata + validation in `profile/profileSections.ts` |
+| A profile question — goal, about you (first name/units/age/height/weight/gender), training, account | `profile/GoalSection`, `AboutSection`, `TrainingSection`, `AccountSection`; metadata + validation in `profile/profileSections.ts` |
+| "Where did you hear about us?" (onboarding only, while the server asks) | `profile/HeardFromSection`; when it is asked, and the order of the steps, in `screens/Onboarding/onboardingSteps.ts` |
 | A settings-style row on the Profile hub or the Account page (icon tile, title, optional summary, chevron — or a control such as a Switch in its place; `tone="danger"` for Delete account) | `profile/ProfileSectionRow` |
 | The Profile hub's subscription status (plan or gym, renewal date, Manage Subscription / See Plans) | `profile/SubscriptionCard` |
 | An exercise with its thumbnail, name, second line, trailing control | `exercises/ExerciseRow` |
