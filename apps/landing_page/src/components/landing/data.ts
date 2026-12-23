@@ -87,7 +87,7 @@ export const features = [
   },
   {
     title: "A full exercise catalog",
-    body: "Search 130+ movements filtered by muscle group and equipment — barbell, dumbbell, cable or machine.",
+    body: "Search every movement by muscle group and equipment — barbell, dumbbell, cable or machine.",
     image: catalog,
     alt: "Exercise catalog filtered to chest exercises, with search and an equipment filter",
   },
@@ -158,9 +158,5 @@ export const faqs = [
   {
     q: "How much time does a session take?",
     a: "You choose: 20-30, 30-45, 45-60, 60-90 or 90+ minutes. Sessions are built to fit the window you pick.",
-  },
-  {
-    q: "Can coaches use Fit Nation with clients?",
-    a: "Yes. Coaches can build programs, manage clients and follow their real training data instead of guessing between sessions.",
   },
 ];

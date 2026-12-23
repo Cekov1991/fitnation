@@ -24,12 +24,10 @@ Homepage: https://joinfitnation.com
   whole session.
 - **Set-by-set logging** — weight, reps and rest per set, with suggested
   starting weights the first time you attempt an exercise.
-- **Exercise catalog** — 130+ movements, filterable by muscle group and
-  by equipment (barbell, dumbbell, cable, machine, bodyweight).
+- **Exercise catalog** — searchable, and filterable by muscle group and by
+  equipment (barbell, dumbbell, cable, machine, bodyweight).
 - **Exercise guidance** — demo footage, primary and secondary muscles worked,
   and step-by-step instructions.
-- **Coach / gym accounts** — coaches can build programs, manage clients, and
-  review clients' actual logged training data.
 
 ## Facts
 
