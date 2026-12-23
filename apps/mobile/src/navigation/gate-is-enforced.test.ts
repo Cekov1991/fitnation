@@ -17,9 +17,15 @@ describe('the subscription gate decides every entry route', () => {
     expect(read('AppNavigator.tsx')).toMatch(/initialRouteName = entryRoute\(user, has\(Entitlement\.AppAccess\), offerJoinPrompt\)/)
   })
 
-  it('Onboarding hands over through gateRoute, never to a literal Tabs', () => {
+  it('Onboarding hands over through onboardingExit, never to a literal Tabs', () => {
     const src = read('../screens/placeholders/OnboardingScreen.tsx')
-    expect(src).toMatch(/gateRoute\(hasBackendAppAccess\(/)
+    expect(src).toMatch(/navigation\.replace\(onboardingExit\(hasBackendAppAccess\(/)
+    expect(src).not.toMatch(/replace\('Tabs'\)/)
+  })
+
+  it('FirstWorkout leaves through gateRoute', () => {
+    const src = read('../screens/placeholders/FirstWorkoutScreen.tsx')
+    expect(src).toMatch(/navigation\.replace\(gateRoute\(has\(Entitlement\.AppAccess\)\)\)/)
     expect(src).not.toMatch(/replace\('Tabs'\)/)
   })
 

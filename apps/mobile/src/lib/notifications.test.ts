@@ -8,7 +8,11 @@ vi.mock('expo-constants', () => ({ default: constants }))
 vi.mock('expo-device', () => ({ modelName: 'Pixel 8' }))
 const notifications = vi.hoisted(() => ({
   setNotificationHandler: vi.fn(),
+  setNotificationChannelAsync: vi.fn(async () => null),
+  scheduleNotificationAsync: vi.fn(async () => 'reminder-1'),
+  cancelScheduledNotificationAsync: vi.fn(async () => {}),
   AndroidImportance: { DEFAULT: 3, HIGH: 4 },
+  SchedulableTriggerInputTypes: { DATE: 'date' },
 }))
 vi.mock('expo-notifications', () => notifications)
 vi.mock('react-native', () => ({ Platform: { OS: 'android' } }))
@@ -16,7 +20,13 @@ const toast = vi.hoisted(() => ({ showToast: vi.fn() }))
 vi.mock('./toast', () => toast)
 vi.stubGlobal('__DEV__', false)
 
-import { ANDROID_CHANNELS, buildRegistration, configureForegroundHandler } from './notifications'
+import {
+  ANDROID_CHANNELS,
+  buildRegistration,
+  cancelReminder,
+  configureForegroundHandler,
+  scheduleReminder,
+} from './notifications'
 
 describe('ANDROID_CHANNELS', () => {
   // Channel ids are the contract with the back-end: the server sends
@@ -32,6 +42,37 @@ describe('ANDROID_CHANNELS', () => {
     for (const id of ['default', 'reminders', 'progress'] as const) {
       expect(ANDROID_CHANNELS[id].importance).toBe(notifications.AndroidImportance.DEFAULT)
     }
+  })
+})
+
+describe('scheduleReminder', () => {
+  const reminder = { at: 1_800_000_000_000, title: 'First workout in 30 minutes', body: 'Push Day at 6 PM.', url: 'fitnation://dashboard' }
+
+  beforeEach(() => vi.clearAllMocks())
+
+  it('schedules on the reminders channel, after the channel exists, and opens the url on a tap', async () => {
+    await expect(scheduleReminder(reminder)).resolves.toBe('reminder-1')
+    expect(notifications.scheduleNotificationAsync).toHaveBeenCalledWith({
+      content: { title: reminder.title, body: reminder.body, sound: 'default', data: { url: reminder.url } },
+      trigger: { type: 'date', date: reminder.at, channelId: 'reminders' },
+    })
+    expect(notifications.setNotificationChannelAsync.mock.invocationCallOrder[0]).toBeLessThan(
+      notifications.scheduleNotificationAsync.mock.invocationCallOrder[0],
+    )
+  })
+
+  it('answers null instead of throwing when the phone refuses', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    notifications.scheduleNotificationAsync.mockRejectedValueOnce(new Error('exact alarms are off'))
+    await expect(scheduleReminder(reminder)).resolves.toBeNull()
+  })
+
+  it('cancels by id and never throws', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    await cancelReminder('reminder-1')
+    expect(notifications.cancelScheduledNotificationAsync).toHaveBeenCalledWith('reminder-1')
+    notifications.cancelScheduledNotificationAsync.mockRejectedValueOnce(new Error('gone'))
+    await expect(cancelReminder('reminder-1')).resolves.toBeUndefined()
   })
 })
 

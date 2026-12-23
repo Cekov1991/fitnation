@@ -28,6 +28,8 @@ export type AppStackParamList = {
   /** The Join Prompt step (ticket #94): only ever stands where Onboarding would. */
   JoinPrompt: undefined
   Onboarding: undefined
+  /** "When's your first workout?": right after a first onboarding, then from the dashboard until one is done. */
+  FirstWorkout: undefined
   Paywall: undefined
   /** The paywall opened by choice (See Plans during the Signup Trial): not the gate, so it can be left. */
   SubscriptionPlans: undefined

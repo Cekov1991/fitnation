@@ -9,6 +9,7 @@ import { useDeviceRegistration, clearLastDeviceRegistration } from '../hooks/use
 import { identifyRevenueCatUser, logOutRevenueCat, revenueCatGrantsAppAccess } from '../lib/revenuecat'
 import { createSubscriptionRecovery } from '../lib/subscriptionRecovery'
 import { hasBackendAppAccess } from '../navigation/gate'
+import { clearFirstWorkout } from '../lib/firstWorkoutReminder'
 import { restoreSession } from '../lib/session'
 import { readCachedUser, writeCachedUser } from '../lib/userCache'
 
@@ -94,6 +95,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(null)
       queryClient.clear()
       clearLastDeviceRegistration()
+      void clearFirstWorkout()
     })
     return () => setOnUnauthorized(null)
   }, [queryClient, setUser])
@@ -237,6 +239,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     ])
     queryClient.clear()
     setUser(null)
+    // Nobody is reminded of a workout they signed out of.
+    void clearFirstWorkout()
     await remote
     // Drop the token only if it is still this session's: a quick sign-in as
     // another account may have stored a new one meanwhile.

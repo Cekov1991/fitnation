@@ -8,7 +8,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
-import { useNavigation } from '@react-navigation/native'
+import { useIsFocused, useNavigation } from '@react-navigation/native'
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
 import {
   Calendar,
@@ -45,6 +45,11 @@ import type {
 import { useAuth } from '../../context/AuthContext'
 import { useTheme } from '../../context/ThemeContext'
 import { isOnline } from '../../lib/connectivity'
+import { greeting, startHint } from '../../lib/firstWorkout'
+import { clearFirstWorkout, useFirstWorkout } from '../../lib/firstWorkoutReminder'
+import { isWorkoutCompleted } from '../../lib/programOverview'
+import { startedSessionRoute } from '../../lib/startedSession'
+import { showToast } from '../../lib/toast'
 import { SCREEN, RADIUS } from '../../constants/layout'
 
 import { Button, BUTTON, useButtonContentColor } from '../../components/ui/Button'
@@ -187,6 +192,21 @@ export function DashboardScreen() {
     if (defaultSelectedId !== null) setSelectedTemplateId(defaultSelectedId)
   }, [defaultSelectedId])
 
+  // Someone who has not trained yet: the question onboarding ends with, for
+  // whoever came in past it (through the paywall), then the link under Start.
+  const isFocused = useIsFocused()
+  const firstWorkout = useFirstWorkout(user?.id)
+  const isFirstWorkoutUnasked = !!firstWorkout && !firstWorkout.asked
+  useEffect(() => {
+    if (isFocused && isFirstWorkoutUnasked) navigation.navigate('FirstWorkout')
+  }, [isFocused, isFirstWorkoutUnasked, navigation])
+
+  // Trained on another phone or the web: nothing left to ask or remind of here.
+  const hasTrained = useMemo(() => activeProgram?.workout_templates?.some(isWorkoutCompleted) ?? false, [activeProgram])
+  useEffect(() => {
+    if (firstWorkout && hasTrained) void clearFirstWorkout()
+  }, [firstWorkout, hasTrained])
+
   const effectiveSelectedId = selectedTemplateId ?? defaultSelectedId
 
   const selectedWorkout = useMemo(
@@ -289,17 +309,12 @@ export function DashboardScreen() {
     const templateId = effectiveSelectedId ?? activeProgram?.next_workout?.id
     if (!templateId) return
     try {
-      const response = await startSession.mutateAsync(templateId)
-      const session = (response as any).data?.session || (response as any).data
-      if (session?.id) {
-        if (!session.performed_at) {
-          navigation.navigate('WorkoutPreview', { sessionId: String(session.id) })
-        } else {
-          navigation.navigate('WorkoutSession', { sessionId: String(session.id) })
-        }
-      }
+      const route = startedSessionRoute(await startSession.mutateAsync(templateId))
+      if (route?.name === 'WorkoutPreview') navigation.navigate('WorkoutPreview', route.params)
+      else if (route) navigation.navigate('WorkoutSession', route.params)
     } catch (e) {
       console.error('Failed to start workout', e)
+      showToast("Couldn't start the workout. Check your connection and try again.", 'error')
     }
   }
 
@@ -361,7 +376,7 @@ export function DashboardScreen() {
               {partnerName}
             </GradientText>
             <Text style={{ fontSize: 14, marginTop: 2, color: colors.textSecondary }}>
-              Welcome back, {user?.name || 'Athlete'}
+              {greeting(firstName, !!firstWorkout)}
             </Text>
           </View>
         </View>
@@ -530,6 +545,8 @@ export function DashboardScreen() {
                     startButtonDisabled={!effectiveSelectedId}
                     startButtonLoading={startSession.isPending}
                     onStartNextWorkout={handleStartSelectedWorkout}
+                    startHint={startHint(firstWorkout, new Date())}
+                    onStartHint={() => navigation.navigate('FirstWorkout')}
                     onExerciseClick={(name) =>
                       navigation.navigate('ExerciseDetail', { exerciseName: name })
                     }

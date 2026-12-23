@@ -1,5 +1,6 @@
-// The permission explainer shown before the OS prompt — after onboarding and,
-// since 0013 R10–R12, from the launch check at most once every 7 days. Showing
+// The permission explainer shown before the OS prompt — to a new user who skips
+// the first-workout question (picking a time asks by itself) and, since 0013
+// R10–R12, from the launch check at most once every 7 days. Showing
 // it stamps `pushPromptLastShownAt`, whatever the user picks. Styled like
 // ConfirmDialog.
 import { useEffect, useState } from 'react'

@@ -33,6 +33,7 @@ export const ANDROID_CHANNELS = {
 export type AndroidChannelId = keyof typeof ANDROID_CHANNELS
 
 export const REST_TIMER_CHANNEL_ID = 'rest-timer' satisfies AndroidChannelId
+export const REMINDERS_CHANNEL_ID = 'reminders' satisfies AndroidChannelId
 
 // Local notifications tagged with this `data.kind` belong to the rest timer.
 export const REST_TIMER_KIND = 'rest-timer'
@@ -110,6 +111,37 @@ export async function ensureAndroidChannels(): Promise<void> {
         Notifications.setNotificationChannelAsync(id, channel),
       ),
     )
+  } catch (e) {
+    console.warn('[push]', e)
+  }
+}
+
+// A reminder the phone itself holds and shows at `at` (epoch ms), app open or
+// not; a tap opens `url` through navigation/linking.ts. Resolves to the id to
+// cancel it with, or null when the OS refused it — never throws, so a caller
+// can tell the person "no reminder" instead of failing what they were doing.
+export async function scheduleReminder({ at, title, body, url }: {
+  at: number
+  title: string
+  body: string
+  url: string
+}): Promise<string | null> {
+  try {
+    // Android drops a notification whose channel does not exist yet.
+    await ensureAndroidChannels()
+    return await Notifications.scheduleNotificationAsync({
+      content: { title, body, sound: 'default', data: { url } },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: REMINDERS_CHANNEL_ID },
+    })
+  } catch (e) {
+    console.warn('[push]', e)
+    return null
+  }
+}
+
+export async function cancelReminder(id: string): Promise<void> {
+  try {
+    await Notifications.cancelScheduledNotificationAsync(id)
   } catch (e) {
     console.warn('[push]', e)
   }

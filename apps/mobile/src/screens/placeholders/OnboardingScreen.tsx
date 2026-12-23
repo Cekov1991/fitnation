@@ -22,12 +22,10 @@ import {
 } from '../../components/profile'
 import type { SectionErrors } from '../../components/profile'
 import { SCREEN } from '../../constants/layout'
-import { NotificationPermissionSheet } from '../../components/ui/NotificationPermissionSheet'
 import { isOnline } from '../../lib/connectivity'
-import { getPermissionStatus } from '../../lib/notifications'
-import { readPushPromptLastShownAt, shouldShowPermissionSheet } from '../../lib/pushPrompt'
+import { beginFirstWorkout } from '../../lib/firstWorkoutReminder'
 import type { AppScreenProps } from '../../navigation/types'
-import { gateRoute, hasBackendAppAccess, type GateRoute } from '../../navigation/gate'
+import { hasBackendAppAccess, onboardingExit } from '../../navigation/gate'
 
 // Steps 1-3 are the questions; step 4 builds the plan.
 const TOTAL_DATA_STEPS = 3
@@ -41,6 +39,9 @@ export function OnboardingScreen({ navigation }: AppScreenProps<'Onboarding'>) {
   // Read once, before the finish grants the Signup Trial and the refreshed
   // user stops qualifying for it mid-build.
   const [signupTrialPromise] = useState(() => signupTrialOffer(user))
+  // Read once for the same reason: a returning user regenerating a plan has no
+  // first workout ahead.
+  const [isFirstTime] = useState(() => !user?.onboarding_completed_at)
 
   // Pre-fill from existing profile so re-entrant users see their saved data
   const [state, dispatch] = useReducer(onboardingReducer, {
@@ -144,41 +145,15 @@ export function OnboardingScreen({ navigation }: AppScreenProps<'Onboarding'>) {
     return section ? isSectionComplete(section, state) : true
   }
 
-  // Ask for push permission here, behind an explainer — the contextual moment
-  // (0012 M3, cadence per 0013 R10–R12: not if granted, nor within 7 days of
-  // the sheet last showing). Onboarding always uses the 'ask' variant.
-  // Where the wizard hands over: Tabs with app access, the Paywall without.
-  // Decided on the fresh user, before the push sheet, so the sheet's close goes
-  // to the same place (finding #5: this used to be a bare 'Tabs').
-  const exitRouteRef = useRef<GateRoute>('Paywall')
-
+  // Where the wizard hands over: the first-workout question and then Tabs with
+  // app access, the Paywall without. Decided on the fresh user (finding #5:
+  // this used to be a bare 'Tabs').
   async function leaveOnboarding() {
     let fresh: UserResource | null = null
     try { fresh = await refreshUser() } catch { /* proceed on what we have */ }
-    exitRouteRef.current = gateRoute(hasBackendAppAccess(fresh ?? user))
-    if (await shouldAskForPush()) {
-      setSheetVisible(true)
-      return
-    }
-    navigation.replace(exitRouteRef.current)
+    if (user && isFirstTime) await beginFirstWorkout(user.id)
+    navigation.replace(onboardingExit(hasBackendAppAccess(fresh ?? user), isFirstTime))
   }
-
-  async function shouldAskForPush(): Promise<boolean> {
-    // `user` here is the render-time value, i.e. from before refreshUser():
-    // set ⇒ a returning user regenerating a plan, who was already asked once.
-    if (user?.onboarding_completed_at) return false
-    try {
-      const [status, lastShownAt] = await Promise.all([
-        getPermissionStatus(),
-        readPushPromptLastShownAt(),
-      ])
-      return shouldShowPermissionSheet(status, lastShownAt, Date.now())
-    } catch {
-      return false
-    }
-  }
-
-  const [sheetVisible, setSheetVisible] = useState(false)
 
   // A failed build must not be a dead end: stepping back re-opens the last
   // question. The profile is re-sent on the next attempt (rather than skipped
@@ -203,8 +178,6 @@ export function OnboardingScreen({ navigation }: AppScreenProps<'Onboarding'>) {
         onRetry={() => submitMutation.mutate()}
         onBack={backToQuestions}
         onFinished={leaveOnboarding}
-        sheetVisible={sheetVisible}
-        onSheetClose={() => navigation.replace(exitRouteRef.current)}
       />
     )
   }
@@ -265,7 +238,7 @@ export function OnboardingScreen({ navigation }: AppScreenProps<'Onboarding'>) {
 
 // ─── Step 4: Building your plan ──────────────────────────────────────────────
 
-function BuildStep({ colors, phase, errorMsg, firstName, goalLabel, days, signupTrialPromise, onRetry, onBack, onFinished, sheetVisible, onSheetClose }: {
+function BuildStep({ colors, phase, errorMsg, firstName, goalLabel, days, signupTrialPromise, onRetry, onBack, onFinished }: {
   colors: ReturnType<typeof useTheme>['colors']
   phase: Phase
   errorMsg: string | null
@@ -277,8 +250,6 @@ function BuildStep({ colors, phase, errorMsg, firstName, goalLabel, days, signup
   onRetry: () => void
   onBack: () => void
   onFinished: () => void
-  sheetVisible: boolean
-  onSheetClose: () => void
 }) {
   // A beat on the completed list, so the last tick is seen before we leave.
   useEffect(() => {
@@ -304,8 +275,6 @@ function BuildStep({ colors, phase, errorMsg, firstName, goalLabel, days, signup
 
   return (
     <SafeAreaView edges={['top']} style={[styles.buildScreen, { backgroundColor: PLAN_BUILD_BG }]}>
-      <NotificationPermissionSheet visible={sheetVisible} onClose={onSheetClose} />
-
       <PlanBuildingContent
         stage={phase === 'saving-profile' ? 'preparing' : phase === 'done' ? 'done' : 'building'}
         title="Building your plan"

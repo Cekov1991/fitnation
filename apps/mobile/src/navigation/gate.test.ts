@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { entitlementReroute, entryRoute, gateEntitlements, gateRoute, hasBackendAppAccess, purchaseLiftsRefusal } from './gate'
+import { entitlementReroute, entryRoute, gateEntitlements, gateRoute, hasBackendAppAccess, onboardingExit, purchaseLiftsRefusal } from './gate'
 
 const verified = { email_verified_at: '2026-10-02T10:00:00Z', onboarding_completed_at: null }
 const onboarded = { ...verified, onboarding_completed_at: '2026-10-02T10:05:00Z' }
@@ -26,6 +26,19 @@ describe('entryRoute', () => {
     expect(entryRoute(onboarded, true, true)).toBe('Tabs')
     expect(entryRoute(onboarded, false, true)).toBe('Paywall')
     expect(entryRoute(verified, true, false)).toBe('Onboarding')
+  })
+})
+
+describe('onboardingExit', () => {
+  it('asks a first-timer about their first workout before Tabs', () => {
+    expect(onboardingExit(true, true)).toBe('FirstWorkout')
+    expect(onboardingExit(true, false)).toBe('Tabs')
+  })
+
+  it('never gets in front of the Paywall, and is itself behind the gate', () => {
+    expect(onboardingExit(false, true)).toBe('Paywall')
+    expect(entitlementReroute('FirstWorkout', false)).toBe('Paywall')
+    expect(entitlementReroute('FirstWorkout', true)).toBeNull()
   })
 })
 

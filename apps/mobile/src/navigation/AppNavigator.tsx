@@ -8,6 +8,7 @@ import { offersJoinPromptStepFor } from '../lib/joinPromptSession'
 import { TabNavigator } from './TabNavigator'
 import { EmailVerificationScreen } from '../screens/placeholders/EmailVerificationScreen'
 import { OnboardingScreen } from '../screens/placeholders/OnboardingScreen'
+import { FirstWorkoutScreen } from '../screens/placeholders/FirstWorkoutScreen'
 import { JoinPromptScreen } from '../screens/placeholders/JoinPromptScreen'
 import { WorkoutSessionScreen } from '../screens/placeholders/WorkoutSessionScreen'
 import { WorkoutSummaryScreen } from '../screens/placeholders/WorkoutSummaryScreen'
@@ -76,6 +77,7 @@ export function AppNavigator({ launchReady }: AppNavigatorProps) {
         component={OnboardingScreen}
         options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
       />
+      <Stack.Screen name="FirstWorkout" component={FirstWorkoutScreen} options={{ animation: 'slide_from_right' }} />
       <Stack.Screen
         name="Paywall"
         component={PaywallScreen}
