@@ -86,6 +86,13 @@
       ],
       "./modules/rest-timer/plugin/withRestTimerService.js",
       [
+        "./modules/meta-ads/plugin/withMetaAds.js",
+        {
+          "appId": "",
+          "clientToken": ""
+        }
+      ],
+      [
         "expo-build-properties",
         {
           "android": {
