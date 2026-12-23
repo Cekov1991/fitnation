@@ -7,7 +7,6 @@ import { useStoreLinks } from "./use-store-links";
 const links = [
   { href: "#features", label: "Features" },
   { href: "#how", label: "How it works" },
-  { href: "#coaches", label: "For coaches" },
   { href: "#faq", label: "FAQ" },
 ];
 

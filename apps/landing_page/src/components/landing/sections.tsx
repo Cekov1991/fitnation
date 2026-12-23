@@ -65,39 +65,6 @@ export function HowItWorks() {
   );
 }
 
-export function ForCoaches() {
-  return (
-    <section id="coaches" className="bg-background px-3 py-8 sm:px-6">
-      <div className="relative isolate mx-auto max-w-6xl overflow-hidden squircle-lg bg-navy px-6 py-24 text-navy-foreground sm:px-12 sm:py-32">
-        <Glow tone="orange" className="right-[-4rem] top-[-4rem] h-[28rem] w-[28rem] opacity-70" />
-        <Glow className="bottom-[-8rem] left-[10%] h-[26rem] w-[26rem] opacity-60" />
-
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-navy-foreground/60">
-          For coaches
-        </p>
-        <h2 className="mt-4 max-w-3xl font-display text-4xl font-bold leading-[1.02] tracking-display sm:text-6xl">
-          Coach more people, without more admin
-        </h2>
-        <div className="mt-14 grid gap-4 sm:grid-cols-3 sm:gap-6">
-          {[
-            { t: "Build programs", b: "Create multi-week plans once and assign them in seconds." },
-            { t: "Manage clients", b: "Everyone's plan, history and schedule in a single view." },
-            {
-              t: "Follow real data",
-              b: "See logged sets and loads instead of asking how it went.",
-            },
-          ].map((c) => (
-            <div key={c.t} className="glass-dark squircle p-7">
-              <h3 className="font-display text-xl font-bold tracking-display">{c.t}</h3>
-              <p className="mt-3 text-base leading-relaxed text-navy-foreground/70">{c.b}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 export function Values() {
   return (
     <section className="bg-surface py-24 sm:py-32 lg:py-40">

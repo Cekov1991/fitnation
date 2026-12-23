@@ -57,7 +57,6 @@ export function SiteFooter() {
             {[
               { href: "#features", label: "Features" },
               { href: "#how", label: "How it works" },
-              { href: "#coaches", label: "For coaches" },
             ].map((l) => (
               <a
                 key={l.href}
