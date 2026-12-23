@@ -55,6 +55,7 @@ Collected only if you use Nutrition, the food and weight tracker inside the app 
 - General usage activity within the app
 - If you allow notifications: your phone's notification token, and its time zone, so that they arrive at a sensible hour
 - On an iPhone in the United States: whether you installed the app from one of our ads in the App Store, and which one — see [Ads & Measurement](#ads)
+- In the United States: a random number for your installation of the app and, if your phone allows it, its advertising ID, for Meta — see [Ads & Measurement](#ads)
 
 ### e. Location Data
 
@@ -75,7 +76,9 @@ for the moment of a nearby-gym lookup — see [Location & Nearby Gyms](#location
   if you allow it — see [Location & Nearby Gyms](#location)
 - Device contacts or calendar
 - Biometric data (fingerprint, Face ID, etc.)
-- Data from third-party analytics, advertising, or tracking SDKs
+- Anything about you from advertising or analytics companies. What Meta learns
+  from the app, in the United States only, is listed under
+  [Ads & Measurement](#ads)
 
 ## Location & Nearby Gyms {#location}
 
@@ -115,8 +118,24 @@ We show no ads in the app. We do advertise Fit Nation in other places, and we wa
 - **Your own answer.** When you set up the app, we ask where you heard about Fit Nation. We keep your answer with your account.
 - **Links.** A link in one of our posts or ads can carry the name of that post or ad. The App Store and Google Play then tell us how many people installed the app from it, never who.
 - **App Store ads, on an iPhone in the United States.** Apple can tell the app whether it was installed from one of our ads in the App Store, and which one. Apple's answer says nothing about who you are. RevenueCat keeps it with your account, so that we see which ads lead to subscriptions.
+- **Ads on Facebook and Instagram, in the United States.** Meta, the company behind them, learns that one of its ads brought you here. The next part says exactly how.
 
 We never use your workouts, your body data or what you eat for advertising, and no advertising company receives them.
+
+### Meta, in the United States only
+
+If your phone is set to a time zone in the United States, the app uses a small kit made by Meta. Everywhere else that kit never starts, and Meta receives nothing from the app. In the United States, Meta receives:
+
+- That the app was installed, that it was opened and, on an iPhone, for how long, and that you finished setting up your account
+- With it: a random number for your installation, your IP address, the app's version, your phone's model, system version, language, time zone, mobile carrier, and screen and storage size and, on Android, the link that brought you to Google Play
+- Your phone's advertising ID, if your phone allows it
+- When you start a free trial or a subscription, and when it renews: that it happened, and its price. RevenueCat tells Meta this, with the same random number
+
+Meta never receives your name, your email address, your workouts, your body data or what you eat. It uses what it receives under [its own privacy policy](https://www.facebook.com/privacy/policy/).
+
+- **On an iPhone, the app asks you first.** If you say no, Meta receives neither your advertising ID nor anything about your subscription.
+- **You can turn it off** in the app at any time, under **Profile → Account → Ad measurement**. From then on the app tells Meta nothing more, RevenueCat no longer passes on your subscription, and the next time you open the app Meta's kit doesn't start.
+- **Under 18, it is off.** If your profile says you are younger than 18, the app stops by itself.
 
 ## How We Use Your Information {#how-we-use}
 
@@ -135,7 +154,7 @@ We use your data to:
 - Ensure platform security and detect misuse
 - Comply with legal obligations
 
-We do not sell, rent, or trade your personal data.
+We do not sell, rent, or trade your personal data for money.
 
 ## Legal Basis for Processing {#legal-basis}
 
@@ -172,7 +191,7 @@ We share only the minimum necessary data with the following trusted service prov
 - **Expo (expo.dev)** — over-the-air JavaScript bundle updates for the mobile app, and delivery of the notifications you allow; it receives your phone's notification token and the text of the notification
 - **Anthropic** — reads the nutrition label in a photo when you use Scan label in Nutrition, with its artificial intelligence model Claude. It receives only the photo, uses it to read the label, and never uses it to train its models. Anthropic may keep a request for a limited time where its safety checks or the law require it. Anthropic is based in the United States (see [International Data Transfers](#international-transfers))
 - **Apple App Store / Google Play** — app distribution; crash reports and device diagnostics are collected by these platforms under their own privacy policies, not by us
-- **RevenueCat** — manages subscriptions bought through the App Store and Google Play. It receives your Fit Nation account ID and your purchases from Apple or Google, never your payment details, and tells us your subscription status. On an iPhone in the United States it also receives which App Store ad the app was installed from, if any (see [Ads & Measurement](#ads)). RevenueCat is based in the United States (see [International Data Transfers](#international-transfers))
+- **RevenueCat** — manages subscriptions bought through the App Store and Google Play. It receives your Fit Nation account ID and your purchases from Apple or Google, never your payment details, and tells us your subscription status. On an iPhone in the United States it also receives which App Store ad the app was installed from, if any, and in the United States it tells Meta when a free trial or a subscription starts or renews, unless you said no or turned that off (see [Ads & Measurement](#ads)). RevenueCat is based in the United States (see [International Data Transfers](#international-transfers))
 
 All service providers are required to process data securely and in accordance with applicable data protection laws.
 
@@ -182,7 +201,7 @@ When you select a partner gym during sign-up, that gym's administrators can see 
 
 Aggregate analytics — such as the gym-wide member count and percentile rankings displayed within the Platform — are computed server-side without exposing any individual user's data to gym administrators.
 
-**We share no data with advertising, marketing analytics, or behavioural tracking companies.** What we learn about our own ads is described under [Ads & Measurement](#ads). We do not sell personal data.
+**Outside the United States, we share no data with advertising, marketing analytics, or behavioural tracking companies.** In the United States, Meta receives only what is listed under [Ads & Measurement](#ads). We do not sell personal data for money.
 
 ## International Data Transfers {#international-transfers}
 
@@ -199,7 +218,7 @@ When you use Scan label in Nutrition, the photo of the label is sent to Anthropi
 Fit Nation uses browser and device storage to keep you signed in and to make the app work:
 
 - **Web app** — your authentication token is stored in your browser's `localStorage`. No third-party tracking cookies are set.
-- **Mobile app** — your authentication token is stored in `expo-secure-store`, a secure encrypted storage layer on your device. In its private storage, the app also keeps a copy of your profile for when you're offline, and small settings such as the time you picked for your first workout.
+- **Mobile app** — your authentication token is stored in `expo-secure-store`, a secure encrypted storage layer on your device. In its private storage, the app also keeps a copy of your profile for when you're offline, and small settings such as the time you picked for your first workout. In the United States, Meta's kit keeps the random number for your installation there as well.
 - **Nutrition** — inside the mobile app, Nutrition keeps you signed in with a login cookie and a security cookie against forged requests, in a private browser view. Its login ends after 2 hours without use.
 
 We do not use cookies for advertising, analytics, or tracking purposes. No cookie consent banner is shown because no non-essential cookies are set.
@@ -241,6 +260,10 @@ Under the General Data Protection Regulation (GDPR) and applicable data protecti
 To exercise any of these rights, contact us at [support@fitnation.mk](mailto:support@fitnation.mk). We will respond within 30 days.
 
 You also have the right to lodge a complaint with the data protection authority in your country of residence.
+
+### If You Live in the United States
+
+Some state laws call what Meta receives a "sale" or "sharing" of personal data, or targeted advertising, even though nobody pays us for it. You can opt out at any time: turn off **Ad measurement** in the app, under **Profile → Account**, or write to us. Nothing else in the app changes when you do. You also have the rights to access, correct and delete your data listed above, wherever you live.
 
 ## Account Deletion {#account-deletion}
 

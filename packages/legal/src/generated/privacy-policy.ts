@@ -239,6 +239,15 @@ export const privacyPolicy: LegalDocument = {
                 "text": "Ads & Measurement",
                 "href": "#ads"
               }
+            ],
+            [
+              {
+                "text": "In the United States: a random number for your installation of the app and, if your phone allows it, its advertising ID, for Meta — see "
+              },
+              {
+                "text": "Ads & Measurement",
+                "href": "#ads"
+              }
             ]
           ]
         },
@@ -312,7 +321,11 @@ export const privacyPolicy: LegalDocument = {
             ],
             [
               {
-                "text": "Data from third-party analytics, advertising, or tracking SDKs"
+                "text": "Anything about you from advertising or analytics companies. What Meta learns from the app, in the United States only, is listed under "
+              },
+              {
+                "text": "Ads & Measurement",
+                "href": "#ads"
               }
             ]
           ]
@@ -484,6 +497,15 @@ export const privacyPolicy: LegalDocument = {
               {
                 "text": " Apple can tell the app whether it was installed from one of our ads in the App Store, and which one. Apple's answer says nothing about who you are. RevenueCat keeps it with your account, so that we see which ads lead to subscriptions."
               }
+            ],
+            [
+              {
+                "text": "Ads on Facebook and Instagram, in the United States.",
+                "bold": true
+              },
+              {
+                "text": " Meta, the company behind them, learns that one of its ads brought you here. The next part says exactly how."
+              }
             ]
           ]
         },
@@ -493,6 +515,101 @@ export const privacyPolicy: LegalDocument = {
             {
               "text": "We never use your workouts, your body data or what you eat for advertising, and no advertising company receives them."
             }
+          ]
+        },
+        {
+          "kind": "h3",
+          "spans": [
+            {
+              "text": "Meta, in the United States only"
+            }
+          ]
+        },
+        {
+          "kind": "p",
+          "spans": [
+            {
+              "text": "If your phone is set to a time zone in the United States, the app uses a small kit made by Meta. Everywhere else that kit never starts, and Meta receives nothing from the app. In the United States, Meta receives:"
+            }
+          ]
+        },
+        {
+          "kind": "ul",
+          "items": [
+            [
+              {
+                "text": "That the app was installed, that it was opened and, on an iPhone, for how long, and that you finished setting up your account"
+              }
+            ],
+            [
+              {
+                "text": "With it: a random number for your installation, your IP address, the app's version, your phone's model, system version, language, time zone, mobile carrier, and screen and storage size and, on Android, the link that brought you to Google Play"
+              }
+            ],
+            [
+              {
+                "text": "Your phone's advertising ID, if your phone allows it"
+              }
+            ],
+            [
+              {
+                "text": "When you start a free trial or a subscription, and when it renews: that it happened, and its price. RevenueCat tells Meta this, with the same random number"
+              }
+            ]
+          ]
+        },
+        {
+          "kind": "p",
+          "spans": [
+            {
+              "text": "Meta never receives your name, your email address, your workouts, your body data or what you eat. It uses what it receives under "
+            },
+            {
+              "text": "its own privacy policy",
+              "href": "https://www.facebook.com/privacy/policy/"
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "kind": "ul",
+          "items": [
+            [
+              {
+                "text": "On an iPhone, the app asks you first.",
+                "bold": true
+              },
+              {
+                "text": " If you say no, Meta receives neither your advertising ID nor anything about your subscription."
+              }
+            ],
+            [
+              {
+                "text": "You can turn it off",
+                "bold": true
+              },
+              {
+                "text": " in the app at any time, under "
+              },
+              {
+                "text": "Profile → Account → Ad measurement",
+                "bold": true
+              },
+              {
+                "text": ". From then on the app tells Meta nothing more, RevenueCat no longer passes on your subscription, and the next time you open the app Meta's kit doesn't start."
+              }
+            ],
+            [
+              {
+                "text": "Under 18, it is off.",
+                "bold": true
+              },
+              {
+                "text": " If your profile says you are younger than 18, the app stops by itself."
+              }
+            ]
           ]
         }
       ]
@@ -607,7 +724,7 @@ export const privacyPolicy: LegalDocument = {
           "kind": "p",
           "spans": [
             {
-              "text": "We do not sell, rent, or trade your personal data."
+              "text": "We do not sell, rent, or trade your personal data for money."
             }
           ]
         }
@@ -861,7 +978,7 @@ export const privacyPolicy: LegalDocument = {
                 "bold": true
               },
               {
-                "text": " — manages subscriptions bought through the App Store and Google Play. It receives your Fit Nation account ID and your purchases from Apple or Google, never your payment details, and tells us your subscription status. On an iPhone in the United States it also receives which App Store ad the app was installed from, if any (see "
+                "text": " — manages subscriptions bought through the App Store and Google Play. It receives your Fit Nation account ID and your purchases from Apple or Google, never your payment details, and tells us your subscription status. On an iPhone in the United States it also receives which App Store ad the app was installed from, if any, and in the United States it tells Meta when a free trial or a subscription starts or renews, unless you said no or turned that off (see "
               },
               {
                 "text": "Ads & Measurement",
@@ -923,18 +1040,18 @@ export const privacyPolicy: LegalDocument = {
           "kind": "p",
           "spans": [
             {
-              "text": "We share no data with advertising, marketing analytics, or behavioural tracking companies.",
+              "text": "Outside the United States, we share no data with advertising, marketing analytics, or behavioural tracking companies.",
               "bold": true
             },
             {
-              "text": " What we learn about our own ads is described under "
+              "text": " In the United States, Meta receives only what is listed under "
             },
             {
               "text": "Ads & Measurement",
               "href": "#ads"
             },
             {
-              "text": ". We do not sell personal data."
+              "text": ". We do not sell personal data for money."
             }
           ]
         }
@@ -1031,7 +1148,7 @@ export const privacyPolicy: LegalDocument = {
                 "code": true
               },
               {
-                "text": ", a secure encrypted storage layer on your device. In its private storage, the app also keeps a copy of your profile for when you're offline, and small settings such as the time you picked for your first workout."
+                "text": ", a secure encrypted storage layer on your device. In its private storage, the app also keeps a copy of your profile for when you're offline, and small settings such as the time you picked for your first workout. In the United States, Meta's kit keeps the random number for your installation there as well."
               }
             ],
             [
@@ -1250,6 +1367,36 @@ export const privacyPolicy: LegalDocument = {
           "spans": [
             {
               "text": "You also have the right to lodge a complaint with the data protection authority in your country of residence."
+            }
+          ]
+        },
+        {
+          "kind": "h3",
+          "spans": [
+            {
+              "text": "If You Live in the United States"
+            }
+          ]
+        },
+        {
+          "kind": "p",
+          "spans": [
+            {
+              "text": "Some state laws call what Meta receives a \"sale\" or \"sharing\" of personal data, or targeted advertising, even though nobody pays us for it. You can opt out at any time: turn off "
+            },
+            {
+              "text": "Ad measurement",
+              "bold": true
+            },
+            {
+              "text": " in the app, under "
+            },
+            {
+              "text": "Profile → Account",
+              "bold": true
+            },
+            {
+              "text": ", or write to us. Nothing else in the app changes when you do. You also have the rights to access, correct and delete your data listed above, wherever you live."
             }
           ]
         }

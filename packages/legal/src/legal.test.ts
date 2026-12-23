@@ -153,6 +153,19 @@ describe('the privacy policy covers how people find Fit Nation', () => {
     expect(blocks('data-sharing')).toContain('which App Store ad the app was installed from');
   });
 
+  // apps/mobile/src/lib/adTracking.ts decides this, modules/meta-ads carries it out.
+  it('lists what Meta receives, where, and the ways out', () => {
+    const body = blocks('ads');
+    expect(body).toContain('Meta, in the United States only');
+    expect(body).toContain('Everywhere else that kit never starts');
+    expect(body).toContain('Meta never receives your name, your email address, your workouts, your body data or what you eat.');
+    expect(body).toContain('On an iPhone, the app asks you first.');
+    expect(body).toContain('Profile → Account → Ad measurement');
+    expect(body).toContain('Under 18, it is off.');
+    expect(blocks('data-sharing')).toContain('Outside the United States, we share no data with advertising');
+    expect(blocks('your-rights')).toContain('You can opt out at any time');
+  });
+
   it('promises that training, body and food data are never used for ads', () => {
     expect(blocks('ads')).toContain('We never use your workouts, your body data or what you eat for advertising, and no advertising company receives them.');
   });
