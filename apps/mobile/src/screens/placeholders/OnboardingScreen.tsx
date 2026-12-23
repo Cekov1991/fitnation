@@ -21,6 +21,7 @@ import {
   validateSection,
 } from '../../components/profile'
 import type { SectionErrors } from '../../components/profile'
+import { ads } from '../../lib/ads'
 import { SCREEN } from '../../constants/layout'
 import { NotificationPermissionSheet } from '../../components/ui/NotificationPermissionSheet'
 import { isOnline } from '../../lib/connectivity'
@@ -112,6 +113,17 @@ export function OnboardingScreen({ navigation }: AppScreenProps<'Onboarding'>) {
     if (isBuilding) submitMutation.mutate()
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isBuilding])
+
+  // A new account, which an ad may have brought (lib/ads.ts). The seconds the
+  // plan takes are when Apple's tracking question comes up, on iPhones in the US.
+  const [newUserId] = useState(() => (user && !user.onboarding_completed_at ? user.id : null))
+  useEffect(() => {
+    if (newUserId === null) return
+    const person = { id: newUserId, age: state.age ?? null }
+    if (phase === 'generating-plan') void ads.ask(person)
+    if (phase === 'done') void ads.accountCreated(person)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase])
 
   // Range errors for the current question, shown under the field. Checked when
   // the person taps Continue, in the unit they are typing in — the same rule the

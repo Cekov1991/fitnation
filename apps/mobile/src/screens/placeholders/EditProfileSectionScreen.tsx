@@ -11,6 +11,7 @@ import { SCREEN } from '../../constants/layout'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { SectionLabel } from '../../components/ui/SectionLabel'
+import { AdMeasurementCard } from '../../components/profile/AdMeasurementCard'
 import { DeleteAccountSheet } from '../../components/profile/DeleteAccountSheet'
 import { STORE_NAME } from '../../components/profile/SubscriptionCard'
 import { ProfileSectionRow } from '../../components/profile/ProfileSectionRow'
@@ -201,6 +202,8 @@ export function EditProfileSectionScreen({ navigation, route }: AppScreenProps<'
                   onPress={() => navigation.navigate('Subscription')}
                 />
               </Card>
+
+              {profile && <AdMeasurementCard id={profile.id} age={profile.profile?.age ?? null} />}
 
               <SectionLabel style={styles.sectionLabel}>Danger Zone</SectionLabel>
               <Card style={styles.rows}>
