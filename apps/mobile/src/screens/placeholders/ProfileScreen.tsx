@@ -33,7 +33,7 @@ import { subscriptionCopy } from '../../components/profile/subscriptionCopy'
 import { PROFILE_SECTIONS } from '../../components/profile'
 import type { ProfileSectionKey } from '../../components/profile'
 import { grantPushPermission } from '../../lib/notifications'
-import { showsChangeGymLine } from '../../lib/joinPrompt'
+import { showsChangeGymLine } from '../../lib/changeGymLine'
 import { showsNutrition } from '../../lib/nutrition'
 import { usePushPermissionStatus } from '../../hooks/usePushPermissionStatus'
 import { Entitlement, useEntitlements } from '../../hooks/useEntitlements'
@@ -215,7 +215,7 @@ export function ProfileScreen() {
           onAllow={handleAllowPush}
         />
 
-        {/* The one-way Gym Join's only in-app mention of the way out (ADR 0006):
+        {/* Joining a gym is one-way, and this is the way out (backend ADR 0006):
             a low-prominence support line, shown only to customers the API marks
             as on a real gym (is_house === false); fails quiet on a missing flag. */}
         {showsChangeGymLine(profile?.partner?.is_house) && (
