@@ -156,9 +156,17 @@ describe('pending-row prefill — identical on both platforms', () => {
     expect(slots.map(s => (s.kind === 'pending' ? s.previousReps : null))).toEqual([12, null, 15]);
   });
 
-  it('starts a total-reps exercise at zero reps when there is no history', () => {
-    const slot = buildSlots(detail([], 3, { progression_mode: 'total_reps', min_target_reps: null }))[0];
-    expect(slot).toMatchObject({ kind: 'pending', prefill: { reps: 0 } });
+  it('opens a first-time total-reps exercise at the bottom of the range it shows, so the set can be logged', () => {
+    const slots = buildSlots(detail([], 3, { progression_mode: 'total_reps', min_target_reps: null }));
+    expect(slots.map(s => (s.kind === 'pending' ? s.prefill.reps : null))).toEqual([DEFAULT_MIN_REPS, DEFAULT_MIN_REPS, DEFAULT_MIN_REPS]);
+  });
+
+  it('shares a total over the sets where last time says nothing about one', () => {
+    // Two sets of 15 last time, three today: the third has no "last time".
+    const slots = buildSlots(
+      detail([], 3, { progression_mode: 'total_reps', min_target_reps: null, total_reps_target: 31 }, [log(1, 0, 15), log(2, 0, 15)])
+    );
+    expect(slots.map(s => (s.kind === 'pending' ? s.prefill.reps : null))).toEqual([15, 15, 11]);
   });
 });
 
