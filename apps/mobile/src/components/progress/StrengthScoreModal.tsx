@@ -17,9 +17,9 @@ interface LevelColors {
   text: string
 }
 
-/** Status tint for a strength level: advanced → success, beginner → warning, intermediate → info. */
+/** Status tint for a strength level: beginner → warning, anything above → success. */
 function getLevelColors(level: string, colors: AppColors): LevelColors {
-  const tone = level === 'ADVANCED' ? colors.success : level === 'BEGINNER' ? colors.warning : colors.info
+  const tone = level === 'BEGINNER' ? colors.warning : colors.success
   return { bg: withAlpha(tone, 0.2), border: withAlpha(tone, 0.3), text: tone }
 }
 
@@ -27,7 +27,7 @@ function getMuscleGroupColor(name: string, colors: AppColors): string {
   const n = name.toLowerCase()
   if (n.includes('chest')) return colors.primary
   if (n.includes('back')) return colors.secondary
-  if (n.includes('leg') || n.includes('quad') || n.includes('hamstring') || n.includes('glute') || n.includes('calve')) return colors.success
+  if (n.includes('leg') || n.includes('quad') || n.includes('hamstring') || n.includes('glute') || n.includes('calve')) return colors.primary
   if (n.includes('shoulder') || n.includes('delt')) return colors.secondary
   if (n.includes('arm') || n.includes('bicep') || n.includes('tricep') || n.includes('forearm')) return colors.primary
   return colors.primary
