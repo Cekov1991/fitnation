@@ -1,5 +1,5 @@
 import type { SessionDetailResponse } from '@fit-nation/shared';
-import { allowsWeightLogging, buildSlots, exerciseTargets } from '@fit-nation/shared';
+import { allowsWeightLogging, buildSlots, exerciseTargets, suggestedWeight } from '@fit-nation/shared';
 import type { Exercise, ExerciseCompletionStatus, Set } from './types';
 
 /**
@@ -14,7 +14,6 @@ export function mapSessionToExercises(sessionData: SessionDetailResponse['data']
     const loggedSets = exDetail.logged_sets || [];
     const progressionMode = exDetail.session_exercise.progression_mode;
     const { sets: targetSets, minReps: minTargetReps, maxReps: maxTargetReps } = exerciseTargets(exDetail);
-    const targetWeight = exDetail.session_exercise.target_weight || 0;
 
     // The read model decides the rows (0005: the target is a floor); this only reshapes them.
     const sets: Set[] = buildSlots(exDetail).map((slot, i) =>
@@ -58,7 +57,7 @@ export function mapSessionToExercises(sessionData: SessionDetailResponse['data']
       totalRepsPrevious: exDetail.session_exercise.total_reps_previous,
       totalRepsTarget: exDetail.session_exercise.total_reps_target,
       targetSets,
-      suggestedWeight: targetWeight,
+      suggestedWeight: suggestedWeight(exDetail.session_exercise),
       maxWeightLifted: Math.max(...loggedSets.map(s => s.weight), 0),
       imageUrl: exercise?.image || '',
       videoUrl: exercise?.video || null,

@@ -1,11 +1,13 @@
+import { useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Timer } from 'lucide-react';
-import { formatRepRange, inputStep, useUnitSystem, type WeightUnit, formatWeight } from '@fit-nation/shared';
+import { firstWeightHelp, formatRepRange, inputStep, useUnitSystem, type WeightUnit, formatWeight } from '@fit-nation/shared';
 
 interface SetLogCardProps {
   weight: number | null;
   reps: number | null;
-  defaultWeight: number;
+  /** Null while nobody has chosen a weight: the card then asks for one, and does not log without it. */
+  defaultWeight: number | null;
   defaultReps: number;
   onWeightChange: (weight: number | null) => void;
   onRepsChange: (reps: number | null) => void;
@@ -48,6 +50,9 @@ export function SetLogCard({
   const unitSystem = useUnitSystem();
   const showGoalWeightBadge = goalWeight != null && goalWeight > 0 && goalWeight !== defaultWeight;
   const showTotalRepsHint = totalRepsTarget != null;
+  const weightInput = useRef<HTMLInputElement>(null);
+  const firstWeight = allowWeightLogging && defaultWeight == null;
+  const needsWeight = firstWeight && weight == null;
 
   return (
     <motion.div 
@@ -71,10 +76,11 @@ export function SetLogCard({
             </label>
             <div className="relative flex items-center bg-white/10 border-2 border-white/20 rounded-xl px-4 py-3 focus-within:border-white/40 transition-colors">
               <input
+                ref={weightInput}
                 type="number"
                 inputMode="decimal"
                 step={String(inputStep('training_weight', unitSystem))}
-                placeholder={defaultWeight > 0 ? formatWeight(defaultWeight) : '0'}
+                placeholder={defaultWeight == null ? '--' : formatWeight(defaultWeight)}
                 // Raw value, not formatWeight: the display formatter rounds to
                 // 1dp and this value is written back on save, so formatting it
                 // here would nudge a metric weight a little further every cycle.
@@ -145,11 +151,17 @@ export function SetLogCard({
         </div>
       </div>
 
+      {firstWeight && goalMinReps !== undefined && goalMaxReps !== undefined && (
+        <p className="mt-3 text-xs font-semibold leading-tight whitespace-pre-line" style={{ color: 'rgba(255, 255, 255, 0.9)' }}>
+          {firstWeightHelp(goalMinReps, goalMaxReps)}
+        </p>
+      )}
+
       {/* Action Buttons */}
       <div className="flex gap-3 mt-4">
         <motion.button
           whileTap={{ scale: 0.98 }}
-          onClick={onLogSet}
+          onClick={needsWeight ? () => weightInput.current?.focus() : onLogSet}
           disabled={isLoading}
           className="flex-1 px-6 py-4 bg-white rounded-2xl font-bold text-lg shadow-lg active:opacity-90 disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center"
           style={{ color: 'var(--color-primary)', WebkitTapHighlightColor: 'transparent' }}
@@ -157,7 +169,7 @@ export function SetLogCard({
           {isLoading ? (
             <div className="w-5 h-5 border-2 border-t-transparent border-current rounded-full animate-spin" />
           ) : (
-            'Log Set'
+            needsWeight ? 'Pick a Weight' : 'Log Set'
           )}
         </motion.button>
         

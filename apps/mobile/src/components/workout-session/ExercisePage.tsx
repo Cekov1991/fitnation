@@ -18,6 +18,7 @@ import {
   isExerciseComplete,
   queryKeys,
   removeSet,
+  suggestedWeight,
   withAlpha,
   formatWeight,
 } from '@fit-nation/shared'
@@ -27,6 +28,7 @@ import { CompletedSetRow, PendingSetRow } from './SetRow'
 import { SetLogCard } from './SetLogCard'
 import { SetEditCard } from './SetEditCard'
 import { progressionCopy } from './progressionCopy'
+import { draftWeight } from './draftWeight'
 import { weightBadgeFor } from './setLogHints'
 import { ExerciseInfoSheet } from './ExerciseInfoSheet'
 import { SetOptionsMenu } from './SetOptionsMenu'
@@ -122,7 +124,7 @@ export function ExercisePage({
   const firstPendingSetNumber = firstPending?.setNumber ?? null
   // After the first set this is the weight just logged (buildSlots carries it),
   // so a lighter weight taken from the banner holds without its own rule here.
-  const defaultWeight = firstPending?.kind === 'pending' ? firstPending.prefill.weight : 0
+  const defaultWeight = firstPending?.kind === 'pending' ? firstPending.prefill.weight : null
   const defaultReps = firstPending?.kind === 'pending' ? firstPending.prefill.reps : minReps
 
   const banner = useMemo(
@@ -132,7 +134,7 @@ export function ExercisePage({
         progressionMode,
         weighted: allowWeightLogging,
         weightUnit,
-        targetWeight: session_exercise.target_weight,
+        targetWeight: suggestedWeight(session_exercise),
         weightStep: session_exercise.weight_step,
         loweredWeight: session_exercise.target_weight_lowered,
         maxTargetReps: maxReps,
@@ -184,11 +186,9 @@ export function ExercisePage({
   const handleLog = useCallback(async () => {
     if (firstPendingSetNumber == null) return
     const reps = parseInt(logReps || '', 10)
-    const weight = allowWeightLogging
-      ? parseFloat(logWeight || '') || defaultWeight
-      : 0
+    const weight = allowWeightLogging ? draftWeight(logWeight, defaultWeight) : 0
     const repsToLog = isNaN(reps) || reps <= 0 ? defaultReps : reps
-    if (repsToLog <= 0) return
+    if (weight == null || repsToLog <= 0) return
 
     // useLogSet puts the row on screen in onMutate, so everything that belongs
     // to "the set is logged" fires here rather than after the round trip —
@@ -208,7 +208,7 @@ export function ExercisePage({
           workout_session_exercise_id: session_exercise.id,
           exercise_id: session_exercise.exercise_id,
           set_number: firstPendingSetNumber,
-          weight: weight ?? 0,
+          weight,
           reps: repsToLog,
           rest_seconds: session_exercise.rest_seconds ?? undefined,
         },

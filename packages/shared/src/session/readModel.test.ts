@@ -107,13 +107,33 @@ describe('pending-row prefill — identical on both platforms', () => {
     expect(withNothing).toMatchObject({ kind: 'pending', previousWeight: null, previousReps: null });
   });
 
-  it('prefers the plan target weight, then last time, then zero', () => {
+  it('prefers the suggested weight, then last time, then none', () => {
     const withTarget = buildSlots(detail([], 3, { target_weight: 62.5 }, [log(1, 60, 9)]))[0];
     const withPrevious = buildSlots(detail([], 3, {}, [log(1, 60, 9)]))[0];
     const withNothing = buildSlots(detail([]))[0];
     expect(withTarget).toMatchObject({ kind: 'pending', prefill: { weight: 62.5 }, previousReps: 9 });
     expect(withPrevious).toMatchObject({ kind: 'pending', prefill: { weight: 60, reps: 9 } });
-    expect(withNothing).toMatchObject({ kind: 'pending', prefill: { weight: 0, reps: DEFAULT_MIN_REPS }, previousReps: null });
+    expect(withNothing).toMatchObject({ kind: 'pending', prefill: { weight: null, reps: DEFAULT_MIN_REPS }, previousReps: null });
+  });
+
+  it("opens a first-time exercise without a weight, whatever the server's guess", () => {
+    const first = { progression_status: 'no_history' as const, target_weight: 55 };
+    expect(buildSlots(detail([], 3, first)).map(s => (s.kind === 'pending' ? s.prefill : null))).toEqual([
+      { weight: null, reps: DEFAULT_MIN_REPS },
+      { weight: null, reps: DEFAULT_MIN_REPS },
+      { weight: null, reps: DEFAULT_MIN_REPS },
+    ]);
+    // Their own first set is what the next ones open on.
+    expect(buildSlots(detail([log(1, 40, 10)], 3, first))[1]).toMatchObject({ prefill: { weight: 40, reps: 10 } });
+  });
+
+  it('opens on their own last weight when only a deload week trained the exercise', () => {
+    const slot = buildSlots(detail([], 3, { progression_status: 'no_history', target_weight: 55 }, [log(1, 30, 12)]))[0];
+    expect(slot).toMatchObject({ kind: 'pending', prefill: { weight: 30, reps: 12 } });
+  });
+
+  it('keeps a 0 somebody logged: that is their number, not a missing one', () => {
+    expect(buildSlots(detail([], 3, { target_weight: 0 }))[0]).toMatchObject({ prefill: { weight: 0 } });
   });
 
   it("starts at the bottom of the range when today's weight is not last time's — last reps were at another load", () => {

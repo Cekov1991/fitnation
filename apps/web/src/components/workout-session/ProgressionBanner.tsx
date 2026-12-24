@@ -9,7 +9,7 @@ interface ProgressionBannerProps {
 }
 
 const WEIGHTED_COPY = {
-  no_history: "First time logging this exercise! We've estimated a starting weight for you.",
+  no_history: "First time logging this exercise! You choose the starting weight. From your next workout on, we'll suggest it from what you lifted.",
   below_min:  'Last session was tough — consider lowering your weight to hit your target reps.',
   ready:      (reps: number) => `Weight increase! You hit ${reps} reps last time.`,
 };

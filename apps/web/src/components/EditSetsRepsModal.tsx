@@ -13,7 +13,8 @@ interface EditSetsRepsModalProps {
   initialSets: number;
   initialMinReps: number;
   initialMaxReps: number;
-  initialWeight: string;
+  /** Null leaves the Weight box out: there is no weight to set here. */
+  initialWeight: string | null;
   onSave: (sets: number, minReps: number, maxReps: number, weight: string) => void;
   isLoading?: boolean;
   exerciseName?: string;
@@ -44,7 +45,7 @@ export function EditSetsRepsModal({
       sets: initialSets,
       minReps: initialMinReps,
       maxReps: initialMaxReps,
-      weight: initialWeight,
+      weight: initialWeight ?? '',
     },
     mode: 'onChange',
   });
@@ -56,7 +57,7 @@ export function EditSetsRepsModal({
         sets: initialSets,
         minReps: initialMinReps,
         maxReps: initialMaxReps,
-        weight: initialWeight,
+        weight: initialWeight ?? '',
       });
     }
   }, [isOpen, initialSets, initialMinReps, initialMaxReps, initialWeight, reset]);
@@ -222,38 +223,40 @@ export function EditSetsRepsModal({
                         </div>
                       </div>
                     </div>
-                    <div>
-                      <label className="block text-sm font-medium mb-2" style={{ color: 'var(--color-text-secondary)' }}>
-                        Weight ({weightUnit})
-                      </label>
-                      <div 
-                        className="w-full px-4 py-3 border rounded-xl transition-all"
-                        style={{ 
-                          backgroundColor: 'var(--color-bg-elevated)',
-                          borderColor: errors.weight ? '#f87171' : 'var(--color-border)',
-                          color: 'var(--color-text-primary)'
-                        }}
-                      >
-                        <Controller
-                          name="weight"
-                          control={control}
-                          render={({ field }) => (
-                            <input
-                              type="number"
-                              inputMode="decimal"
-                              step="0.01"
-                              className="w-full bg-transparent border-0 outline-none p-4"
-                              value={field.value || ''}
-                              onChange={e => {
-                                const val = e.target.value;
-                                field.onChange(val ? parseFloat(val).toString() || '0' : '0');
-                              }}
-                            />
-                          )}
-                        />
+                    {initialWeight != null && (
+                      <div>
+                        <label className="block text-sm font-medium mb-2" style={{ color: 'var(--color-text-secondary)' }}>
+                          Weight ({weightUnit})
+                        </label>
+                        <div
+                          className="w-full px-4 py-3 border rounded-xl transition-all"
+                          style={{
+                            backgroundColor: 'var(--color-bg-elevated)',
+                            borderColor: errors.weight ? '#f87171' : 'var(--color-border)',
+                            color: 'var(--color-text-primary)'
+                          }}
+                        >
+                          <Controller
+                            name="weight"
+                            control={control}
+                            render={({ field }) => (
+                              <input
+                                type="number"
+                                inputMode="decimal"
+                                step="0.01"
+                                className="w-full bg-transparent border-0 outline-none p-4"
+                                value={field.value || ''}
+                                onChange={e => {
+                                  const val = e.target.value;
+                                  field.onChange(val ? parseFloat(val).toString() || '0' : '0');
+                                }}
+                              />
+                            )}
+                          />
+                        </div>
+                        {errors.weight && <p className="text-xs text-red-400 mt-1">{errors.weight.message}</p>}
                       </div>
-                      {errors.weight && <p className="text-xs text-red-400 mt-1">{errors.weight.message}</p>}
-                    </div>
+                    )}
                   </div>
 
                   {/* Save Button */}

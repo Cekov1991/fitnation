@@ -48,6 +48,7 @@ export * from './exercises/historyView'
 
 // Workout Session read model — slots, completion, totals, the weight rule (0023)
 export * from './session/readModel'
+export * from './session/startingWeight'
 export * from './session/detailView'
 export { getWeeklyGoalMessage } from './session/weeklyGoal'
 

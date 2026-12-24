@@ -1,5 +1,6 @@
 import type { ExerciseResource, SessionExerciseDetail, SetLogResource } from '../types/api';
 import { formatRepRange } from '../utils/repRange';
+import { suggestedWeight } from './startingWeight';
 
 /**
  * The Workout Session read model (spec 0023).
@@ -101,8 +102,8 @@ export type SetSlot =
   | {
       kind: 'pending';
       setNumber: number;
-      /** What the log card opens with. */
-      prefill: { weight: number; reps: number };
+      /** What the log card opens with. No weight yet: the card asks for one (startingWeight.ts). */
+      prefill: { weight: number | null; reps: number };
       /** Last session's set in this slot, for the "last time" hint. */
       previousReps: number | null;
       previousWeight: number | null;
@@ -119,8 +120,8 @@ export function slotCount(detail: SessionExerciseDetail): number {
  * `set_number` matches. Prefill for a pending row: the nearest set already
  * logged below it today, weight and reps both (what the user is actually
  * doing — an adjusted set 1 carries to set 2). Before any set is logged:
- * weight is the plan's target (the server derives it from the user's latest
- * completed session), else last time's weight for that set, else 0; reps are
+ * weight is the suggested one (the server derives it from the user's latest
+ * completed session), else last time's weight for that set, else none; reps are
  * last time's for that set when that weight matches today's, else the bottom
  * of the target: the range's minimum, or an even share of a total-reps
  * exercise's total. Never 0, which cannot be logged: a first-time push-up set
@@ -153,10 +154,10 @@ export function buildSlots(detail: SessionExerciseDetail): SetSlot[] {
       (best, l) => (l.set_number < setNumber && (!best || l.set_number > best.set_number) ? l : best),
       null
     );
-    const weight = carried?.weight ?? row.target_weight ?? prev?.weight ?? 0;
+    const weight = carried?.weight ?? suggestedWeight(row) ?? prev?.weight ?? null;
     // Last time's reps only stand at last time's load: after a raise they were
     // done at a lighter weight, so the set opens at the bottom of the range.
-    const sameLoadAsLastTime = prev != null && Math.abs(prev.weight - weight) < 0.001;
+    const sameLoadAsLastTime = prev != null && weight != null && Math.abs(prev.weight - weight) < 0.001;
     return {
       kind: 'pending',
       setNumber,

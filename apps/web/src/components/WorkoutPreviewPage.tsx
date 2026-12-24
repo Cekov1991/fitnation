@@ -16,7 +16,7 @@ import {
   useWeightUnit
 } from '@fit-nation/shared';
 import { SessionExerciseDetail, GenerateWorkoutInput, MuscleGroupResource } from '@fit-nation/shared';
-import { targetLabels } from '@fit-nation/shared';
+import { suggestedWeight, targetLabels } from '@fit-nation/shared';
 
 interface LocationState {
   generationParams?: GenerateWorkoutInput;
@@ -108,20 +108,17 @@ export function WorkoutPreviewPage() {
     setIsEditSetsRepsOpen(true);
   };
 
-  const handleSaveSetsReps = async (sets: number, minReps: number, maxReps: number, weight: string) => {
+  const handleSaveSetsReps = async (sets: number, minReps: number, maxReps: number) => {
     if (!selectedExercise || !sessionId) return;
 
     try {
-      const weightNum = parseFloat(weight) || 0;
-
       await updateExercise.mutateAsync({
         sessionId: Number(sessionId),
         exerciseId: selectedExercise.session_exercise.id,
         data: {
           target_sets: sets,
           min_target_reps: minReps,
-          max_target_reps: maxReps,
-          target_weight: weightNum
+          max_target_reps: maxReps
         }
       });
       setIsEditSetsRepsOpen(false);
@@ -236,6 +233,7 @@ export function WorkoutPreviewPage() {
                 const exercise = sessionExercise?.exercise;
                 if (!exercise) return null;
                 const labels = targetLabels(exerciseDetail);
+                const weight = suggestedWeight(sessionExercise);
 
                 return (
                   <div
@@ -265,10 +263,10 @@ export function WorkoutPreviewPage() {
                         <span style={{ color: 'var(--color-primary)' }}>{labels.sets}</span>
                         <span className="mx-1 opacity-40">{labels.perSet ? '×' : '·'}</span>
                         <span style={{ color: 'var(--color-primary)' }}>{labels.reps}</span>
-                        {sessionExercise.target_weight && sessionExercise.target_weight > 0 && (
+                        {weight != null && weight > 0 && (
                           <>
                             <span className="mx-1 opacity-40">×</span>
-                            <span style={{ color: 'var(--color-primary)' }}>{sessionExercise.target_weight} {weightUnit}</span>
+                            <span style={{ color: 'var(--color-primary)' }}>{weight} {weightUnit}</span>
                           </>
                         )}
                       </p>
@@ -382,7 +380,7 @@ export function WorkoutPreviewPage() {
           initialSets={selectedExercise.session_exercise.target_sets || 0} 
           initialMinReps={selectedExercise.session_exercise.min_target_reps || 0}
           initialMaxReps={selectedExercise.session_exercise.max_target_reps || 0}
-          initialWeight={String(selectedExercise.session_exercise.target_weight || 0)} 
+          initialWeight={null}
           onSave={handleSaveSetsReps} 
           isLoading={updateExercise.isPending} 
           exerciseName={selectedExercise.session_exercise.exercise?.name}

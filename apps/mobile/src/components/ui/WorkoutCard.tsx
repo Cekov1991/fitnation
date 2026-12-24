@@ -4,7 +4,9 @@ import { Activity, Clock, Dumbbell, Edit2 } from 'lucide-react-native'
 import {
   estimateWorkoutDuration,
   formatRepRange,
+  planRowWeight,
   useWeightUnit,
+  type PlanResource,
   type TemplateExercise,
   type WorkoutTemplateResource,
 } from '@fit-nation/shared'
@@ -16,6 +18,8 @@ import { ExerciseRow, EXERCISE_ROW } from '../exercises/ExerciseRow'
 
 interface WorkoutCardProps {
   template: WorkoutTemplateResource | null
+  /** The plan it belongs to: a plan the app made shows no weights (planRowWeight). */
+  plan: Pick<PlanResource, 'is_auto_generated'> | null
   title?: string
   onStartWorkout?: (templateId: number) => void
   onStartNextWorkout?: () => void
@@ -30,6 +34,7 @@ interface WorkoutCardProps {
 /** Mirrors apps/web/src/components/WorkoutCard.tsx */
 export function WorkoutCard({
   template,
+  plan,
   title = "TODAY'S WORKOUT",
   onStartWorkout,
   onStartNextWorkout,
@@ -141,7 +146,7 @@ export function WorkoutCard({
             const sets = ex.pivot?.target_sets ?? 0
             const minReps = ex.pivot?.min_target_reps ?? 0
             const maxReps = ex.pivot?.max_target_reps ?? 0
-            const weight = ex.pivot?.target_weight ?? 0
+            const weight = planRowWeight(ex.pivot, plan)
             const label = `${sets} sets × ${formatRepRange(minReps, maxReps)} reps${weight ? ` × ${weight} ${weightUnit}` : ''}`
 
             return (

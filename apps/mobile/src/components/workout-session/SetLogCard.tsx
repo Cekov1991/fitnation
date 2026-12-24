@@ -1,11 +1,14 @@
+import { useRef } from 'react'
 import { View, Text, TouchableOpacity } from 'react-native'
+import type { TextInput } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
-import { Timer, MoreVertical, Info, History, Sparkles, TrendingDown, TrendingUp } from 'lucide-react-native'
+import { Timer, MoreVertical, Info, History, TrendingDown, TrendingUp } from 'lucide-react-native'
 import type { LucideIcon } from 'lucide-react-native'
 import { useTheme } from '../../context/ThemeContext'
 import { Button } from '../ui/Button'
 import type { WeightUnit } from '@fit-nation/shared'
-import { withAlpha, formatWeight, sanitizeDecimalText } from '@fit-nation/shared'
+import { withAlpha, firstWeightHelp, formatWeight, sanitizeDecimalText } from '@fit-nation/shared'
+import { draftWeight } from './draftWeight'
 import { setLogHints } from './setLogHints'
 import type { WeightBadge } from './setLogHints'
 import { StepperField, DEFAULT_WEIGHT_STEP } from './StepperField'
@@ -19,14 +22,13 @@ import { StepperField, DEFAULT_WEIGHT_STEP } from './StepperField'
 export const SET_LOG_HINT = { text: 12, icon: 12, chipRadius: 8, chipPaddingX: 8, chipPaddingY: 4, gap: 10, rowGap: 4 } as const
 
 const WEIGHT_BADGE: Record<WeightBadge, { label: string; Icon: LucideIcon }> = {
-  estimated: { label: 'Estimated', Icon: Sparkles },
   raised: { label: 'Raised', Icon: TrendingUp },
   lowered: { label: 'Lowered', Icon: TrendingDown },
 }
 
 interface SetLogCardProps {
   setNumber: number
-  /** Draft values as strings, still owned by the screen; empty means "use the default". */
+  /** Draft values as strings, still owned by the screen; empty means "use the default", or nothing yet when there is none. */
   weight: string
   reps: string
   onWeightChange: (v: string) => void
@@ -39,7 +41,8 @@ interface SetLogCardProps {
   onOpenInfo?: () => void
   /** True while the progression banner in the sheet still wants an answer. */
   infoAttention?: boolean
-  defaultWeight: number
+  /** Null while nobody has chosen a weight: the card then asks for one, and does not log without it. */
+  defaultWeight: number | null
   defaultReps: number
   /** One tap on − / + moves the weight by this much. */
   weightStep?: number | null
@@ -82,18 +85,22 @@ export function SetLogCard({
   weightUnit,
 }: SetLogCardProps) {
   const { colors } = useTheme()
+  const weightInput = useRef<TextInput>(null)
 
   // The stepper's centre is a tappable input: the suggestion shows as a
   // placeholder until the user steps or types, and both paths write the same
   // draft, so Log Set records whatever is on screen either way.
-  const parsedWeight = parseFloat(weight)
-  const currentWeight = isNaN(parsedWeight) ? defaultWeight : parsedWeight
+  const currentWeight = draftWeight(weight, defaultWeight)
   const parsedReps = parseInt(reps, 10)
   const currentReps = isNaN(parsedReps) || parsedReps <= 0 ? defaultReps : parsedReps
   const step = weightStep && weightStep > 0 ? weightStep : DEFAULT_WEIGHT_STEP
+  const firstWeight = allowWeightLogging && defaultWeight == null
+  const needsWeight = allowWeightLogging && currentWeight == null
 
   const bumpWeight = (dir: 1 | -1) => {
-    const next = Math.max(0, +(currentWeight + dir * step).toFixed(2))
+    // There is nothing below an empty box: a − there would write a 0 nobody meant.
+    if (currentWeight == null && dir === -1) return
+    const next = Math.max(0, +((currentWeight ?? 0) + dir * step).toFixed(2))
     onWeightChange(formatWeight(next))
   }
   const bumpReps = (dir: 1 | -1) => {
@@ -244,7 +251,8 @@ export function SetLogCard({
               onStep={bumpWeight}
               unit={weightUnit}
               keyboardType="decimal-pad"
-              placeholder={defaultWeight > 0 ? formatWeight(defaultWeight) : '0'}
+              inputRef={weightInput}
+              placeholder={defaultWeight == null ? '--' : formatWeight(defaultWeight)}
             />
             {hints.weight?.last && (
               <View style={{ flexDirection: 'row', marginTop: 8 }}>{renderHintChip(hints.weight.last)}</View>
@@ -293,14 +301,28 @@ export function SetLogCard({
         </View>
       </View>
 
+      {firstWeight && (
+        <Text style={{ marginTop: 12, fontSize: SET_LOG_HINT.text, fontWeight: '600', color: withAlpha(colors.textButton, 0.902) }}>
+          {firstWeightHelp(goalMinReps, goalMaxReps)}
+        </Text>
+      )}
+
       <View style={{ flexDirection: 'row', gap: 10, marginTop: 16 }}>
         {/* No pending state: useLogSet is optimistic, so by the time a request
             is in flight this card already belongs to the *next* set. A spinner
             here would sit on a set nobody has logged, and disabling the button
             would stop a fast user logging back-to-back sets. It is disabled only
             when there is no count to log: a first-time total-reps exercise
-            opens at 0, and a silent no-op tap read as a broken button. */}
-        <Button variant="onBrand" label="Log Set" onPress={onLog} disabled={currentReps <= 0} style={{ flex: 1 }} />
+            opens at 0, and a silent no-op tap read as a broken button. Without a
+            weight it says so and opens the box: a 0 logged by accident would be
+            next time's suggestion, and a 0 is never raised. */}
+        <Button
+          variant="onBrand"
+          label={needsWeight ? 'Pick a Weight' : 'Log Set'}
+          onPress={needsWeight ? () => weightInput.current?.focus() : onLog}
+          disabled={currentReps <= 0}
+          style={{ flex: 1 }}
+        />
         {showTimerButton && onStartTimer && (
           <TouchableOpacity
             onPress={onStartTimer}
