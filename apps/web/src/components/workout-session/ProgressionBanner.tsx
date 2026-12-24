@@ -24,7 +24,7 @@ const STATUS_META = {
   no_history: { color: 'var(--color-primary)', icon: Info },
   below_min:  { color: '#f59e0b',              icon: AlertTriangle },
   working:    { color: 'var(--color-primary)', icon: Target },
-  ready:      { color: '#22c55e',              icon: Sparkles },
+  ready:      { color: 'var(--color-success)', icon: Sparkles },
 } as const;
 
 export function ProgressionBanner({ status, maxTargetReps, progressionMode, totalRepsPrevious, totalRepsTarget }: ProgressionBannerProps) {

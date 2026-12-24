@@ -23,10 +23,10 @@ const colorClasses = {
     text: 'text-purple-400',
     border: 'border-purple-500/20'
   },
-  green: {
-    bg: 'bg-green-500/10',
-    text: 'text-green-400',
-    border: 'border-green-500/20'
+  primary: {
+    bg: 'bg-primary/10',
+    text: 'text-primary',
+    border: 'border-primary/20'
   },
   orange: {
     bg: 'bg-orange-500/10',
@@ -36,7 +36,7 @@ const colorClasses = {
 };
 
 const icons = [Dumbbell, Zap, Target, TrendingUp];
-const colors = ['blue', 'purple', 'green', 'orange'] as const;
+const colors = ['blue', 'purple', 'primary', 'orange'] as const;
 
 interface WorkoutTemplate {
   id: number;
@@ -267,8 +267,8 @@ export function WorkoutSelectionModal({
                       borderColor: 'var(--color-border-subtle)'
                     }}
                   >
-                    <div className="flex-shrink-0 w-12 h-12 bg-green-500/10 rounded-xl flex items-center justify-center">
-                      <Dumbbell className="text-green-400 w-6 h-6" />
+                    <div className="flex-shrink-0 w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center">
+                      <Dumbbell className="text-primary w-6 h-6" />
                     </div>
                     <div className="flex-1 text-left">
                       <h3 
@@ -294,7 +294,7 @@ export function WorkoutSelectionModal({
                   <>
                     <div className="flex items-center gap-4 mb-4">
                       <div className="flex-1 h-px bg-gradient-to-r from-transparent via-gray-700 to-transparent" />
-                      <span className="text-xs font-semibold uppercase tracking-wider text-green-400">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-done">
                         Active Plan
                       </span>
                       <div className="flex-1 h-px bg-gradient-to-r from-transparent via-gray-700 to-transparent" />

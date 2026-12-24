@@ -112,7 +112,7 @@ export function SetsList({
           <motion.div
             key={set.id}
             className={`flex items-center justify-between p-4 rounded-xl transition-colors border ${
-              set.completed ? 'border-2 border-green-500' : ''
+              set.completed ? 'border-2 border-done' : ''
             }`}
             style={!set.completed ? {
               backgroundColor: 'var(--color-bg-elevated)',
