@@ -84,7 +84,7 @@ export const features = [
   },
   {
     title: "Log every set",
-    body: "Weight, reps and rest tracked set by set, with suggested starting weights the first time you try an exercise.",
+    body: "Weight, reps and rest tracked set by set. Next time, the app suggests your weights from what you lifted.",
     image: logging,
     alt: "Active workout screen logging incline barbell bench press with a rest timer running between sets",
   },
@@ -152,7 +152,7 @@ export const faqs = [
   },
   {
     q: "I have never trained before. Is it for me?",
-    a: "Yes. Choose the beginner level and you get manageable sessions, suggested starting weights and demo footage for every movement.",
+    a: "Yes. Choose the beginner level and you get manageable sessions and demo footage for every movement. You start light, and from the next workout on the app suggests your weights from what you lifted.",
   },
   {
     q: "What equipment do I need?",
