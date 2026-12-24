@@ -18,7 +18,7 @@ vi.mock('./notifications', () => phone)
 const prompt = vi.hoisted(() => ({ markPushPromptShown: vi.fn(async () => {}) }))
 vi.mock('./pushPrompt', () => prompt)
 
-import { newRecord, reminderTime } from './firstWorkout'
+import { newRecord, reminderContent, reminderTime } from './firstWorkout'
 import {
   FIRST_WORKOUT_KEY,
   beginFirstWorkout,
@@ -69,11 +69,11 @@ describe('the first workout on this phone', () => {
 describe('planning it', () => {
   beforeEach(() => beginFirstWorkout(USER))
 
-  it('asks the phone for permission, then sets the reminder half an hour before', async () => {
+  it('asks the phone for permission, then sets the reminder an hour before', async () => {
     await expect(planFirstWorkout(AT, 'Push Day')).resolves.toBe(true)
     expect(phone.grantPushPermission).toHaveBeenCalledTimes(1)
     expect(phone.scheduleReminder).toHaveBeenCalledWith(
-      expect.objectContaining({ at: reminderTime(AT), title: 'First workout in 30 minutes', url: 'fitnation://dashboard' }),
+      expect.objectContaining({ at: reminderTime(AT), ...reminderContent(AT, 'Push Day'), url: 'fitnation://dashboard' }),
     )
     expect(stored()).toEqual({ userId: USER, asked: true, plannedAt: AT, notificationId: 'reminder-1' })
     // The weekly explainer does not follow on the next launch.

@@ -24,10 +24,10 @@ const NOW = new Date(2026, 11, 23, 17, 10)
 const at = (dayOffset: number, hour: number) => workoutTimeOn(NOW, dayOffset, hour).getTime()
 
 describe('the hours offered', () => {
-  it('leaves only the hours a half-hour reminder still fits before, today', () => {
-    expect(hourOptions(NOW, 0)).toEqual([18, 19, 20, 21, 22])
-    expect(hourOptions(new Date(2026, 11, 23, 17, 31), 0)).toEqual([19, 20, 21, 22])
-    expect(hourOptions(new Date(2026, 11, 23, 17, 30), 0)).toEqual([18, 19, 20, 21, 22])
+  it('leaves only the hours the reminder still fits before, today', () => {
+    expect(hourOptions(NOW, 0)).toEqual([19, 20, 21, 22])
+    expect(hourOptions(new Date(2026, 11, 23, 18, 0), 0)).toEqual([19, 20, 21, 22])
+    expect(hourOptions(new Date(2026, 11, 23, 18, 1), 0)).toEqual([20, 21, 22])
   })
 
   it('offers every hour on the days after', () => {
@@ -78,13 +78,15 @@ describe('the wording', () => {
     expect(remindMeLabel(at(1, 18), NOW)).toBe(`Remind Me Tomorrow at ${six}`)
   })
 
-  it('reminds half an hour before, with the workout and its time', () => {
-    expect(reminderTime(at(1, 18))).toBe(new Date(2026, 11, 24, 17, 30).getTime())
+  it('reminds early enough for a phone that holds it back an hour, in words that are still true then', () => {
+    const longestDelay = 60 * 60 * 1000
+    expect(reminderTime(at(1, 18))).toBe(new Date(2026, 11, 24, 17, 0).getTime())
+    expect(reminderTime(at(1, 18)) + longestDelay).toBeLessThanOrEqual(at(1, 18))
     expect(reminderContent(at(1, 18), 'Upper Body Day')).toEqual({
-      title: 'First workout in 30 minutes',
-      body: `Upper Body Day at ${six}. It's all set up, just press Start Workout.`,
+      title: `First workout at ${six}`,
+      body: 'Upper Body Day is all set up. Just press Start Workout.',
     })
-    expect(reminderContent(at(1, 18), null).body).toMatch(/^Your workout at /)
+    expect(reminderContent(at(1, 18), null).body).toBe('Your workout is all set up. Just press Start Workout.')
   })
 })
 
@@ -134,9 +136,8 @@ describe('the line under Start Workout', () => {
 })
 
 describe('after picking', () => {
-  it('says when the reminder comes, or that there is none', () => {
-    const half = plannedMessage(at(1, 18), true, NOW)
-    expect(half).toMatch(/^Set\. We'll remind you tomorrow at (5:30|17:30)/)
+  it('says that a reminder comes, or that there is none', () => {
+    expect(plannedMessage(at(1, 18), true, NOW)).toBe(`Set for tomorrow at ${hourLabel(18)}. We'll remind you an hour before.`)
     expect(plannedMessage(at(2, 18), false, NOW)).toBe(
       `Planned for Fri at ${hourLabel(18)}. Notifications are off, so there's no reminder.`,
     )
@@ -152,8 +153,8 @@ describe('changing it', () => {
   it('opens empty when nothing is planned or the time cannot be picked any more', () => {
     expect(pickedFrom(null, NOW)).toBeNull()
     expect(pickedFrom(at(-1, 18), NOW)).toBeNull()
-    // 5:10 PM now: too late for a half-hour reminder before 5 PM.
-    expect(pickedFrom(at(0, 17), NOW)).toBeNull()
+    // 5:10 PM now: the reminder for 6 PM was due ten minutes ago.
+    expect(pickedFrom(at(0, 18), NOW)).toBeNull()
   })
 })
 

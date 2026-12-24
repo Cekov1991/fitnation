@@ -13,7 +13,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useTheme } from '../../context/ThemeContext'
 import { Entitlement, useEntitlements } from '../../hooks/useEntitlements'
 import { useNow } from '../../hooks/useNow'
-import { dayOptions, hourOptions, pickedFrom, plannedMessage, REMIND_BEFORE_MINUTES, remindMeLabel, workoutTimeOn } from '../../lib/firstWorkout'
+import { dayOptions, hourOptions, pickedFrom, plannedMessage, remindMeLabel, workoutTimeOn } from '../../lib/firstWorkout'
 import { markFirstWorkoutAsked, planFirstWorkout, useFirstWorkout } from '../../lib/firstWorkoutReminder'
 import { nextWorkoutOf } from '../../lib/nextWorkout'
 import { getPermissionStatus } from '../../lib/notifications'
@@ -108,7 +108,7 @@ export function FirstWorkoutScreen({ navigation }: AppScreenProps<'FirstWorkout'
         {!isReopened && <SectionLabel color={colors.primary}>Your plan is ready</SectionLabel>}
         <Text style={[styles.headline, { color: colors.textPrimary }]}>When's your first workout?</Text>
         <Text style={[styles.subhead, { color: colors.textSecondary }]}>
-          {[trialLine, `Pick a time and we'll remind you ${REMIND_BEFORE_MINUTES} minutes before.`].filter(Boolean).join(' ')}
+          {[trialLine, "Pick a time and we'll remind you an hour before."].filter(Boolean).join(' ')}
         </Text>
 
         {programsLoading ? (

@@ -46,7 +46,7 @@ describe('ANDROID_CHANNELS', () => {
 })
 
 describe('scheduleReminder', () => {
-  const reminder = { at: 1_800_000_000_000, title: 'First workout in 30 minutes', body: 'Push Day at 6 PM.', url: 'fitnation://dashboard' }
+  const reminder = { at: 1_800_000_000_000, title: 'First workout at 6 PM', body: 'Push Day is all set up.', url: 'fitnation://dashboard' }
 
   beforeEach(() => vi.clearAllMocks())
 

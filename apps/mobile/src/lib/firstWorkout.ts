@@ -10,8 +10,12 @@ import { formatDate, formatTime } from '@fit-nation/shared'
  * is the commitment; the reminder is what brings them back for it.
  */
 
-/** The reminder leaves time to get to the gym, so it goes out this long before. */
-export const REMIND_BEFORE_MINUTES = 30
+/**
+ * The reminder goes out this long before: time to get to the gym, and room for
+ * Android, which may hold a reminder back for up to an hour to save battery.
+ * With less, it could come after the workout was due to start.
+ */
+export const REMIND_BEFORE_MINUTES = 60
 
 /** Whole hours a workout can be planned for: gym hours, denser where people train. */
 export const WORKOUT_HOURS = [6, 7, 8, 9, 10, 11, 12, 14, 16, 17, 18, 19, 20, 21, 22] as const
@@ -36,7 +40,7 @@ export function workoutTimeOn(now: Date, dayOffset: number, hour: number): Date 
   return new Date(now.getFullYear(), now.getMonth(), now.getDate() + dayOffset, hour, 0, 0, 0)
 }
 
-/** The hours still open on that day: a reminder needs its half hour. */
+/** The hours still open on that day: the reminder has to fit before them. */
 export function hourOptions(now: Date, dayOffset: number): number[] {
   const earliest = now.getTime() + REMIND_BEFORE_MINUTES * MINUTE_MS
   return WORKOUT_HOURS.filter((hour) => workoutTimeOn(now, dayOffset, hour).getTime() >= earliest)
@@ -97,11 +101,11 @@ export function remindMeLabel(at: number | null, now: Date): string {
   return at === null ? 'Pick a Time' : `Remind Me ${whenLabel(at, now)}`
 }
 
-/** What the phone shows half an hour before. */
+/** What the phone shows then. It names the hour, not the time left: that stays true when the reminder comes late. */
 export function reminderContent(at: number, workoutName: string | null): { title: string; body: string } {
   return {
-    title: `First workout in ${REMIND_BEFORE_MINUTES} minutes`,
-    body: `${workoutName ?? 'Your workout'} at ${clockLabel(new Date(at))}. It's all set up, just press Start Workout.`,
+    title: `First workout at ${clockLabel(new Date(at))}`,
+    body: `${workoutName ?? 'Your workout'} is all set up. Just press Start Workout.`,
   }
 }
 
@@ -157,7 +161,7 @@ export function startHint(record: FirstWorkoutRecord | null, now: Date): string 
 /** What the app answers once a time is picked, with or without a reminder behind it. */
 export function plannedMessage(at: number, reminded: boolean, now: Date): string {
   return reminded
-    ? `Set. We'll remind you ${whenInSentence(reminderTime(at), now)}.`
+    ? `Set for ${whenInSentence(at, now)}. We'll remind you an hour before.`
     : `Planned for ${whenInSentence(at, now)}. Notifications are off, so there's no reminder.`
 }
 
