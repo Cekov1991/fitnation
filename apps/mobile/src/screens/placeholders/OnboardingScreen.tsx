@@ -1,5 +1,5 @@
 import { useReducer, useState, useEffect, useRef } from 'react'
-import { View, Text, ScrollView, Animated, StyleSheet } from 'react-native'
+import { View, Text, ScrollView, KeyboardAvoidingView, Animated, StyleSheet } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useMutation } from '@tanstack/react-query'
 import { profileApi, onboardingApi, plansApi, submitOnboarding, withAlpha, DEFAULT_SPLIT_FOCUS, FITNESS_GOAL_OPTIONS, defaultUnitSystem, labelFor } from '@fit-nation/shared'
@@ -247,13 +247,16 @@ export function OnboardingScreen({ navigation }: AppScreenProps<'Onboarding'>) {
         </Animated.View>
       </ScrollView>
 
-      <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
-        {current === 'heard_from' ? (
-          <Button label="Skip" variant="ghost" onPress={next} />
-        ) : (
-          <Button label={isLastQuestion ? 'Build My Plan' : 'Continue'} disabled={!canProceed()} onPress={next} />
-        )}
-      </View>
+      {/* The button stays above the keyboard: the number pad has no key that continues. */}
+      <KeyboardAvoidingView behavior="padding">
+        <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
+          {current === 'heard_from' ? (
+            <Button label="Skip" variant="ghost" onPress={next} />
+          ) : (
+            <Button label={isLastQuestion ? 'Build My Plan' : 'Continue'} disabled={!canProceed()} onPress={next} />
+          )}
+        </View>
+      </KeyboardAvoidingView>
 
     </SafeAreaView>
   )
