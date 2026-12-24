@@ -13,6 +13,7 @@ import {
 } from 'recharts'
 import { useFitnessMetrics, useProfile, useWeightUnit, getWeeklyGoalMessage, formatVolume, formatVolumeFull } from '@fit-nation/shared'
 import { useModalTransition } from '../utils/animations'
+import { TREND_ICONS } from '../utils/trendIcons'
 import { useBackGesture } from '../hooks/useBackGesture'
 
 interface WeeklyProgressModalProps {
@@ -58,6 +59,7 @@ export function WeeklyProgressModal({
 
   const isPositive = trend === 'up'
   const isNeutral = trend === 'same'
+  const TrendIcon = TREND_ICONS[trend]
 
   // Transform daily breakdown for chart
   interface ChartDataItem {
@@ -144,7 +146,7 @@ export function WeeklyProgressModal({
                             : 'color-mix(in srgb, #ef4444 20%, transparent)' 
                       }}
                     >
-                      <TrendingUp 
+                      <TrendIcon 
                         className="w-8 h-8" 
                         style={{ 
                           color: isPositive 
