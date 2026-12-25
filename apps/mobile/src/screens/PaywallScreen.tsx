@@ -21,14 +21,16 @@ import {
   partnerDiscountLine,
   paywallHero,
   purchaseOutcomeMessage,
+  renewalNote,
   SUBSCRIBED_MESSAGE,
   yearlyBadge,
   type PurchaseAction,
 } from './paywallCopy'
 import { packageDiscount, paywallPlans } from './paywallOffering'
+import { productsWithIntroTrial, storeTrial } from './paywallTrial'
 import { runPurchaseFlow, type PurchaseFlowResult } from '../lib/purchaseFlow'
 import { purchaseLiftsRefusal } from '../navigation/gate'
-import { revenueCatIdentity } from '../lib/revenuecat'
+import { revenueCatIdentity, trialEligibleProducts } from '../lib/revenuecat'
 import { showToast } from '../lib/toast'
 import type { AppScreenProps } from '../navigation/types'
 
@@ -42,10 +44,13 @@ import type { AppScreenProps } from '../navigation/types'
  * the Signup Trial (See Plans on the Profile tab). That one is not the gate: it
  * has a back button instead of Sign Out, and goes back after a purchase.
  *
- * Both sell the default RevenueCat offering, unless the user's partner has a
- * Paywall Discount: then its offering (`partner.paywall_offering_id`), with
- * the standard prices struck through (paywallOffering.ts) and a banner that
- * names the partner giving the discount.
+ * Both sell the default RevenueCat offering, unless the server names another
+ * (`partner.paywall_offering_id`). For a partner with a Paywall Discount that
+ * is its discount offering, with the standard prices struck through
+ * (paywallOffering.ts) and a banner that names the partner giving it. For half
+ * of the new customers during the Trial Test it is the one whose plans start
+ * with a store trial. What the screen says about a trial comes from the
+ * product itself (paywallTrial.ts), never from the offering's name.
  */
 const FEATURES = [
   'Personalized workout plans',
@@ -70,25 +75,28 @@ export function PaywallScreen({ navigation, route }: AppScreenProps<'Paywall' | 
   // The default offering's packages while a partner's discount offering is on sale.
   const [standardPackages, setStandardPackages] = useState<PurchasesPackage[]>([])
   const [selectedPkg, setSelectedPkg] = useState<PurchasesPackage | null>(null)
+  /** App Store products this account can still start with a free trial. */
+  const [trialProducts, setTrialProducts] = useState<ReadonlySet<string>>(new Set())
   const [loading, setLoading] = useState(true)
   const [purchasing, setPurchasing] = useState(false)
   const [restoring, setRestoring] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const discountOfferingId = user?.partner?.paywall_offering_id ?? null
+  const offeringId = user?.partner?.paywall_offering_id ?? null
 
   const loadOfferings = useCallback(async () => {
     try {
       setLoading(true)
       setError(null)
-      const plans = paywallPlans(await Purchases.getOfferings(), discountOfferingId)
+      const plans = paywallPlans(await Purchases.getOfferings(), offeringId)
       if (!plans) {
         setError('No plans are available right now. Please try again later.')
         return
       }
-      if (discountOfferingId && !plans.discounted) {
-        console.warn(`[RC] Offering ${discountOfferingId} is missing or empty; selling the default offering`)
+      if (offeringId && !plans.named) {
+        console.warn(`[RC] Offering ${offeringId} is missing or empty; selling the default offering`)
       }
+      setTrialProducts(await trialEligibleProducts(productsWithIntroTrial(plans.packages)))
       setPackages(plans.packages)
       setStandardPackages(plans.standardPackages)
       setSelectedPkg(plans.packages.find(p => p.packageType === 'ANNUAL') ?? plans.packages[0])
@@ -97,7 +105,7 @@ export function PaywallScreen({ navigation, route }: AppScreenProps<'Paywall' | 
     } finally {
       setLoading(false)
     }
-  }, [discountOfferingId])
+  }, [offeringId])
 
   useEffect(() => {
     loadOfferings()
@@ -197,7 +205,9 @@ export function PaywallScreen({ navigation, route }: AppScreenProps<'Paywall' | 
   const discountLine =
     selectedDiscount && user?.partner ? partnerDiscountLine(selectedDiscount.percentOff, user.partner.name) : null
 
-  const { headline, subheadline, ctaLabel } = paywallHero(subscription)
+  // What buying the selected plan starts: free days first, or paying today.
+  const trial = selectedPkg ? storeTrial(selectedPkg, trialProducts) : null
+  const { headline, subheadline, ctaLabel } = paywallHero(subscription, new Date(), trial)
 
   // The gate has nothing behind it, so it signs out; the plans opened by choice go back.
   const signOut = isGate ? <Button variant="ghost" label="Sign Out" onPress={() => logout()} /> : null
@@ -327,7 +337,7 @@ export function PaywallScreen({ navigation, route }: AppScreenProps<'Paywall' | 
             </Text>
           </Text>
           <Text className="text-xs text-center mt-3" style={{ color: colors.textMuted, lineHeight: 18 }}>
-            Your subscription renews automatically unless you cancel at least 24 hours before the current period ends.
+            {renewalNote(trial)}
           </Text>
         </View>
 

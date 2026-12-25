@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { partnerDiscountLine, paywallHero, purchaseOutcomeMessage, yearlyBadge } from './paywallCopy'
+import { partnerDiscountLine, paywallHero, purchaseOutcomeMessage, renewalNote, yearlyBadge } from './paywallCopy'
 import { sub } from '../test/fixtures'
 
 const NOW = new Date(2026, 9, 13, 12)
@@ -36,9 +36,20 @@ describe('paywallHero', () => {
     expect(paywallHero(sub({ grace_period_ends_at: ENDED, free_access_kind: 'complimentary' }), NOW)).toEqual(SELL)
   })
 
-  it('never promises a store trial: the CTA is always Subscribe Now', () => {
-    expect(paywallHero(null, NOW)).toEqual(SELL)
-    expect(JSON.stringify(paywallHero(null, NOW))).not.toMatch(/7-Day|free for/i)
+  it('promises no free days while the selected plan has none', () => {
+    expect(paywallHero(null, NOW, null)).toEqual(SELL)
+    expect(JSON.stringify([paywallHero(null, NOW), renewalNote(null, NOW)])).not.toMatch(/free/i)
+  })
+
+  it('a plan with a store trial says how long it is free and what it costs after, never one without the other', () => {
+    const hero = paywallHero(null, NOW, { days: 7, price: '$59.99', period: 'per year' })
+    expect(hero).toEqual({
+      headline: 'Your plan is ready',
+      subheadline: "Try it free for 7 days. Then it's $59.99 per year, unless you cancel before.",
+      ctaLabel: 'Start Free Trial',
+    })
+    // Apple, 3.1.2: the free days may not stand out more than what is charged.
+    expect(hero.headline).not.toMatch(/free|trial/i)
   })
 
   it('sells the subscription to a plan that outlived the trial', () => {
@@ -51,6 +62,14 @@ describe('paywallHero', () => {
     expect(
       paywallHero(sub({ status: 'expired', expires_at: '2026-10-03T20:57:30Z', grace_period_ends_at: ENDED, free_access_kind: 'signup_trial' }), NOW).headline,
     ).toBe('Your free trial has ended')
+  })
+})
+
+describe('renewalNote', () => {
+  it('names the day of the first charge, the amount, and how to stop it', () => {
+    expect(renewalNote({ days: 7, price: '$9.99', period: 'per month' }, new Date(2026, 11, 28, 12))).toBe(
+      'You pay nothing before Jan 4, 2027. Then $9.99 per month is charged and renews automatically, unless you cancel at least 24 hours before that day.',
+    )
   })
 })
 
