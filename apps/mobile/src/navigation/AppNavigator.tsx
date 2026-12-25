@@ -3,13 +3,13 @@ import { useAuth } from '../context/AuthContext'
 import { useLaunchPermissionCheck } from '../hooks/useLaunchPermissionCheck'
 import { NotificationPermissionSheet } from '../components/ui/NotificationPermissionSheet'
 import { useEntitlements, Entitlement } from '../hooks/useEntitlements'
+import { DARK_SCENE } from '../components/start/tokens'
 import { entryRoute } from './gate'
 import { TabNavigator } from './TabNavigator'
 import { EmailVerificationScreen } from '../screens/placeholders/EmailVerificationScreen'
 import { OnboardingScreen } from '../screens/placeholders/OnboardingScreen'
 import { WorkoutSessionScreen } from '../screens/placeholders/WorkoutSessionScreen'
 import { WorkoutSummaryScreen } from '../screens/placeholders/WorkoutSummaryScreen'
-import { FirstWorkoutScreen } from '../screens/placeholders/FirstWorkoutScreen'
 import { WorkoutSessionExerciseDetailScreen } from '../screens/placeholders/WorkoutSessionExerciseDetailScreen'
 import { GenerateWorkoutScreen } from '../screens/placeholders/GenerateWorkoutScreen'
 import { WorkoutPreviewScreen } from '../screens/placeholders/WorkoutPreviewScreen'
@@ -59,14 +59,13 @@ export function AppNavigator({ launchReady }: AppNavigatorProps) {
       <Stack.Screen
         name="EmailVerification"
         component={EmailVerificationScreen}
-        options={{ gestureEnabled: false }}
+        options={{ gestureEnabled: false, contentStyle: DARK_SCENE }}
       />
       <Stack.Screen
         name="Onboarding"
         component={OnboardingScreen}
-        options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
+        options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', contentStyle: DARK_SCENE }}
       />
-      <Stack.Screen name="FirstWorkout" component={FirstWorkoutScreen} options={{ animation: 'slide_from_right' }} />
       <Stack.Screen
         name="Paywall"
         component={PaywallScreen}

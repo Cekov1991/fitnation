@@ -16,10 +16,11 @@ describe('the minified Android release build', () => {
   ).expo as { plugins: Plugin[] }
   const build = plugins.find((p): p is Exclude<Plugin, string> => p[0] === 'expo-build-properties')?.[1].android
 
-  // A reminder is saved until its time with Java serialization, whose private
+  // A scheduled notification is saved until its time with Java serialization, whose private
   // writeObject/readObject have no visible caller. expo-notifications (0.32)
   // has a keep rule for them but never hands it to the app's build, so every
-  // scheduleNotificationAsync() rejected and nobody was ever reminded.
+  // scheduleNotificationAsync() rejected: the rest timer's own alert, wherever
+  // its foreground service cannot run.
   it('keeps what expo-notifications saves a scheduled notification with', () => {
     expect(build?.enableMinifyInReleaseBuilds).toBe(true)
     expect(build?.extraProguardRules).toContain('-keep class expo.modules.notifications.** { *; }')

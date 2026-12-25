@@ -17,6 +17,7 @@ import {
 } from 'lucide-react-native'
 import {
   useFitnessMetrics,
+  useProfile,
   useCalendar,
   formatCalendarDateKey,
   getWeekStartMonday,
@@ -34,7 +35,7 @@ import { SCREEN } from '../../constants/layout'
 import { SkeletonBox } from '../../components/ui/SkeletonBox'
 import { ErrorState } from '../../components/ui/ErrorState'
 import { PageTitle } from '../../components/ui/ScreenHeader'
-import { StrengthScoreModal } from '../../components/progress/StrengthScoreModal'
+import { StrengthScoreModal, needsBodyWeight } from '../../components/progress/StrengthScoreModal'
 import { BalanceModal } from '../../components/progress/BalanceModal'
 import { WeeklyProgressModal } from '../../components/progress/WeeklyProgressModal'
 import { TREND_ICONS } from '../../components/progress/trendIcons'
@@ -182,10 +183,14 @@ export function ProgressScreen() {
   // Metrics
   const { data: metrics, isLoading: isMetricsLoading, isError: isMetricsError, refetch: refetchMetrics } = useFitnessMetrics()
 
-  const strengthScoreValue = metrics?.strength_score
+  const { data: profile } = useProfile()
+  const lacksWeight = needsBodyWeight(profile)
+  const strengthScoreValue = metrics?.strength_score && !lacksWeight
     ? `${metrics.strength_score.current}`
     : '--'
-  const strengthScoreSubtitle = metrics?.strength_score
+  const strengthScoreSubtitle = lacksWeight
+    ? 'Needs your body weight'
+    : metrics?.strength_score
     ? `${metrics.strength_score.level} • +${metrics.strength_score.recent_gain}`
     : undefined
 
@@ -441,6 +446,10 @@ export function ProgressScreen() {
       <StrengthScoreModal
         visible={isStrengthModalOpen}
         onClose={() => setStrengthModalOpen(false)}
+        onAddWeight={() => {
+          setStrengthModalOpen(false)
+          navigation.navigate('EditProfileSection', { section: 'about' })
+        }}
       />
       <BalanceModal
         visible={isBalanceModalOpen}

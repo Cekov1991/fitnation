@@ -9,10 +9,10 @@ import { useDeviceRegistration, clearLastDeviceRegistration } from '../hooks/use
 import { identifyRevenueCatUser, logOutRevenueCat, revenueCatGrantsAppAccess } from '../lib/revenuecat'
 import { createSubscriptionRecovery } from '../lib/subscriptionRecovery'
 import { hasBackendAppAccess } from '../navigation/gate'
-import { clearFirstWorkout } from '../lib/firstWorkoutReminder'
 import { restoreSession } from '../lib/session'
 import { readCachedUser, writeCachedUser } from '../lib/userCache'
 import { markSignedInBefore } from '../lib/signedInBefore'
+import { clearStartAnswers } from '../lib/startAnswersStore'
 
 // Wire up storage injection (called once at module load)
 initAuth({
@@ -88,6 +88,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // The last payload we saw, for booting offline (finding #4). Best effort.
     void writeCachedUser(nextUser)
     if (nextUser) void markSignedInBefore()
+    // They have a plan: what the start chat was told has done its work.
+    if (nextUser?.onboarding_completed_at) void clearStartAnswers()
   }, [queryClient])
 
   // Server rejected the token (deleted user, revoked session, expired token).
@@ -97,7 +99,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(null)
       queryClient.clear()
       clearLastDeviceRegistration()
-      void clearFirstWorkout()
     })
     return () => setOnUnauthorized(null)
   }, [queryClient, setUser])
@@ -241,8 +242,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     ])
     queryClient.clear()
     setUser(null)
-    // Nobody is reminded of a workout they signed out of.
-    void clearFirstWorkout()
     await remote
     // Drop the token only if it is still this session's: a quick sign-in as
     // another account may have stored a new one meanwhile.

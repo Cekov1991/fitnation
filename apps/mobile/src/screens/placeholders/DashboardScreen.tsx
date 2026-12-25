@@ -8,7 +8,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
-import { useIsFocused, useNavigation } from '@react-navigation/native'
+import { useNavigation } from '@react-navigation/native'
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
 import {
   Calendar,
@@ -45,9 +45,8 @@ import type {
 import { useAuth } from '../../context/AuthContext'
 import { useTheme } from '../../context/ThemeContext'
 import { isOnline } from '../../lib/connectivity'
-import { firstNameOf } from '../../lib/firstName'
-import { greeting, startHint } from '../../lib/firstWorkout'
-import { clearFirstWorkout, useFirstWorkout } from '../../lib/firstWorkoutReminder'
+import { firstNameOf, greeting } from '../../lib/firstName'
+import { planWeeks } from '../../lib/planShape'
 import { isWorkoutCompleted } from '../../lib/programOverview'
 import { startedSessionRoute } from '../../lib/startedSession'
 import { showToast } from '../../lib/toast'
@@ -193,20 +192,11 @@ export function DashboardScreen() {
     if (defaultSelectedId !== null) setSelectedTemplateId(defaultSelectedId)
   }, [defaultSelectedId])
 
-  // Someone who has not trained yet: the question onboarding ends with, for
-  // whoever came in past it (through the paywall), then the link under Start.
-  const isFocused = useIsFocused()
-  const firstWorkout = useFirstWorkout(user?.id)
-  const isFirstWorkoutUnasked = !!firstWorkout && !firstWorkout.asked
-  useEffect(() => {
-    if (isFocused && isFirstWorkoutUnasked) navigation.navigate('FirstWorkout')
-  }, [isFocused, isFirstWorkoutUnasked, navigation])
-
-  // Trained on another phone or the web: nothing left to ask or remind of here.
-  const hasTrained = useMemo(() => activeProgram?.workout_templates?.some(isWorkoutCompleted) ?? false, [activeProgram])
-  useEffect(() => {
-    if (firstWorkout && hasTrained) void clearFirstWorkout()
-  }, [firstWorkout, hasTrained])
+  // Nobody is welcomed back before their first workout is done.
+  const isNew = useMemo(
+    () => programs.length > 0 && !programs.some((p: ProgramResource) => p.workout_templates?.some(isWorkoutCompleted)),
+    [programs],
+  )
 
   const effectiveSelectedId = selectedTemplateId ?? defaultSelectedId
 
@@ -377,7 +367,7 @@ export function DashboardScreen() {
               {partnerName}
             </GradientText>
             <Text style={{ fontSize: 14, marginTop: 2, color: colors.textSecondary }}>
-              {greeting(firstName, !!firstWorkout)}
+              {greeting(firstName, isNew)}
             </Text>
           </View>
         </View>
@@ -546,8 +536,6 @@ export function DashboardScreen() {
                     startButtonDisabled={!effectiveSelectedId}
                     startButtonLoading={startSession.isPending}
                     onStartNextWorkout={handleStartSelectedWorkout}
-                    startHint={startHint(firstWorkout, new Date())}
-                    onStartHint={() => navigation.navigate('FirstWorkout')}
                     onExerciseClick={(name) =>
                       navigation.navigate('ExerciseDetail', { exerciseName: name })
                     }
@@ -911,6 +899,7 @@ export function DashboardScreen() {
         subtitle={`A few seconds. Hang tight${firstName ? `, ${firstName}` : ''}.`}
         goalLabel={labelFor(FITNESS_GOAL_OPTIONS, buildFor?.fitness_goal ?? profile?.fitness_goal)}
         daysPerWeek={buildFor?.training_days_per_week ?? profile?.training_days_per_week ?? 0}
+        weeks={planWeeks(buildFor?.fitness_goal ?? profile?.fitness_goal)}
       />
     </SafeAreaView>
   )

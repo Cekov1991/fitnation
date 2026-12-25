@@ -71,15 +71,15 @@ export const TRAINING_DAYS_OPTIONS: readonly { value: number; label: string }[] 
 }));
 
 /**
- * "Where did you hear about us?" — short enough for two chips a row. A new
- * place to be found is a value here and in the server's enum, which reads one
- * it does not know as `other`.
+ * "Where did you hear about us?", the likeliest first. A new place to be found
+ * is a value here and in the server's enum, which reads one it does not know
+ * as `other`.
  */
 export const HEARD_FROM_OPTIONS: readonly { value: HeardFrom; label: string }[] = [
   { value: 'instagram', label: 'Instagram' },
-  { value: 'facebook', label: 'Facebook' },
   { value: 'tiktok', label: 'TikTok' },
   { value: 'youtube', label: 'YouTube' },
+  { value: 'facebook', label: 'Facebook' },
   { value: 'google', label: 'Google Search' },
   { value: 'app_store', label: 'App Store' },
   { value: 'chatgpt', label: 'ChatGPT or Similar' },

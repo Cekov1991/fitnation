@@ -23,9 +23,6 @@ interface WorkoutCardProps {
   startButtonText?: string
   startButtonDisabled?: boolean
   startButtonLoading?: boolean
-  /** A quiet link under Start Workout ("Not Now? Pick a Time"); shown with `onStartHint`. */
-  startHint?: string | null
-  onStartHint?: () => void
   onExerciseClick?: (exerciseName: string) => void
   onEditWorkout?: (templateId: number) => void
 }
@@ -40,8 +37,6 @@ export function WorkoutCard({
   startButtonText = 'Start Workout',
   startButtonDisabled = false,
   startButtonLoading = false,
-  startHint,
-  onStartHint,
   onExerciseClick,
   onEditWorkout,
 }: WorkoutCardProps) {
@@ -125,7 +120,7 @@ export function WorkoutCard({
 
       {/* Start button: above the list, so it is on screen without scrolling however long the workout is */}
       {showStartButton && (
-        <View style={{ marginBottom: 20, gap: 4 }}>
+        <View style={{ marginBottom: 20 }}>
           <Button
             label={startButtonText}
             variant="primary"
@@ -136,7 +131,6 @@ export function WorkoutCard({
               else if (onStartWorkout && template.id) onStartWorkout(template.id)
             }}
           />
-          {!!startHint && <Button label={startHint} variant="ghost" size="sm" onPress={onStartHint} />}
         </View>
       )}
 

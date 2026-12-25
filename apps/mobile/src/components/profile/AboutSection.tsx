@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { View } from 'react-native'
 import { heightUnitLabel, weightUnitLabel, parseDecimalText, sanitizeDecimalText } from '@fit-nation/shared'
 import type { UnitSystem } from '@fit-nation/shared'
-import { Chip, FeetInchesField, FieldError, FieldLabel, NumberField, TextField, UnitSwitch, fieldStyles } from './fields'
+import { Chip, FeetInchesField, FieldError, FieldLabel, NumberField, UnitSwitch, fieldStyles } from './fields'
 import type { ProfileDraft, SectionErrors } from './profileSections'
 
 const GENDERS = [
@@ -11,15 +11,10 @@ const GENDERS = [
   { value: 'other', label: 'Other' },
 ] as const
 
-/** Longer than any first name, shorter than a line on the dashboard. */
-const FIRST_NAME_MAX_LENGTH = 40
-
 interface AboutSectionProps {
   draft: ProfileDraft
   onChange: (patch: ProfileDraft) => void
   errors?: SectionErrors
-  /** Ask for a first name on top: onboarding, for an account that came without one. Never holds up Continue. */
-  asksFirstName?: boolean
 }
 
 /**
@@ -31,7 +26,7 @@ interface AboutSectionProps {
  * layout because they decide what the numbers mean; an imperial height is asked
  * in feet and inches, on a row of its own.
  */
-export function AboutSection({ draft, onChange, errors = {}, asksFirstName = false }: AboutSectionProps) {
+export function AboutSection({ draft, onChange, errors = {} }: AboutSectionProps) {
   const unitSystem: UnitSystem = draft.unit_system ?? 'metric'
   const isImperial = unitSystem === 'imperial'
   const [weightText, setWeightText] = useState(() => (draft.weight != null ? String(draft.weight) : ''))
@@ -54,20 +49,6 @@ export function AboutSection({ draft, onChange, errors = {}, asksFirstName = fal
 
   return (
     <View>
-      {asksFirstName && (
-        <TextField
-          label="First Name"
-          value={draft.name ?? ''}
-          onChangeText={(name) => onChange({ name })}
-          placeholder="Your first name"
-          autoCapitalize="words"
-          autoComplete="given-name"
-          textContentType="givenName"
-          autoCorrect={false}
-          maxLength={FIRST_NAME_MAX_LENGTH}
-        />
-      )}
-
       <UnitSwitch value={unitSystem} onChange={(unit_system) => onChange({ unit_system })} />
 
       <View style={fieldStyles.numberRow}>

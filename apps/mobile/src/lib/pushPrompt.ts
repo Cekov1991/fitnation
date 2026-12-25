@@ -1,10 +1,10 @@
 // Gating for the notification permission explainer sheet.
 // Decisions R10–R12 in docs/specs/0013-rest-timer-notification.md (superseding 0012 M3).
 //
-// The sheet is shown from onboarding and from the launch check, at most once
-// every 7 days, until permission is granted. The pure functions here have no
-// native imports; the two SecureStore helpers at the bottom are the only
-// place the cadence is persisted.
+// The sheet is shown from the launch check, at most once every 7 days, until
+// permission is granted; the start chat's own question counts as a showing.
+// The pure functions here have no native imports; the two SecureStore helpers
+// at the bottom are the only place the cadence is persisted.
 import * as SecureStore from 'expo-secure-store'
 import type { PermissionStatus } from './notifications'
 
@@ -50,7 +50,7 @@ export function parseLastShownAt(raw: string | null): number | null {
 }
 
 // Rejects on a SecureStore failure — deliberately not "never shown", so callers
-// (launch check, onboarding) fall through to "don't show" rather than nag.
+// (the launch check) fall through to "don't show" rather than nag.
 export async function readPushPromptLastShownAt(): Promise<number | null> {
   const [raw, legacy] = await Promise.all([
     SecureStore.getItemAsync(PUSH_PROMPT_LAST_SHOWN_KEY),

@@ -9,3 +9,8 @@ export function firstNameOf(name: string | null | undefined): string | null {
   const first = name?.trim().split(/\s+/)[0]
   return first && first !== UNNAMED ? first : null
 }
+
+/** The line under the app's name on the dashboard. */
+export function greeting(firstName: string | null, isNew: boolean): string {
+  return `${isNew ? 'Welcome' : 'Welcome back'}${firstName ? `, ${firstName}` : ''}`
+}

@@ -17,17 +17,6 @@ export function gateRoute(hasAppAccess: boolean): GateRoute {
   return hasAppAccess ? 'Tabs' : 'Paywall'
 }
 
-/**
- * Where onboarding hands over: the gate's answer, with the "When's your first
- * workout?" question in front of Tabs for someone who just finished it for the
- * first time. Behind the Paywall the question waits: the dashboard opens it
- * once they are in.
- */
-export function onboardingExit(hasAppAccess: boolean, isFirstTime: boolean): GateRoute | 'FirstWorkout' {
-  const route = gateRoute(hasAppAccess)
-  return route === 'Tabs' && isFirstTime ? 'FirstWorkout' : route
-}
-
 export function entryRoute(
   user: Prerequisites | null | undefined,
   hasAppAccess: boolean

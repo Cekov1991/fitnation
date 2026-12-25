@@ -34,7 +34,6 @@ import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { ExerciseOptionsMenu } from '../../components/workout-session/ExerciseOptionsMenu'
 import { showToast } from '../../lib/toast'
 import { startRestAlert, adjustRestAlert, cancelRestAlert } from '../../lib/restTimerAlert'
-import { clearFirstWorkout, pauseFirstWorkoutReminder } from '../../lib/firstWorkoutReminder'
 import type { AppScreenProps } from '../../navigation/types'
 import type { CompleteSessionResponse, SessionExerciseDetail } from '@fit-nation/shared'
 
@@ -131,11 +130,6 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
     if (sessionData?.performed_at) {
       startTimeSV.value = new Date(sessionData.performed_at).getTime()
     }
-  }, [sessionData?.performed_at])
-
-  // They are training: a reminder for the first workout has nothing left to say.
-  useEffect(() => {
-    if (sessionData?.performed_at) void pauseFirstWorkoutReminder()
   }, [sessionData?.performed_at])
 
   useEffect(() => {
@@ -336,7 +330,6 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
       isCleanExitRef.current = true
       cancelRestAlert()
-      void clearFirstWorkout()
       navigation.replace('WorkoutSummary', {
         sessionId,
         newPrs: result.new_prs ?? [],

@@ -38,15 +38,16 @@ spellings of the same caption.
 | Larger heading with an inline action ("See all") | `ui/SectionHeader` |
 | A load that failed | `ui/ErrorState` (`onRetry`) |
 | Nothing to show — full page, or in the flow of a list | `ui/EmptyState` (`variant="page" \| "card"`) |
-| A profile question — goal, about you (first name/units/age/height/weight/gender), training, account | `profile/GoalSection`, `AboutSection`, `TrainingSection`, `AccountSection`; metadata + validation in `profile/profileSections.ts` |
-| "Where did you hear about us?" (onboarding only, while the server asks) | `profile/HeardFromSection`; when it is asked, and the order of the steps, in `screens/Onboarding/onboardingSteps.ts` |
+| A profile question on the Profile tab — goal, about you (units/age/height/weight/gender), training, account | `profile/GoalSection`, `AboutSection`, `TrainingSection`, `AccountSection`; metadata + validation in `profile/profileSections.ts` |
+| A question a new person is asked before they have a plan | `start/StartChat`; what it asks, in which order and every sentence it says live in `screens/Onboarding/startQuestions.ts` |
+| A screen of the start: first page, chat, sign-up, the climbing weight, the plan page (dark on every phone) | `start/StartScene`, or `start/DarkScene` around a layout of its own; sizes in `START`, movement in `start/motion.ts` |
+| A body weight picked on a ruler (the start chat; the Profile tab types it) | `start/WeightPicker` |
 | A settings-style row on the Profile hub or the Account page (icon tile, title, optional summary, chevron — or a control such as a Switch in its place; `tone="danger"` for Delete account) | `profile/ProfileSectionRow` |
 | The Profile hub's subscription status (plan or gym, renewal date, Manage Subscription / See Plans) | `profile/SubscriptionCard` |
 | An exercise with its thumbnail, name, second line, trailing control | `exercises/ExerciseRow` |
 | A row from an `ExerciseResource` in a FlatList | `exercises/ExerciseCard` (thin `ExerciseRow` wrapper) |
 | A − / + value control on a gradient set card (weight, reps) — tappable centre for keyboard entry, suggestion as placeholder | `workout-session/StepperField` |
 | The exercise's reference blocks behind the set card's ⓘ button — progression story (with its Use/Keep choice), all-time best, last-session table | `workout-session/ExerciseInfoSheet` |
-| A day in the coming week and an hour on it, as chips (when's your first workout) | `first-workout/DayTimePicker`; which days and hours are open, and every sentence about the plan, live in `lib/firstWorkout.ts` |
 | A surface block in a stack | `ui/Card` |
 | The headline card of a screen, an auth form, a notes card (radius 24, hairline border) | `ui/Card variant="summary"` |
 | Loading placeholder | `ui/SkeletonBox` |
@@ -118,28 +119,34 @@ each `style={{ flex: 1 }}`.
 controls (a timer button, a close X) and segment chips are not `Button`. The one
 allow-listed dashed tile is the plan carousel's card-shaped "Create New".
 
-### Profile sections — one body, two shells
+### Profile questions — a page to edit, a chat to start
 
-`components/profile/` owns every profile question. A section is controlled
-(`draft`, `onChange(patch)`, optional `errors`) and renders no headline: the
-shell does. Onboarding is the wizard shell (question as a 28/800 headline,
-progress segments, Continue, save at the end). The Profile tab is the page
-shell (`ScreenHeader title={meta.title} subtitle={meta.question}`, prefilled
-draft, `Save` enabled when `isSectionDirty`, `validateSection` on save). Field
-bounds come from the shared `createProfileSchema`, so web and mobile agree.
-Do not add a fourth way to ask for someone's weight.
+`components/profile/` owns the questions as a page: a section is controlled
+(`draft`, `onChange(patch)`, optional `errors`) and renders no headline; the
+Profile tab is its shell (`ScreenHeader title={meta.title}
+subtitle={meta.question}`, prefilled draft, `Save` enabled when
+`isSectionDirty`, `validateSection` on save). Field bounds come from the shared
+`createProfileSchema`, so web and mobile agree.
+
+A new person answers them one at a time in the start chat instead, before
+there is an account: one tap is the answer and brings the next question. Its
+words are its own; its values are the profile's, and
+`startQuestions.test.ts` fails when the two lists part. Age and height are not
+asked there: they are asked where something needs them. Do not add a third way
+to ask for someone's weight.
 
 ### Headers, states and captions — the cases that came up
 
 - A header with an icon or action beside the title: pass it as `right`. A picker
-  that closes with an X: `ScreenHeader` with the X in `right` and no `onBack`. A
-  wizard step (onboarding): a ghost `Button label="Back"` beside the progress bar,
-  no title. Dashboard's partner-logo block is a brand header, not a `PageTitle`.
+  that closes with an X: `ScreenHeader` with the X in `right` and no `onBack`. The
+  start (chat, sign-up): the chevron and the progress line `StartScene` draws, no
+  title. Dashboard's partner-logo block is a brand header, not a `PageTitle`.
 - Loading and error branches render the same `ScreenHeader` as the loaded screen.
   When the name is not loaded yet, title it with the noun ("Workout", "Session").
 - Errors: `ErrorState` fills the area under the header; `onRetry` only when a refetch
-  exists, otherwise a `secondary` sm "Go Back". The plan-building error leaves the
-  dark scene and renders `ErrorState` on `bgBase`.
+  exists, otherwise a `secondary` sm "Go Back". A plan that could not be made
+  renders `ErrorState` in place of the climbing weight, with a way back to the
+  questions under it.
 - Empty states: title is a short noun phrase ("No exercises", "Nothing logged yet"),
   the sentence goes in `description`, "Clear Filters" is the `action`. Fallback body
   copy ("This routine has no description yet.") is not an empty state — keep it a
