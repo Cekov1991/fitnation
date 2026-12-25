@@ -31,6 +31,7 @@ AppState.addEventListener('change', (state) => {
 import { ThemeProvider } from './src/context/ThemeContext'
 import { AuthProvider } from './src/context/AuthContext'
 import { RootNavigator } from './src/navigation/RootNavigator'
+import { AdsWatcher } from './src/components/AdsWatcher'
 import { OfflineBanner } from './src/components/ui/OfflineBanner'
 import { ErrorBoundary } from './src/components/ui/error-boundary'
 import { ToastHost } from './src/components/ui/ToastHost'
@@ -103,6 +104,7 @@ export default function App() {
           <SafeAreaProvider>
             <QueryClientProvider client={queryClient}>
               <AuthProvider>
+                <AdsWatcher />
                 <ThemeProvider>
                   <BottomSheetModalProvider>
                     <OfflineBanner />

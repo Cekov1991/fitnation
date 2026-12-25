@@ -7,7 +7,7 @@ import type { LegalDocument } from '../types';
 export const privacyPolicy: LegalDocument = {
   "slug": "privacy-policy",
   "title": "Privacy Policy",
-  "lastUpdated": "December 12, 2026",
+  "lastUpdated": "December 23, 2026",
   "path": "/privacy",
   "canonicalUrl": "https://joinfitnation.com/privacy",
   "description": "How Fit Nation collects, uses, stores and protects your personal and training data.",
@@ -79,6 +79,11 @@ export const privacyPolicy: LegalDocument = {
             [
               {
                 "text": "Your access: a free trial, access through a partner gym, or a subscription with its plan, status, and renewal or end date. We never receive your payment details"
+              }
+            ],
+            [
+              {
+                "text": "Where you heard about Fit Nation: the answer you pick when you set up the mobile app, from version 1.0.16"
               }
             ]
           ]
@@ -220,6 +225,29 @@ export const privacyPolicy: LegalDocument = {
               {
                 "text": "General usage activity within the app"
               }
+            ],
+            [
+              {
+                "text": "If you allow notifications: your phone's notification token, and its time zone, so that they arrive at a sensible hour"
+              }
+            ],
+            [
+              {
+                "text": "On an iPhone in the United States: whether you installed the app from one of our ads in the App Store, and which one — see "
+              },
+              {
+                "text": "Ads & Measurement",
+                "href": "#ads"
+              }
+            ],
+            [
+              {
+                "text": "In the United States: a random number for your installation of the app and, if your phone allows it, its advertising ID, for Meta — see "
+              },
+              {
+                "text": "Ads & Measurement",
+                "href": "#ads"
+              }
             ]
           ]
         },
@@ -235,7 +263,7 @@ export const privacyPolicy: LegalDocument = {
           "kind": "p",
           "spans": [
             {
-              "text": "Collected only if you grant the location permission, and only for the moment of a nearby-gym lookup — see "
+              "text": "From version 1.0.16, the mobile app never asks for your location. Version 1.0.15 and older collect it only if you grant the location permission, and only for the moment of a nearby-gym lookup — see "
             },
             {
               "text": "Location & Nearby Gyms",
@@ -274,7 +302,7 @@ export const privacyPolicy: LegalDocument = {
             ],
             [
               {
-                "text": "Location history or background location. If you allow it, your location is read momentarily in the foreground only to find nearby partner gyms and is never stored — see "
+                "text": "Location history or background location. From version 1.0.16 the app never reads your location; older versions do so only momentarily, in the foreground, if you allow it — see "
               },
               {
                 "text": "Location & Nearby Gyms",
@@ -293,7 +321,11 @@ export const privacyPolicy: LegalDocument = {
             ],
             [
               {
-                "text": "Data from third-party analytics, advertising, or tracking SDKs"
+                "text": "Anything about you from advertising or analytics companies. What Meta learns from the app, in the United States only, is listed under "
+              },
+              {
+                "text": "Ads & Measurement",
+                "href": "#ads"
               }
             ]
           ]
@@ -309,7 +341,19 @@ export const privacyPolicy: LegalDocument = {
           "kind": "p",
           "spans": [
             {
-              "text": "If your gym partners with Fit Nation, the app can offer you that gym's membership when you are physically there. To make this offer, the app reads your device's location — only if you have granted the location permission, and only while the app is in the foreground. Your location is used solely to find partner gyms near you."
+              "text": "From version 1.0.16, the app never asks for your location.",
+              "bold": true
+            },
+            {
+              "text": " The rest of this section is about version 1.0.15 and older."
+            }
+          ]
+        },
+        {
+          "kind": "p",
+          "spans": [
+            {
+              "text": "If your gym partners with Fit Nation, those versions can offer you that gym's membership when you are physically there. To make this offer, the app reads your device's location — only if you have granted the location permission, and only while the app is in the foreground. Your location is used solely to find partner gyms near you."
             }
           ]
         },
@@ -412,8 +456,167 @@ export const privacyPolicy: LegalDocument = {
       ]
     },
     {
-      "id": "how-we-use",
+      "id": "ads",
       "number": 4,
+      "title": "Ads & Measurement",
+      "blocks": [
+        {
+          "kind": "p",
+          "spans": [
+            {
+              "text": "We show no ads in the app. We do advertise Fit Nation in other places, and we want to know what brings people to us. This is all we use for that:"
+            }
+          ]
+        },
+        {
+          "kind": "ul",
+          "items": [
+            [
+              {
+                "text": "Your own answer.",
+                "bold": true
+              },
+              {
+                "text": " When you set up the app, we ask where you heard about Fit Nation. We keep your answer with your account."
+              }
+            ],
+            [
+              {
+                "text": "Links.",
+                "bold": true
+              },
+              {
+                "text": " A link in one of our posts or ads can carry the name of that post or ad. The App Store and Google Play then tell us how many people installed the app from it, never who."
+              }
+            ],
+            [
+              {
+                "text": "App Store ads, on an iPhone in the United States.",
+                "bold": true
+              },
+              {
+                "text": " Apple can tell the app whether it was installed from one of our ads in the App Store, and which one. Apple's answer says nothing about who you are. RevenueCat keeps it with your account, so that we see which ads lead to subscriptions."
+              }
+            ],
+            [
+              {
+                "text": "Ads on Facebook and Instagram, in the United States.",
+                "bold": true
+              },
+              {
+                "text": " Meta, the company behind them, learns that one of its ads brought you here. The next part says exactly how."
+              }
+            ]
+          ]
+        },
+        {
+          "kind": "p",
+          "spans": [
+            {
+              "text": "We never use your workouts, your body data or what you eat for advertising, and no advertising company receives them."
+            }
+          ]
+        },
+        {
+          "kind": "h3",
+          "spans": [
+            {
+              "text": "Meta, in the United States only"
+            }
+          ]
+        },
+        {
+          "kind": "p",
+          "spans": [
+            {
+              "text": "If your phone is set to a time zone in the United States, the app uses a small kit made by Meta. Everywhere else that kit never starts, and Meta receives nothing from the app. In the United States, Meta receives:"
+            }
+          ]
+        },
+        {
+          "kind": "ul",
+          "items": [
+            [
+              {
+                "text": "That the app was installed, that it was opened and, on an iPhone, for how long, and that you finished setting up your account"
+              }
+            ],
+            [
+              {
+                "text": "With it: a random number for your installation, your IP address, the app's version, your phone's model, system version, language, time zone, mobile carrier, and screen and storage size and, on Android, the link that brought you to Google Play"
+              }
+            ],
+            [
+              {
+                "text": "Your phone's advertising ID, if your phone allows it"
+              }
+            ],
+            [
+              {
+                "text": "When you start a free trial or a subscription, and when it renews: that it happened, and its price. RevenueCat tells Meta this, with the same random number"
+              }
+            ]
+          ]
+        },
+        {
+          "kind": "p",
+          "spans": [
+            {
+              "text": "Meta never receives your name, your email address, your workouts, your body data or what you eat. It uses what it receives under "
+            },
+            {
+              "text": "its own privacy policy",
+              "href": "https://www.facebook.com/privacy/policy/"
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "kind": "ul",
+          "items": [
+            [
+              {
+                "text": "On an iPhone, the app asks you first.",
+                "bold": true
+              },
+              {
+                "text": " If you say no, Meta receives neither your advertising ID nor anything about your subscription."
+              }
+            ],
+            [
+              {
+                "text": "You can turn it off",
+                "bold": true
+              },
+              {
+                "text": " in the app at any time, under "
+              },
+              {
+                "text": "Profile → Account → Ad measurement",
+                "bold": true
+              },
+              {
+                "text": ". From then on the app tells Meta nothing more, RevenueCat no longer passes on your subscription, and the next time you open the app Meta's kit doesn't start."
+              }
+            ],
+            [
+              {
+                "text": "Under 18, it is off.",
+                "bold": true
+              },
+              {
+                "text": " If your profile says you are younger than 18, the app stops by itself."
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "how-we-use",
+      "number": 5,
       "title": "How We Use Your Information",
       "blocks": [
         {
@@ -454,7 +657,7 @@ export const privacyPolicy: LegalDocument = {
             ],
             [
               {
-                "text": "Offer you nearby partner gyms, if you have enabled location (see "
+                "text": "Offer you nearby partner gyms, in app version 1.0.15 and older and if you have enabled location (see "
               },
               {
                 "text": "Location & Nearby Gyms",
@@ -478,7 +681,26 @@ export const privacyPolicy: LegalDocument = {
             ],
             [
               {
-                "text": "Send service-related communications (account verification, password reset, security alerts)"
+                "text": "Send service-related communications: account verification, password reset, security alerts, and reminders about your own account and training (see "
+              },
+              {
+                "text": "Marketing & Communications",
+                "href": "#marketing"
+              },
+              {
+                "text": ")"
+              }
+            ],
+            [
+              {
+                "text": "Learn where people hear about Fit Nation and which of our ads work (see "
+              },
+              {
+                "text": "Ads & Measurement",
+                "href": "#ads"
+              },
+              {
+                "text": ")"
               }
             ],
             [
@@ -502,7 +724,7 @@ export const privacyPolicy: LegalDocument = {
           "kind": "p",
           "spans": [
             {
-              "text": "We do not sell, rent, or trade your personal data."
+              "text": "We do not sell, rent, or trade your personal data for money."
             }
           ]
         }
@@ -510,7 +732,7 @@ export const privacyPolicy: LegalDocument = {
     },
     {
       "id": "legal-basis",
-      "number": 5,
+      "number": 6,
       "title": "Legal Basis for Processing",
       "blocks": [
         {
@@ -548,7 +770,7 @@ export const privacyPolicy: LegalDocument = {
                 "bold": true
               },
               {
-                "text": " — to improve, secure, and optimise the Platform"
+                "text": " — to improve, secure, and optimise the Platform, to remind you about your own plan, and to learn what brings people to Fit Nation"
               }
             ],
             [
@@ -581,7 +803,7 @@ export const privacyPolicy: LegalDocument = {
     },
     {
       "id": "workout-generator",
-      "number": 6,
+      "number": 7,
       "title": "Workout Generator & Data Processing",
       "blocks": [
         {
@@ -643,7 +865,7 @@ export const privacyPolicy: LegalDocument = {
     },
     {
       "id": "data-sharing",
-      "number": 7,
+      "number": 8,
       "title": "Data Sharing & Third Parties",
       "blocks": [
         {
@@ -706,7 +928,14 @@ export const privacyPolicy: LegalDocument = {
                 "bold": true
               },
               {
-                "text": " — transactional email delivery for verification, password reset, and security notifications; processes email addresses and message content for these purposes only"
+                "text": " — delivery of the emails listed under "
+              },
+              {
+                "text": "Marketing & Communications",
+                "href": "#marketing"
+              },
+              {
+                "text": "; processes email addresses and message content for this purpose only"
               }
             ],
             [
@@ -715,7 +944,7 @@ export const privacyPolicy: LegalDocument = {
                 "bold": true
               },
               {
-                "text": " — over-the-air JavaScript bundle updates for the mobile app"
+                "text": " — over-the-air JavaScript bundle updates for the mobile app, and delivery of the notifications you allow; it receives your phone's notification token and the text of the notification"
               }
             ],
             [
@@ -749,7 +978,14 @@ export const privacyPolicy: LegalDocument = {
                 "bold": true
               },
               {
-                "text": " — manages subscriptions bought through the App Store and Google Play. It receives your Fit Nation account ID and your purchases from Apple or Google, never your payment details, and tells us your subscription status. RevenueCat is based in the United States (see "
+                "text": " — manages subscriptions bought through the App Store and Google Play. It receives your Fit Nation account ID and your purchases from Apple or Google, never your payment details, and tells us your subscription status. On an iPhone in the United States it also receives which App Store ad the app was installed from, if any, and in the United States it tells Meta when a free trial or a subscription starts or renews, unless you said no or turned that off (see "
+              },
+              {
+                "text": "Ads & Measurement",
+                "href": "#ads"
+              },
+              {
+                "text": "). RevenueCat is based in the United States (see "
               },
               {
                 "text": "International Data Transfers",
@@ -804,11 +1040,18 @@ export const privacyPolicy: LegalDocument = {
           "kind": "p",
           "spans": [
             {
-              "text": "We do not use advertising, marketing analytics, or behavioural tracking services.",
+              "text": "Outside the United States, we share no data with advertising, marketing analytics, or behavioural tracking companies.",
               "bold": true
             },
             {
-              "text": " We do not sell personal data."
+              "text": " In the United States, Meta receives only what is listed under "
+            },
+            {
+              "text": "Ads & Measurement",
+              "href": "#ads"
+            },
+            {
+              "text": ". We do not sell personal data for money."
             }
           ]
         }
@@ -816,7 +1059,7 @@ export const privacyPolicy: LegalDocument = {
     },
     {
       "id": "international-transfers",
-      "number": 8,
+      "number": 9,
       "title": "International Data Transfers",
       "blocks": [
         {
@@ -862,14 +1105,14 @@ export const privacyPolicy: LegalDocument = {
     },
     {
       "id": "storage",
-      "number": 9,
+      "number": 10,
       "title": "Browser Storage & Authentication",
       "blocks": [
         {
           "kind": "p",
           "spans": [
             {
-              "text": "Fit Nation uses browser and device storage strictly to keep you signed in:"
+              "text": "Fit Nation uses browser and device storage to keep you signed in and to make the app work:"
             }
           ]
         },
@@ -905,7 +1148,7 @@ export const privacyPolicy: LegalDocument = {
                 "code": true
               },
               {
-                "text": ", a secure encrypted storage layer on your device."
+                "text": ", a secure encrypted storage layer on your device. In its private storage, the app also keeps a copy of your profile for when you're offline, and small settings such as the time you picked for your first workout. In the United States, Meta's kit keeps the random number for your installation there as well."
               }
             ],
             [
@@ -931,7 +1174,7 @@ export const privacyPolicy: LegalDocument = {
     },
     {
       "id": "security",
-      "number": 10,
+      "number": 11,
       "title": "Data Storage & Security",
       "blocks": [
         {
@@ -987,7 +1230,7 @@ export const privacyPolicy: LegalDocument = {
     },
     {
       "id": "retention",
-      "number": 11,
+      "number": 12,
       "title": "Data Retention",
       "blocks": [
         {
@@ -1025,7 +1268,7 @@ export const privacyPolicy: LegalDocument = {
     },
     {
       "id": "your-rights",
-      "number": 12,
+      "number": 13,
       "title": "Your Rights",
       "blocks": [
         {
@@ -1126,12 +1369,42 @@ export const privacyPolicy: LegalDocument = {
               "text": "You also have the right to lodge a complaint with the data protection authority in your country of residence."
             }
           ]
+        },
+        {
+          "kind": "h3",
+          "spans": [
+            {
+              "text": "If You Live in the United States"
+            }
+          ]
+        },
+        {
+          "kind": "p",
+          "spans": [
+            {
+              "text": "Some state laws call what Meta receives a \"sale\" or \"sharing\" of personal data, or targeted advertising, even though nobody pays us for it. You can opt out at any time: turn off "
+            },
+            {
+              "text": "Ad measurement",
+              "bold": true
+            },
+            {
+              "text": " in the app, under "
+            },
+            {
+              "text": "Profile → Account",
+              "bold": true
+            },
+            {
+              "text": ", or write to us. Nothing else in the app changes when you do. You also have the rights to access, correct and delete your data listed above, wherever you live."
+            }
+          ]
         }
       ]
     },
     {
       "id": "account-deletion",
-      "number": 13,
+      "number": 14,
       "title": "Account Deletion",
       "blocks": [
         {
@@ -1217,7 +1490,7 @@ export const privacyPolicy: LegalDocument = {
     },
     {
       "id": "children",
-      "number": 14,
+      "number": 15,
       "title": "Children's Privacy",
       "blocks": [
         {
@@ -1247,14 +1520,14 @@ export const privacyPolicy: LegalDocument = {
     },
     {
       "id": "marketing",
-      "number": 15,
+      "number": 16,
       "title": "Marketing & Communications",
       "blocks": [
         {
           "kind": "p",
           "spans": [
             {
-              "text": "We currently send only the following service-related communications:"
+              "text": "We currently send only the following service-related emails:"
             }
           ]
         },
@@ -1275,7 +1548,45 @@ export const privacyPolicy: LegalDocument = {
               {
                 "text": "Security-related account notifications"
               }
+            ],
+            [
+              {
+                "text": "Reminders to finish your account: to confirm your email address or to set up your plan. There are at most three"
+              }
+            ],
+            [
+              {
+                "text": "Reminders to start your first workout, one of which can say that your free trial is about to end. There are at most three"
+              }
+            ],
+            [
+              {
+                "text": "A weekly summary of your training"
+              }
             ]
+          ]
+        },
+        {
+          "kind": "p",
+          "spans": [
+            {
+              "text": "The reminders about your first workout and the weekly summary have a link that stops them with one click."
+            }
+          ]
+        },
+        {
+          "kind": "p",
+          "spans": [
+            {
+              "text": "If you allow notifications, your phone also shows reminders about your training. You can turn them off in the app, under "
+            },
+            {
+              "text": "Profile → Notifications",
+              "bold": true
+            },
+            {
+              "text": ", or in your phone's settings."
+            }
           ]
         },
         {
@@ -1290,7 +1601,7 @@ export const privacyPolicy: LegalDocument = {
     },
     {
       "id": "breach",
-      "number": 16,
+      "number": 17,
       "title": "Data Breach Notification",
       "blocks": [
         {
@@ -1305,7 +1616,7 @@ export const privacyPolicy: LegalDocument = {
     },
     {
       "id": "governing-law",
-      "number": 17,
+      "number": 18,
       "title": "Governing Law",
       "blocks": [
         {
@@ -1320,7 +1631,7 @@ export const privacyPolicy: LegalDocument = {
     },
     {
       "id": "controller",
-      "number": 18,
+      "number": 19,
       "title": "Data Controller & Contact",
       "blocks": [
         {
@@ -1373,7 +1684,7 @@ export const privacyPolicy: LegalDocument = {
     },
     {
       "id": "acceptance",
-      "number": 19,
+      "number": 20,
       "title": "Acceptance",
       "blocks": [
         {

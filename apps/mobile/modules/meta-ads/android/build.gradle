@@ -1,0 +1,21 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.fitnation'
+version = '1.0.0'
+
+android {
+  namespace "expo.modules.metaads"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+  }
+}
+
+dependencies {
+  // Only the core of Meta's SDK: no login, no sharing. A fixed version, because
+  // 19 starts sending screen titles and layouts unless two more flags are off.
+  implementation 'com.facebook.android:facebook-core:18.2.3'
+}

@@ -71,23 +71,21 @@ eas submit --platform android --profile internal --latest
 Then install it from the Play Store **Internal testing** link, check it works, and when
 you're happy:
 
-**To send it to all real users:**
+**To send it to all real users:** don't submit it again. Google already has this build and
+answers "This version code was already uploaded". Move it on instead: Play Console →
+**Internal testing** → **Promote release** → **Production**.
 
-```bash
-eas submit --platform android --profile production --latest
-```
-
-After a production submit, Google **reviews** it (a few hours up to ~a day). When approved,
+After you send it, Google **reviews** it (a few hours up to ~a day). When approved,
 it goes live and users get it as an update automatically.
 
 ---
 
 ## How to choose: internal vs production
 
-- **Just want to ship to everyone?** Use `--profile production`. (Valid — testing is
-  optional, not required for updates.)
-- **Want to sanity-check on a real phone first?** Use `--profile internal`, test it,
-  then run the production submit. Same build, no rebuild needed.
+- **Want to try it on a real phone first?** (Recommended.) Use `--profile internal`, test it,
+  then promote it to Production in Play Console. Same build, no rebuild needed.
+- **Straight to everyone, without internal testing?** Use `--profile production` for a build
+  Google has never seen.
 
 ---
 
@@ -131,6 +129,6 @@ eas build --platform android --profile production
 # 2a. Send to testers (Internal testing)
 eas submit --platform android --profile internal --latest
 
-# 2b. Send to all users (Production)
-eas submit --platform android --profile production --latest
+# 2b. Send the tested build to all users: Play Console → Internal testing → Promote release → Production
+#     (submitting it again fails: "This version code was already uploaded")
 ```
