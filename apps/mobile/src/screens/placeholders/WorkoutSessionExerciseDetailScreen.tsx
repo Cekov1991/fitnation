@@ -516,7 +516,7 @@ export function WorkoutSessionExerciseDetailScreen({ route, navigation }: Props)
                       <Text style={{ fontSize: 12, color: colors.textSecondary, marginBottom: 4 }}>
                         Best
                       </Text>
-                      <Text style={{ fontSize: 18, fontWeight: '700', color: colors.success }}>
+                      <Text style={{ fontSize: 18, fontWeight: '700', color: colors.done }}>
                         {bestStat}
                       </Text>
                     </View>

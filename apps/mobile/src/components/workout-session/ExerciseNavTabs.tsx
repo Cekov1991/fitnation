@@ -205,10 +205,10 @@ function ExerciseNavTabsComponent({
                   style={{
                     width: 18,
                     height: 18,
-                    backgroundColor: isActive ? withAlpha(colors.textButton, 0.251) : withAlpha(colors.success, 0.145),
+                    backgroundColor: isActive ? withAlpha(colors.textButton, 0.251) : withAlpha(colors.done, 0.145),
                   }}
                 >
-                  <Check size={12} color={isActive ? colors.textButton : colors.success} />
+                  <Check size={12} color={isActive ? colors.textButton : colors.done} />
                 </View>
               )}
             </View>
@@ -230,7 +230,7 @@ function ExerciseNavTabsComponent({
                   backgroundColor: isActive
                     ? colors.textButton
                     : isComplete
-                      ? colors.success
+                      ? colors.done
                       : colors.primary,
                 }}
               />
@@ -277,9 +277,9 @@ function ExerciseNavTabsComponent({
               style={{
                 flex: 1,
                 borderRadius: 16,
-                backgroundColor: isComplete ? withAlpha(colors.success, 0.063) : colors.bgSurface,
+                backgroundColor: isComplete ? withAlpha(colors.done, 0.063) : colors.bgSurface,
                 borderWidth: 1,
-                borderColor: isComplete ? withAlpha(colors.success, 0.188) : colors.borderSubtle,
+                borderColor: isComplete ? withAlpha(colors.done, 0.188) : colors.borderSubtle,
               }}
             >
               {cardContent}

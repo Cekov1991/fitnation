@@ -503,7 +503,7 @@ export function ExerciseDetailScreen({ route, navigation }: AppScreenProps<'Exer
                   <View className="flex-row gap-3 mb-6">
                     {[
                       { label: 'Current', value: currentStat, valueColor: colors.textPrimary },
-                      { label: 'Best', value: bestStat, valueColor: colors.success },
+                      { label: 'Best', value: bestStat, valueColor: colors.done },
                       { label: 'Progress', value: progressStat, valueColor: colors.primary },
                     ].map(stat => (
                       <View

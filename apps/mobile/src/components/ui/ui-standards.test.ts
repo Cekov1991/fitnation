@@ -73,6 +73,7 @@ describe('ui standards', () => {
       'components/ui/Button.tsx',
       // Brand-gradient surfaces (cards, the tab strip's active pill, the timer ring), not buttons.
       'components/ui/GradientText.tsx',
+      'components/ui/ToastHost.tsx',
       'components/ui/WorkoutTemplateSelector.tsx',
       'components/workout-session/RestTimer.tsx',
       'components/workout-session/SetLogCard.tsx',

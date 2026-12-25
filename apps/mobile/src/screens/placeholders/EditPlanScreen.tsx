@@ -117,7 +117,7 @@ export function EditPlanScreen({ route, navigation }: Props) {
                 <TouchableOpacity
                   onPress={() => setValue('is_active', !isActive)}
                   className="w-14 h-8 rounded-full"
-                  style={{ backgroundColor: isActive ? colors.success : colors.bgElevated }}
+                  style={{ backgroundColor: isActive ? colors.done : colors.bgElevated }}
                 >
                   <View
                     className="absolute top-1 w-6 h-6 rounded-full"

@@ -122,7 +122,7 @@ export function WeeklyProgressModal({ visible, onClose }: WeeklyProgressModalPro
           </Text>
         </InfoBlock>
         <InfoBlock style={{ flex: 1 }}>
-          <TrendingUp size={18} color={colors.success} style={{ marginBottom: 8 }} />
+          <TrendingUp size={18} color={colors.primary} style={{ marginBottom: 8 }} />
           <Text className="text-2xl font-bold" style={{ color: colors.textPrimary }}>
             {minutesToHours(currentWeekTimeMinutes)}
           </Text>
@@ -237,7 +237,7 @@ export function WeeklyProgressModal({ visible, onClose }: WeeklyProgressModalPro
                     {day.workouts > 0 ? `${formatVolumeFull(day.value)} ${weightUnit}` : 'Rest'}
                   </Text>
                   {day.workouts > 0 && (
-                    <View className="w-2 h-2 rounded-full" style={{ backgroundColor: colors.success }} />
+                    <View className="w-2 h-2 rounded-full" style={{ backgroundColor: colors.primary }} />
                   )}
                 </View>
               </View>

@@ -75,7 +75,7 @@ export function ExerciseNavTabs({
                 isActive 
                   ? 'shadow-lg' 
                   : status.isComplete 
-                    ? 'bg-green-500/10 border border-green-500/20' 
+                    ? 'bg-done/10 border border-done/20' 
                     : 'border'
               }`}
               style={isActive ? {
@@ -102,8 +102,8 @@ export function ExerciseNavTabs({
                 </p>
               </div>
               {status.isComplete && (
-                <div className="flex-shrink-0 p-1 bg-green-500/20 rounded-full">
-                  <Check className="text-green-400 w-4 h-4" />
+                <div className={`flex-shrink-0 p-1 rounded-full ${isActive ? 'bg-white/25' : 'bg-done/20'}`}>
+                  <Check className={`w-4 h-4 ${isActive ? 'text-white' : 'text-done'}`} />
                 </div>
               )}
             </div>

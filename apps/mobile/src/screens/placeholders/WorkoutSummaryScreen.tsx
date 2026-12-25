@@ -138,7 +138,7 @@ export function WorkoutSummaryScreen({ route, navigation }: Props) {
                     <Text style={{ fontSize: 18, fontWeight: '800', color: colors.primary }}>
                       {pr.pr_type === 'weight' ? `${formatWeight(pr.new_best)} ${weightUnit}` : `${pr.new_best} reps`}
                     </Text>
-                    <Text style={{ fontSize: 11, fontWeight: '700', color: colors.success }}>NEW PR</Text>
+                    <Text style={{ fontSize: 11, fontWeight: '700', color: colors.done }}>NEW PR</Text>
                   </View>
                 </View>
               ))}

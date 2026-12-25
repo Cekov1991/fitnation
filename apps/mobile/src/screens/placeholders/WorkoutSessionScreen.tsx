@@ -440,8 +440,8 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
             disabled={completeSession.isPending}
             className="flex-row items-center gap-1.5"
           >
-            <Check size={16} color={colors.success} />
-            <Text style={{ color: colors.success, fontWeight: '600', fontSize: 14 }}>
+            <Check size={16} color={colors.done} />
+            <Text style={{ color: colors.done, fontWeight: '600', fontSize: 14 }}>
               {completeSession.isPending ? 'Finishing...' : 'Finish'}
             </Text>
           </TouchableOpacity>

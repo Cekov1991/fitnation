@@ -21,17 +21,18 @@ export const lightColors = {
   // Brand (overridden per partner)
   primary: '#00B4C5',   // Fit Nation teal
   secondary: '#F97316', // Fit Nation orange
+  /** Finished, active or a best. ThemeProvider derives it from the brand (brandMarks). */
+  done: '#F97316',
 
   // Segment control
   segmentTrack: '#E5E7EB',
   segmentActive: '#FFFFFF',
 
   // Status
+  /** A good result. ThemeProvider swaps this green for a brand colour where one is clearly neither red nor yellow (brandMarks). */
   success: '#22C55E',
   error: '#EF4444',
   warning: '#F59E0B',
-  /** Informational accent for charts/badges that are neither brand nor status. */
-  info: '#3B82F6',
 
   // Overlays — theme-independent by design, but named so no screen spells them out
   /** Backdrop behind sheets, dialogs and modals. */
@@ -65,6 +66,7 @@ export const darkColors: AppColors = {
   // Brand (overridden per partner)
   primary: '#00B4C5',   // Fit Nation teal
   secondary: '#F97316', // Fit Nation orange
+  done: '#F97316',
 
   // Segment control
   segmentTrack: 'rgba(17, 24, 39, 0.5)',
@@ -74,7 +76,6 @@ export const darkColors: AppColors = {
   success: '#22C55E',
   error: '#EF4444',
   warning: '#F59E0B',
-  info: '#60A5FA',
 
   // Overlays
   scrim: 'rgba(0, 0, 0, 0.55)',

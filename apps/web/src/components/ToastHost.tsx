@@ -5,7 +5,8 @@ import { useSlideTransition } from '../utils/animations';
 
 const KIND_CLASS: Record<ToastKind, string> = {
   error: 'bg-red-600',
-  success: 'bg-green-600',
+  // The brand mix, like the main buttons: one flat brand colour could pass for the red or the amber.
+  success: 'bg-gradient-to-r from-primary to-secondary',
   info: 'bg-amber-600',
 };
 
