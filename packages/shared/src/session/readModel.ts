@@ -121,14 +121,20 @@ export function slotCount(detail: SessionExerciseDetail): number {
  * doing — an adjusted set 1 carries to set 2). Before any set is logged:
  * weight is the plan's target (the server derives it from the user's latest
  * completed session), else last time's weight for that set, else 0; reps are
- * last time's for that set when that weight matches today's, else the minimum
- * target — or 0 for a total-reps exercise, where a count is the point.
+ * last time's for that set when that weight matches today's, else the bottom
+ * of the target: the range's minimum, or an even share of a total-reps
+ * exercise's total. Never 0, which cannot be logged: a first-time push-up set
+ * would open on a dead Log Set button.
  */
 export function buildSlots(detail: SessionExerciseDetail): SetSlot[] {
   const targets = exerciseTargets(detail);
   const row = detail.session_exercise;
   const logged = detail.logged_sets ?? [];
   const previous = detail.previous_sets ?? [];
+  const openingReps =
+    row.progression_mode === 'total_reps' && row.total_reps_target
+      ? Math.ceil(row.total_reps_target / targets.sets)
+      : targets.minReps;
   return Array.from({ length: slotCount(detail) }, (_, i) => {
     const setNumber = i + 1;
     const log = logged.find(l => l.set_number === setNumber);
@@ -151,13 +157,12 @@ export function buildSlots(detail: SessionExerciseDetail): SetSlot[] {
     // Last time's reps only stand at last time's load: after a raise they were
     // done at a lighter weight, so the set opens at the bottom of the range.
     const sameLoadAsLastTime = prev != null && Math.abs(prev.weight - weight) < 0.001;
-    const noHistoryReps = row.progression_mode === 'total_reps' ? 0 : targets.minReps;
     return {
       kind: 'pending',
       setNumber,
       prefill: {
         weight,
-        reps: carried?.reps ?? (sameLoadAsLastTime ? prev.reps : noHistoryReps),
+        reps: carried?.reps ?? (sameLoadAsLastTime ? prev.reps : openingReps),
       },
       previousReps: prev?.reps ?? null,
       previousWeight: prev?.weight ?? null,
