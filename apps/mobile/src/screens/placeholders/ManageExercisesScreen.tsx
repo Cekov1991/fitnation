@@ -12,6 +12,7 @@ import {
   useUpdateTemplateExercise,
   useWeightUnit,
   formatRepRange,
+  planRowWeight,
   sanitizeDecimalText,
   withAlpha,
   formatWeight,
@@ -28,7 +29,7 @@ import { RADIUS, SCREEN, STACK_GAP } from '../../constants/layout'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { SortableHandle, SortableItemSurface, SortableList } from '../../components/ui/SortableList'
 import type { SortableListRenderItemInfo } from '../../components/ui/SortableList'
-import { SwipeAction } from '../../components/ui/SwipeAction'
+import { SwipeAction, SwipeHint } from '../../components/ui/SwipeAction'
 import { ExerciseRow, EXERCISE_ROW } from '../../components/exercises/ExerciseRow'
 import { ArrowUpDown, Edit2, GripVertical, Play, Plus, Trash2 } from 'lucide-react-native'
 import { showToast } from '../../lib/toast'
@@ -37,12 +38,14 @@ import type { AppScreenProps } from '../../navigation/types'
 interface ExerciseItem {
   id: string
   pivotId: number
+  exerciseId: number
   name: string
   sets: number
   reps: string
   minReps: number
   maxReps: number
-  weight: string
+  /** Null when the plan has no weight to show for it (planRowWeight). */
+  weight: number | null
   imageUrl: string | null
   muscleGroupId: string | null
 }
@@ -65,6 +68,8 @@ export function ManageExercisesScreen({ route, navigation }: Props) {
 
   const insets = useSafeAreaInsets()
   const weightUnit = useWeightUnit()
+  // A plan the app made has no weights to edit: the workout works them out from what they lift.
+  const hasOwnWeights = !template?.plan?.is_auto_generated
   const [editingItem, setEditingItem] = useState<ExerciseItem | null>(null)
   const [showEditModal, setShowEditModal] = useState(false)
   const [editSets, setEditSets] = useState('3')
@@ -78,12 +83,13 @@ export function ManageExercisesScreen({ route, navigation }: Props) {
     return template.exercises.map((ex: TemplateExercise) => ({
       id: `pivot-${ex.pivot.id}`,
       pivotId: ex.pivot.id,
+      exerciseId: ex.id,
       name: ex.name,
       sets: ex.pivot.target_sets ?? 0,
       reps: formatRepRange(ex.pivot.min_target_reps ?? 0, ex.pivot.max_target_reps ?? 0),
       minReps: ex.pivot.min_target_reps ?? 0,
       maxReps: ex.pivot.max_target_reps ?? 0,
-      weight: ex.pivot.target_weight != null ? String(ex.pivot.target_weight) : '0',
+      weight: planRowWeight(ex.pivot, template.plan),
       imageUrl: ex.image,
       muscleGroupId: ex.muscle_groups?.find(m => m.is_primary)?.id.toString() ?? null,
     }))
@@ -102,6 +108,7 @@ export function ManageExercisesScreen({ route, navigation }: Props) {
       templateId,
       swapPivotId: item.pivotId,
       swapMuscleGroupId: item.muscleGroupId ?? undefined,
+      swapping: { exerciseId: item.exerciseId, inWorkout: exercises.map((ex) => ex.exerciseId) },
     })
   }
 
@@ -145,7 +152,8 @@ export function ManageExercisesScreen({ route, navigation }: Props) {
     setEditSets(String(item.sets))
     setEditMinReps(String(item.minReps))
     setEditMaxReps(String(item.maxReps))
-    setEditWeight(item.weight)
+    // Raw, not formatWeight: it rounds, and this text is written back on save.
+    setEditWeight(item.weight != null ? String(item.weight) : '')
     setShowEditModal(true)
   }
 
@@ -159,7 +167,7 @@ export function ManageExercisesScreen({ route, navigation }: Props) {
           target_sets: parseInt(editSets) || 0,
           min_target_reps: parseInt(editMinReps) || 0,
           max_target_reps: parseInt(editMaxReps) || 0,
-          target_weight: parseFloat(editWeight) || 0,
+          ...(hasOwnWeights && { target_weight: parseFloat(editWeight) || 0 }),
         },
       })
       setShowEditModal(false)
@@ -244,8 +252,12 @@ export function ManageExercisesScreen({ route, navigation }: Props) {
                 <Text style={{ color: colors.primary }}>{item.sets} sets</Text>
                 <Text style={{ color: colors.textMuted }}> × </Text>
                 <Text style={{ color: colors.primary }}>{item.reps} reps</Text>
-                <Text style={{ color: colors.textMuted }}> × </Text>
-                <Text style={{ color: colors.primary }}>{formatWeight(Number(item.weight))} {weightUnit}</Text>
+                {item.weight != null && (
+                  <>
+                    <Text style={{ color: colors.textMuted }}> × </Text>
+                    <Text style={{ color: colors.primary }}>{formatWeight(item.weight)} {weightUnit}</Text>
+                  </>
+                )}
               </>
             }
             right={
@@ -292,7 +304,12 @@ export function ManageExercisesScreen({ route, navigation }: Props) {
             }}
             onDragEnd={handleDragEnd}
             contentContainerStyle={{ paddingHorizontal: SCREEN.paddingX, paddingTop: 8, paddingBottom: SCREEN.paddingBottom }}
-            ListHeaderComponent={<SectionLabel>Exercises</SectionLabel>}
+            ListHeaderComponent={
+              <>
+                <SectionLabel>Exercises</SectionLabel>
+                {exercises.length > 0 && <SwipeHint />}
+              </>
+            }
             ListEmptyComponent={
               <EmptyState
                 variant="card"
@@ -344,7 +361,7 @@ export function ManageExercisesScreen({ route, navigation }: Props) {
                     <Text className="text-sm mb-6" style={{ color: colors.textSecondary }}>
                       {editingItem?.name}
                     </Text>
-                    <View className="flex-row gap-3 mb-4">
+                    <View className={`flex-row gap-3 ${hasOwnWeights ? 'mb-4' : 'mb-6'}`}>
                       <View style={{ flex: 1 }}>
                         <SectionLabel tone="muted" style={{ marginBottom: 6 }}>Sets</SectionLabel>
                         <TextInput
@@ -373,15 +390,17 @@ export function ManageExercisesScreen({ route, navigation }: Props) {
                         />
                       </View>
                     </View>
-                    <View className="mb-6">
-                      <SectionLabel tone="muted" style={{ marginBottom: 6 }}>{`Weight (${weightUnit})`}</SectionLabel>
-                      <TextInput
-                        value={editWeight}
-                        onChangeText={(t) => setEditWeight(sanitizeDecimalText(t))}
-                        keyboardType="decimal-pad"
-                        style={{ backgroundColor: colors.bgElevated, borderRadius: RADIUS.control, padding: 12, fontSize: 18, fontWeight: '700', color: colors.textPrimary, textAlign: 'center' }}
-                      />
-                    </View>
+                    {hasOwnWeights && (
+                      <View className="mb-6">
+                        <SectionLabel tone="muted" style={{ marginBottom: 6 }}>{`Weight (${weightUnit})`}</SectionLabel>
+                        <TextInput
+                          value={editWeight}
+                          onChangeText={(t) => setEditWeight(sanitizeDecimalText(t))}
+                          keyboardType="decimal-pad"
+                          style={{ backgroundColor: colors.bgElevated, borderRadius: RADIUS.control, padding: 12, fontSize: 18, fontWeight: '700', color: colors.textPrimary, textAlign: 'center' }}
+                        />
+                      </View>
+                    )}
                     <View className="flex-row gap-3">
                       <Button
                         label="Cancel"

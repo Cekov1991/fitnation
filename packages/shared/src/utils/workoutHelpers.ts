@@ -1,8 +1,22 @@
+/** Getting warm before the first set. */
+const WARM_UP_MINUTES = 5;
+/** Ten or so controlled reps, with getting into position and out of it. */
+const SET_MINUTES = 0.75;
+/** Between two exercises: walking over, setting the seat, loading the weight. */
+const CHANGE_OVER_MINUTES = 2;
+/** What a row without its own numbers trains with. */
+const DEFAULT_SETS = 3;
+const DEFAULT_REST_SECONDS = 60;
+/** The answer is a guess, so it reads like one: 40 min, never 41. */
+const ROUND_TO_MINUTES = 5;
+
 /**
- * Estimate workout duration in minutes based on exercises, sets, reps, and rest times
- * 
- * @param exercises - Array of exercises with pivot data containing sets and rest times
- * @returns Estimated duration in minutes (rounded)
+ * How long a workout takes in the gym, in minutes: a warm-up, every set, the
+ * rest between them and the walk to the next exercise. 0 when it is empty.
+ *
+ * Someone who asks for "45-60 min" has to find about that on their plan. It
+ * used to count half a minute per set and one per exercise, so an hour's
+ * workout said 22 min.
  */
 export function estimateWorkoutDuration(exercises: Array<{
   pivot?: {
@@ -11,29 +25,13 @@ export function estimateWorkoutDuration(exercises: Array<{
   } | null;
   default_rest_sec?: number;
 }>): number {
-  if (!exercises || exercises.length === 0) {
-    return 0;
-  }
+  if (!exercises || exercises.length === 0) return 0;
 
-  let totalMinutes = 0;
+  const minutes = exercises.reduce((total, exercise) => {
+    const sets = exercise.pivot?.target_sets || DEFAULT_SETS;
+    const restMinutes = (exercise.pivot?.rest_seconds || exercise.default_rest_sec || DEFAULT_REST_SECONDS) / 60;
+    return total + CHANGE_OVER_MINUTES + sets * SET_MINUTES + (sets - 1) * restMinutes;
+  }, WARM_UP_MINUTES);
 
-  for (const exercise of exercises) {
-    const sets = exercise.pivot?.target_sets || 0;
-    const restSeconds = exercise.pivot?.rest_seconds || exercise.default_rest_sec || 60;
-
-    // Estimate time per set: 30 seconds for the set itself + rest time
-    // For the last set, no rest time is needed
-    const timePerSet = 0.5 + (restSeconds / 60); // 0.5 min for the set + rest in minutes
-    const totalSetTime = sets > 0 ? (sets - 1) * timePerSet + 0.5 : 0; // Last set has no rest
-
-    // Add 1 minute setup time per exercise
-    totalMinutes += totalSetTime + 1;
-  }
-
-  // If calculation results in 0 or very low, use fallback: 3-4 minutes per exercise
-  if (totalMinutes < exercises.length * 2) {
-    return Math.round(exercises.length * 3.5);
-  }
-
-  return Math.round(totalMinutes);
+  return Math.round(minutes / ROUND_TO_MINUTES) * ROUND_TO_MINUTES;
 }

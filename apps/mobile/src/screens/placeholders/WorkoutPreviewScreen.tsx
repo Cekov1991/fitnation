@@ -14,8 +14,8 @@ import {
   useUpdateSessionExercise,
   useReorderSessionExercises,
   useWeightUnit,
+  suggestedWeight,
   targetLabels,
-  sanitizeDecimalText,
   withAlpha,
   formatWeight,
 } from '@fit-nation/shared'
@@ -30,7 +30,7 @@ import { Button, BUTTON, useButtonContentColor } from '../../components/ui/Butto
 import { RADIUS, SCREEN } from '../../constants/layout'
 import { SortableHandle, SortableItemSurface, SortableList } from '../../components/ui/SortableList'
 import type { SortableListRenderItemInfo } from '../../components/ui/SortableList'
-import { SwipeAction } from '../../components/ui/SwipeAction'
+import { SwipeAction, SwipeHint } from '../../components/ui/SwipeAction'
 import { ExerciseRow, EXERCISE_ROW } from '../../components/exercises/ExerciseRow'
 import type { AppScreenProps } from '../../navigation/types'
 import type { SessionExerciseDetail, RegenerateWorkoutInput } from '@fit-nation/shared'
@@ -87,7 +87,6 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
   const [editSets, setEditSets] = useState('3')
   const [editMinReps, setEditMinReps] = useState('8')
   const [editMaxReps, setEditMaxReps] = useState('12')
-  const [editWeight, setEditWeight] = useState('0')
   const [cancelVisible, setCancelVisible] = useState(false)
   // Shown inside the edit modal rather than as a toast: the modal is a native
   // Modal, and a toast raised underneath one is invisible.
@@ -142,7 +141,6 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
     setEditSets(String(exerciseDetail.session_exercise.target_sets ?? 3))
     setEditMinReps(String(exerciseDetail.session_exercise.min_target_reps ?? 8))
     setEditMaxReps(String(exerciseDetail.session_exercise.max_target_reps ?? 12))
-    setEditWeight(String(exerciseDetail.session_exercise.target_weight ?? 0))
     setShowEditModal(true)
   }
 
@@ -170,7 +168,6 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
           target_sets: parseInt(editSets) || 0,
           min_target_reps: parseInt(editMinReps) || 0,
           max_target_reps: parseInt(editMaxReps) || 0,
-          target_weight: parseFloat(editWeight) || 0,
         },
       })
       setShowEditModal(false)
@@ -236,6 +233,7 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
       )}
 
       <SectionLabel>{`Exercises (${orderedExercises.length})`}</SectionLabel>
+      {orderedExercises.length > 0 && <SwipeHint />}
     </>
   )
 
@@ -298,6 +296,7 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
             const ex = se.exercise
             if (!ex) return null
             const labels = targetLabels(exerciseDetail)
+            const weight = suggestedWeight(se)
             return (
               <ReanimatedSwipeable
                 ref={(ref) => {
@@ -322,6 +321,10 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
                           sessionId,
                           swapExerciseId: se.id,
                           swapMuscleGroupId: ex.muscle_groups?.find(m => m.is_primary)?.id.toString(),
+                          swapping: {
+                            exerciseId: se.exercise_id,
+                            inWorkout: orderedExercises.map(row => row.session_exercise.exercise_id),
+                          },
                         })
                       }}
                     />
@@ -363,10 +366,10 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
                         <Text style={{ color: colors.primary }}>{labels.sets}</Text>
                         <Text style={{ color: colors.textMuted }}>{labels.perSet ? ' × ' : ' · '}</Text>
                         <Text style={{ color: colors.primary }}>{labels.reps}</Text>
-                        {se.target_weight && se.target_weight > 0 ? (
+                        {weight ? (
                           <>
                             <Text style={{ color: colors.textMuted }}> × </Text>
-                            <Text style={{ color: colors.primary }}>{formatWeight(se.target_weight)} {weightUnit}</Text>
+                            <Text style={{ color: colors.primary }}>{formatWeight(weight)} {weightUnit}</Text>
                           </>
                         ) : null}
                       </>
@@ -404,7 +407,7 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
                     <Text className="text-sm mb-6" style={{ color: colors.textSecondary }}>
                       {selectedExercise?.session_exercise.exercise?.name}
                     </Text>
-                    <View className="flex-row gap-3 mb-4">
+                    <View className="flex-row gap-3 mb-6">
                       <View style={{ flex: 1 }}>
                         <SectionLabel tone="muted" style={{ marginBottom: 6 }}>Sets</SectionLabel>
                         <TextInput
@@ -432,15 +435,6 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
                           style={{ backgroundColor: colors.bgElevated, borderRadius: 12, padding: 12, fontSize: 18, fontWeight: '700', color: colors.textPrimary, textAlign: 'center' }}
                         />
                       </View>
-                    </View>
-                    <View className="mb-6">
-                      <SectionLabel tone="muted" style={{ marginBottom: 6 }}>{`Weight (${weightUnit})`}</SectionLabel>
-                      <TextInput
-                        value={editWeight}
-                        onChangeText={(t) => setEditWeight(sanitizeDecimalText(t))}
-                        keyboardType="decimal-pad"
-                        style={{ backgroundColor: colors.bgElevated, borderRadius: 12, padding: 12, fontSize: 18, fontWeight: '700', color: colors.textPrimary, textAlign: 'center' }}
-                      />
                     </View>
                     {editError && (
                       <Text

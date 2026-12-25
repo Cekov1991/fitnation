@@ -48,7 +48,7 @@ export function PlanBuildingContent({ stage, title, subtitle, goalLabel, daysPer
   const rows = [
     `Matching exercises to ${goalLabel}`,
     `Splitting ${labelFor(TRAINING_DAYS_OPTIONS, daysPerWeek)} across the week`,
-    'Setting starting weights',
+    'Choosing sets, reps and rest times',
     `Scheduling ${PLAN_WEEKS} weeks of progression`,
   ]
 

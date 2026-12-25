@@ -1,14 +1,15 @@
-export interface Set {
+interface SetRow {
   id: string;
   setLogId?: number;
   setNumber: number;
   /** Logged past the target — shown like any other set (0005). */
   aboveTarget?: boolean;
   reps: number;
-  weight: number;
-  completed: boolean;
   previousReps?: number | null;
 }
+
+/** A logged set has its weight. One still to do has none until somebody chooses it; the card then asks. */
+export type Set = SetRow & ({ completed: true; weight: number } | { completed: false; weight: number | null });
 
 export interface Exercise {
   id: string;
@@ -26,7 +27,8 @@ export interface Exercise {
   totalRepsPrevious: number | null;
   totalRepsTarget: number | null;
   targetSets: number;
-  suggestedWeight: number;
+  /** Null the first time: there is nothing to base a suggestion on. */
+  suggestedWeight: number | null;
   maxWeightLifted: number;
   imageUrl: string;
   videoUrl: string | null;

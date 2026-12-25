@@ -1,6 +1,5 @@
 import { useState, useMemo, useEffect, useRef } from 'react'
 import {
-  ActivityIndicator,
   AppState,
   AppStateStatus,
   Modal,
@@ -14,7 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { Image } from 'expo-image'
 import { useVideoPlayer, VideoView } from 'expo-video'
 import { LineChart } from 'react-native-gifted-charts'
-import { ArrowUpDown, Maximize2, Plus, X } from 'lucide-react-native'
+import { Maximize2, X } from 'lucide-react-native'
 import * as ScreenOrientation from 'expo-screen-orientation'
 import {
   useAddSessionExercise,
@@ -36,6 +35,7 @@ import {
 } from '@fit-nation/shared'
 import { useTheme } from '../../context/ThemeContext'
 import { SkeletonBox } from '../../components/ui/SkeletonBox'
+import { Button } from '../../components/ui/Button'
 import { ScreenHeader } from '../../components/ui/ScreenHeader'
 import { SectionLabel } from '../../components/ui/SectionLabel'
 import { EmptyState } from '../../components/ui/EmptyState'
@@ -255,37 +255,16 @@ export function ExerciseDetailScreen({ route, navigation }: AppScreenProps<'Exer
 
   return (
     <SafeAreaView edges={['top']} className="flex-1" style={{ backgroundColor: colors.bgBase }}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: action ? SCREEN.paddingBottomWithFooter : SCREEN.paddingBottom }}
+        showsVerticalScrollIndicator={false}
+      >
 
         <View style={{ paddingHorizontal: SCREEN.paddingX }}>
           <ScreenHeader
             title={exercise?.name || exerciseName}
             titleLines={1}
             onBack={() => navigation.goBack()}
-            right={
-              action ? (
-                <TouchableOpacity
-                  onPress={handleAction}
-                  disabled={!exercise || actionPending}
-                  className="p-2 rounded-full flex-shrink-0"
-                  style={{
-                    backgroundColor: withAlpha(colors.primary, 0.125),
-                    opacity: !exercise || actionPending ? 0.5 : 1,
-                  }}
-                  activeOpacity={0.7}
-                  accessibilityRole="button"
-                  accessibilityLabel={isSwapAction ? 'Swap exercise' : 'Add exercise'}
-                >
-                  {actionPending ? (
-                    <ActivityIndicator size="small" color={colors.primary} />
-                  ) : isSwapAction ? (
-                    <ArrowUpDown size={20} color={colors.primary} />
-                  ) : (
-                    <Plus size={20} color={colors.primary} />
-                  )}
-                </TouchableOpacity>
-              ) : undefined
-            }
           />
         </View>
 
@@ -602,6 +581,21 @@ export function ExerciseDetailScreen({ route, navigation }: AppScreenProps<'Exer
           </View>
         )}
       </ScrollView>
+
+      {/* Opened from a picker: what this visit is for, in words */}
+      {action && (
+        <View
+          className="absolute bottom-0 left-0 right-0 pb-8 pt-4"
+          style={{ backgroundColor: colors.bgBase, paddingHorizontal: SCREEN.paddingX }}
+        >
+          <Button
+            label={isSwapAction ? 'Swap to This Exercise' : 'Add This Exercise'}
+            loading={actionPending}
+            disabled={!exercise}
+            onPress={handleAction}
+          />
+        </View>
+      )}
     </SafeAreaView>
   )
 }

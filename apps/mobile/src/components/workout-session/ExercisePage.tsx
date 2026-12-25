@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native'
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
 import * as Haptics from 'expo-haptics'
-import { ArrowRight, Info, Plus } from 'lucide-react-native'
+import { ArrowRight, ArrowUpDown, Info, Plus } from 'lucide-react-native'
 import {
   useLogSet,
   useUpdateSet,
@@ -18,6 +18,7 @@ import {
   isExerciseComplete,
   queryKeys,
   removeSet,
+  suggestedWeight,
   withAlpha,
   formatWeight,
 } from '@fit-nation/shared'
@@ -27,6 +28,7 @@ import { CompletedSetRow, PendingSetRow } from './SetRow'
 import { SetLogCard } from './SetLogCard'
 import { SetEditCard } from './SetEditCard'
 import { progressionCopy } from './progressionCopy'
+import { draftWeight } from './draftWeight'
 import { weightBadgeFor } from './setLogHints'
 import { ExerciseInfoSheet } from './ExerciseInfoSheet'
 import { SetOptionsMenu } from './SetOptionsMenu'
@@ -61,6 +63,8 @@ interface ExercisePageProps {
   isRestRunning: boolean
   onStartRest: (seconds: number) => void
   onNext?: () => void
+  /** Opens the picker for this exercise. */
+  onSwap?: () => void
 }
 
 export function ExercisePage({
@@ -73,8 +77,10 @@ export function ExercisePage({
   isRestRunning,
   onStartRest,
   onNext,
+  onSwap,
 }: ExercisePageProps) {
   const { colors } = useTheme()
+  const swapColor = useButtonContentColor('secondary')
   // Computed once here and passed down; the set cards/rows stay presentational.
   const weightUnit = useWeightUnit()
   const logSet = useLogSet()
@@ -118,7 +124,7 @@ export function ExercisePage({
   const firstPendingSetNumber = firstPending?.setNumber ?? null
   // After the first set this is the weight just logged (buildSlots carries it),
   // so a lighter weight taken from the banner holds without its own rule here.
-  const defaultWeight = firstPending?.kind === 'pending' ? firstPending.prefill.weight : 0
+  const defaultWeight = firstPending?.kind === 'pending' ? firstPending.prefill.weight : null
   const defaultReps = firstPending?.kind === 'pending' ? firstPending.prefill.reps : minReps
 
   const banner = useMemo(
@@ -128,7 +134,7 @@ export function ExercisePage({
         progressionMode,
         weighted: allowWeightLogging,
         weightUnit,
-        targetWeight: session_exercise.target_weight,
+        targetWeight: suggestedWeight(session_exercise),
         weightStep: session_exercise.weight_step,
         loweredWeight: session_exercise.target_weight_lowered,
         maxTargetReps: maxReps,
@@ -181,11 +187,9 @@ export function ExercisePage({
   const handleLog = useCallback(async () => {
     if (firstPendingSetNumber == null) return
     const reps = parseInt(logReps || '', 10)
-    const weight = allowWeightLogging
-      ? parseFloat(logWeight || '') || defaultWeight
-      : 0
+    const weight = allowWeightLogging ? draftWeight(logWeight, defaultWeight) : 0
     const repsToLog = isNaN(reps) || reps <= 0 ? defaultReps : reps
-    if (repsToLog <= 0) return
+    if (weight == null || repsToLog <= 0) return
 
     // useLogSet puts the row on screen in onMutate, so everything that belongs
     // to "the set is logged" fires here rather than after the round trip —
@@ -205,7 +209,7 @@ export function ExercisePage({
           workout_session_exercise_id: session_exercise.id,
           exercise_id: session_exercise.exercise_id,
           set_number: firstPendingSetNumber,
-          weight: weight ?? 0,
+          weight,
           reps: repsToLog,
           rest_seconds: session_exercise.rest_seconds ?? undefined,
         },
@@ -429,34 +433,49 @@ export function ExercisePage({
           )
         })}
 
-        {/* Add set button */}
+        {/* Add set, and a swap while there is nothing to lose: the station is
+            taken, or this is not an exercise they can do. Once a set is logged
+            the swap stays in the tab's ⋯ menu, which says what it removes. */}
         {!editingLogId && (
-          <TouchableOpacity
-            onPress={handleAddSet}
-            disabled={anyLoading}
-            activeOpacity={0.75}
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 8,
-              padding: 16,
-              borderRadius: 14,
-              borderWidth: 1,
-              borderColor: withAlpha(colors.primary, 0.314),
-              backgroundColor: withAlpha(colors.primary, 0.082),
-              opacity: anyLoading ? 0.5 : 1,
-            }}
-          >
-            {updateSessionExercise.isPending ? (
-              <ActivityIndicator size="small" color={colors.primary} />
-            ) : (
-              <Plus size={18} color={colors.primary} />
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <TouchableOpacity
+              onPress={handleAddSet}
+              disabled={anyLoading}
+              activeOpacity={0.75}
+              style={{
+                flex: 1,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 8,
+                padding: 16,
+                borderRadius: 14,
+                borderWidth: 1,
+                borderColor: withAlpha(colors.primary, 0.314),
+                backgroundColor: withAlpha(colors.primary, 0.082),
+                opacity: anyLoading ? 0.5 : 1,
+              }}
+            >
+              {updateSessionExercise.isPending ? (
+                <ActivityIndicator size="small" color={colors.primary} />
+              ) : (
+                <Plus size={18} color={colors.primary} />
+              )}
+              <Text style={{ color: colors.primary, fontSize: 14, fontWeight: '700' }}>
+                {updateSessionExercise.isPending ? 'Adding...' : 'Add Set'}
+              </Text>
+            </TouchableOpacity>
+            {onSwap && logged_sets.length === 0 && (
+              <Button
+                label="Swap Exercise"
+                variant="secondary"
+                size="sm"
+                icon={<ArrowUpDown size={BUTTON.sm.icon} color={swapColor} />}
+                onPress={onSwap}
+                style={{ flex: 1, justifyContent: 'center' }}
+              />
             )}
-            <Text style={{ color: colors.primary, fontSize: 14, fontWeight: '700' }}>
-              {updateSessionExercise.isPending ? 'Adding...' : 'Add Set'}
-            </Text>
-          </TouchableOpacity>
+          </View>
         )}
 
         {/* Next exercise — tabs are the only other way to move, so the linear

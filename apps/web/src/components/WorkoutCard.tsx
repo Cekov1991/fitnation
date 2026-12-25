@@ -2,11 +2,13 @@ import { useMemo } from 'react';
 import { Clock, Dumbbell, Activity, Edit2 } from 'lucide-react';
 import { ExerciseImage } from './ExerciseImage';
 import { estimateWorkoutDuration, formatWeight } from '@fit-nation/shared';
-import { formatRepRange, useWeightUnit } from '@fit-nation/shared';
-import type { WorkoutTemplateResource, TemplateExercise } from '@fit-nation/shared';
+import { formatRepRange, planRowWeight, useWeightUnit } from '@fit-nation/shared';
+import type { PlanResource, WorkoutTemplateResource, TemplateExercise } from '@fit-nation/shared';
 
 interface WorkoutCardProps {
   template: WorkoutTemplateResource | null;
+  /** The plan it belongs to: a plan the app made shows no weights (planRowWeight). */
+  plan: Pick<PlanResource, 'is_auto_generated'> | null;
   title?: string;
   onStartWorkout?: (templateId: number) => void;
   onStartNextWorkout?: () => void;
@@ -80,6 +82,7 @@ function normalizeExercises(template: WorkoutTemplateResource | null | Record<st
 
 export function WorkoutCard({ 
   template, 
+  plan,
   title = "TODAY'S WORKOUT", 
   onStartWorkout,
   onStartNextWorkout,
@@ -188,7 +191,7 @@ export function WorkoutCard({
               const sets = exercise.pivot.target_sets || 0;
               const minReps = exercise.pivot.min_target_reps || 0;
               const maxReps = exercise.pivot.max_target_reps || 0;
-              const weight = exercise.pivot.target_weight || 0;
+              const weight = planRowWeight(exercise.pivot, plan);
 
               return (
                 <div
@@ -208,7 +211,8 @@ export function WorkoutCard({
                       {exercise.name}
                     </h5>
                     <p className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
-                      {sets} sets × {formatRepRange(minReps, maxReps)} reps × {formatWeight(weight)} {weightUnit}
+                      {sets} sets × {formatRepRange(minReps, maxReps)} reps
+                      {weight != null && ` × ${formatWeight(weight)} ${weightUnit}`}
                     </p>
                   </div>
                 </div>

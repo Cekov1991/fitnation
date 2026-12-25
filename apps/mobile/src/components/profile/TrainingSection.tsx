@@ -91,7 +91,7 @@ export function TrainingSection({ draft, onChange, summary = true }: TrainingSec
             {labelFor(FITNESS_GOAL_OPTIONS, draft.fitness_goal)}
             {` · ${labelFor(TRAINING_DAYS_OPTIONS, days)} a week`}
             {` · ${labelFor(WORKOUT_DURATION_OPTIONS, duration)} sessions`}
-            {` · ${labelFor(TRAINING_EXPERIENCE_OPTIONS, experience).toLowerCase()} loads`}
+            {` · ${labelFor(TRAINING_EXPERIENCE_OPTIONS, experience).toLowerCase()} level`}
             {` · ${focusOption.label.toLowerCase()} split`}
           </Text>
         </View>

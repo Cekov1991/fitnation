@@ -44,14 +44,15 @@ describe('setLogHints', () => {
 })
 
 describe('weightBadgeFor', () => {
-  const fresh = { allowWeightLogging: true, loggedSets: 0, lowered: false, status: 'no_history' as const, suggestedWeight: 40 }
+  const fresh = { allowWeightLogging: true, loggedSets: 0, lowered: false, status: 'ready' as const, suggestedWeight: 40 }
 
-  it('names an estimate the first time', () => expect(weightBadgeFor(fresh)).toBe('estimated'))
-  it('says nothing when the estimate is 0 — the server had no body weight to go on', () =>
+  it('names a raise', () => expect(weightBadgeFor(fresh)).toBe('raised'))
+  it('says nothing the first time: there is no suggestion to explain', () =>
+    expect(weightBadgeFor({ ...fresh, status: 'no_history', suggestedWeight: null })).toBeNull())
+  it('says nothing on a 0, which the server never raises', () =>
     expect(weightBadgeFor({ ...fresh, suggestedWeight: 0 })).toBeNull())
-  it('names a raise', () => expect(weightBadgeFor({ ...fresh, status: 'ready' })).toBe('raised'))
   it('names the lighter weight the user took, over the status', () =>
-    expect(weightBadgeFor({ ...fresh, status: 'ready', lowered: true })).toBe('lowered'))
+    expect(weightBadgeFor({ ...fresh, lowered: true })).toBe('lowered'))
   it('says nothing once a set is logged — the field then carries the user’s own weight', () =>
     expect(weightBadgeFor({ ...fresh, loggedSets: 1 })).toBeNull())
   it('says nothing on an exercise that takes no weight', () =>

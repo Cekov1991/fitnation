@@ -17,7 +17,7 @@ export interface ProgressionCopyInput {
   /** Whether the exercise takes added weight at all. */
   weighted: boolean
   weightUnit: WeightUnit
-  /** Today's suggested weight, already in the user's unit. */
+  /** Today's suggested weight, already in the user's unit; null while there is none. */
   targetWeight: number | null
   /** The equipment step behind it (what a raise adds), null for bodyweight. */
   weightStep: number | null
@@ -63,7 +63,7 @@ export function progressionCopy(i: ProgressionCopyInput): ProgressionCopy | null
         tone: 'info',
         title: 'New exercise',
         body: i.weighted
-          ? "We've estimated a starting weight for you. Adjust after your first set."
+          ? "You choose the starting weight. From your next workout on, we'll suggest it from what you lifted."
           : 'Give it your best effort; your targets build from this session.',
         offer: null,
       }
@@ -101,11 +101,14 @@ export function progressionCopy(i: ProgressionCopyInput): ProgressionCopy | null
         }
       }
       // What the raise added: the real difference when last time is known,
-      // else the equipment step the server used.
+      // else the equipment step the server used. A 0 it leaves alone, so there
+      // nothing was added.
       const added =
-        i.targetWeight != null && i.previousWeight != null && i.targetWeight > i.previousWeight
-          ? i.targetWeight - i.previousWeight
-          : i.weightStep
+        i.targetWeight === 0
+          ? null
+          : i.targetWeight != null && i.previousWeight != null && i.targetWeight > i.previousWeight
+            ? i.targetWeight - i.previousWeight
+            : i.weightStep
       return {
         kind: 'heavier',
         tone: 'success',
