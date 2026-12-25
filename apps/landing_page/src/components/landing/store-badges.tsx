@@ -2,9 +2,10 @@ import { cn } from "@/lib/utils";
 
 import appStoreBadge from "@/assets/app-store-badge-420.webp";
 import googlePlayBadge from "@/assets/google-play-badge-420.webp";
-import { APP_STORE_URL, PLAY_STORE_URL } from "./data";
+import { useStoreLinks } from "./use-store-links";
 
 export function StoreBadges({ className }: { className?: string }) {
+  const { appStore, googlePlay } = useStoreLinks();
   const link =
     "inline-flex h-[58px] w-[190px] shrink-0 items-center justify-center rounded-2xl bg-store-badge transition-transform hover:scale-[1.02] active:scale-[0.98]";
   const img = "block h-[42px] w-auto object-contain";
@@ -17,7 +18,7 @@ export function StoreBadges({ className }: { className?: string }) {
       )}
     >
       <a
-        href={APP_STORE_URL}
+        href={appStore}
         target="_blank"
         rel="noopener noreferrer"
         className={link}
@@ -33,7 +34,7 @@ export function StoreBadges({ className }: { className?: string }) {
         />
       </a>
       <a
-        href={PLAY_STORE_URL}
+        href={googlePlay}
         target="_blank"
         rel="noopener noreferrer"
         className={link}
