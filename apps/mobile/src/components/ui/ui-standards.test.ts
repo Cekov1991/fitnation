@@ -113,10 +113,10 @@ describe('ui standards', () => {
     expect(offenders(everything().filter((f) => !f.includes('/components/profile/')), optionMap, allow)).toEqual([]);
   });
 
-  it('the Join Prompt offer is <JoinGymSheet>, not re-drawn in a screen', () => {
-    // Rendering a Partner's benefits checklist directly is the signature of a hand-rolled Join Prompt sheet.
-    const benefits = /\bbenefits\.map\(/g;
-    expect(offenders(everything().filter((f) => !f.includes('/components/partners/')), benefits)).toEqual([]);
+  it('the status bar is set once, in RootNavigator', () => {
+    // react-native's <StatusBar> also moves the whole app below the bar on Android.
+    const allow = new Set<string>(['navigation/RootNavigator.tsx']);
+    expect(offenders(everything(), /\bStatusBar\b/g, allow)).toEqual([]);
   });
 
   it('screens use SCREEN.paddingX for their gutter, not a literal', () => {

@@ -101,11 +101,11 @@ export interface UserPartner {
   name: string;
   slug: string;
   // Whether this is the House Partner — Fit Nation itself, the partner every
-  // plain registration lands on (backend #95, mobile #98). Sent on every
-  // partner payload since backend PR #96; a user payload cached before that
-  // release lacks it at runtime, so decision code treats `undefined` as
-  // ineligible (see apps/mobile/src/lib/joinPrompt.ts).
-  is_house: boolean;
+  // plain registration lands on (backend #95, mobile #98). A server that has
+  // the older apps' "Find your gym" switched off leaves it out for the House
+  // Partner, so decision code reads it fail-closed (app ADR 0004; see
+  // apps/mobile/src/lib/changeGymLine.ts).
+  is_house?: boolean;
   visual_identity: PartnerVisualIdentityResource | null;
   /** The RevenueCat offering the paywall sells, e.g. "discount-30" (the partner's Paywall Discount); null = the default offering. */
   paywall_offering_id: string | null;
@@ -182,32 +182,6 @@ export interface PartnerListResource {
 export interface ActivePartnersResponse {
   data: PartnerListResource[];
 }
-
-// The Join Prompt / Gym Join contract (mobile ticket #94, backend spec #86).
-// `GET /partners/nearby` answers nearest first and `[]` for an ineligible
-// user — never an error; `POST /me/partner` echoes the full user, the same
-// shape the profile endpoints return.
-export interface NearbyPartnerResource {
-  id: number;
-  name: string;
-  slug: string;
-  // Always false in practice — only joinable Partners are listed and the House
-  // Partner never is — but every partner payload carries the flag (backend #95).
-  is_house: boolean;
-  benefits: string[];
-  visual_identity: PartnerVisualIdentityResource | null;
-}
-
-export interface JoinPartnerResponse {
-  message: string;
-  user: UserResource;
-}
-
-// A Join Prompt dismissal's kind (mobile ticket #95, backend spec #86):
-// `snoozed` silences the Partner for 24 hours (indefinitely repeatable),
-// `declined` silences it permanently. The server filters `/partners/nearby`
-// by these, so a lost dismissal only means being offered again.
-export type JoinPromptDismissalKind = 'snoozed' | 'declined';
 
 export interface PartnerVisualIdentityResource {
   primary_color: string | null;

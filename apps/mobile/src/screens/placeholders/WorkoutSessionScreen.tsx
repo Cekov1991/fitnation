@@ -4,7 +4,6 @@ import {
   View,
   Text,
   TouchableOpacity,
-  StatusBar,
 } from 'react-native'
 import type { NavigationAction } from '@react-navigation/native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -401,7 +400,6 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
 
   return (
     <View className="flex-1" style={{ backgroundColor: colors.bgBase }}>
-      <StatusBar barStyle="light-content" />
       <SafeAreaView className="flex-1" edges={['top']}>
         {/* Header */}
         <View
