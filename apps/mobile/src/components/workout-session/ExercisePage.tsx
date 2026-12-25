@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native'
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
 import * as Haptics from 'expo-haptics'
-import { ArrowRight, ArrowUpDown, Info, Plus } from 'lucide-react-native'
+import { ArrowRight, Info, Plus } from 'lucide-react-native'
 import {
   useLogSet,
   useUpdateSet,
@@ -22,7 +22,6 @@ import {
   formatWeight,
 } from '@fit-nation/shared'
 import { useTheme } from '../../context/ThemeContext'
-import { BUTTON, Button, useButtonContentColor } from '../ui/Button'
 import { CompletedSetRow, PendingSetRow } from './SetRow'
 import { SetLogCard } from './SetLogCard'
 import { SetEditCard } from './SetEditCard'
@@ -61,8 +60,6 @@ interface ExercisePageProps {
   isRestRunning: boolean
   onStartRest: (seconds: number) => void
   onNext?: () => void
-  /** Opens the picker for this exercise. */
-  onSwap?: () => void
 }
 
 export function ExercisePage({
@@ -75,10 +72,8 @@ export function ExercisePage({
   isRestRunning,
   onStartRest,
   onNext,
-  onSwap,
 }: ExercisePageProps) {
   const { colors } = useTheme()
-  const swapColor = useButtonContentColor('secondary')
   // Computed once here and passed down; the set cards/rows stay presentational.
   const weightUnit = useWeightUnit()
   const logSet = useLogSet()
@@ -432,49 +427,34 @@ export function ExercisePage({
           )
         })}
 
-        {/* Add set, and a swap while there is nothing to lose: the station is
-            taken, or this is not an exercise they can do. Once a set is logged
-            the swap stays in the tab's ⋯ menu, which says what it removes. */}
+        {/* Add set button */}
         {!editingLogId && (
-          <View style={{ flexDirection: 'row', gap: 10 }}>
-            <TouchableOpacity
-              onPress={handleAddSet}
-              disabled={anyLoading}
-              activeOpacity={0.75}
-              style={{
-                flex: 1,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 8,
-                padding: 16,
-                borderRadius: 14,
-                borderWidth: 1,
-                borderColor: withAlpha(colors.primary, 0.314),
-                backgroundColor: withAlpha(colors.primary, 0.082),
-                opacity: anyLoading ? 0.5 : 1,
-              }}
-            >
-              {updateSessionExercise.isPending ? (
-                <ActivityIndicator size="small" color={colors.primary} />
-              ) : (
-                <Plus size={18} color={colors.primary} />
-              )}
-              <Text style={{ color: colors.primary, fontSize: 14, fontWeight: '700' }}>
-                {updateSessionExercise.isPending ? 'Adding...' : 'Add Set'}
-              </Text>
-            </TouchableOpacity>
-            {onSwap && logged_sets.length === 0 && (
-              <Button
-                label="Swap Exercise"
-                variant="secondary"
-                size="sm"
-                icon={<ArrowUpDown size={BUTTON.sm.icon} color={swapColor} />}
-                onPress={onSwap}
-                style={{ flex: 1, justifyContent: 'center' }}
-              />
+          <TouchableOpacity
+            onPress={handleAddSet}
+            disabled={anyLoading}
+            activeOpacity={0.75}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 8,
+              padding: 16,
+              borderRadius: 14,
+              borderWidth: 1,
+              borderColor: withAlpha(colors.primary, 0.314),
+              backgroundColor: withAlpha(colors.primary, 0.082),
+              opacity: anyLoading ? 0.5 : 1,
+            }}
+          >
+            {updateSessionExercise.isPending ? (
+              <ActivityIndicator size="small" color={colors.primary} />
+            ) : (
+              <Plus size={18} color={colors.primary} />
             )}
-          </View>
+            <Text style={{ color: colors.primary, fontSize: 14, fontWeight: '700' }}>
+              {updateSessionExercise.isPending ? 'Adding...' : 'Add Set'}
+            </Text>
+          </TouchableOpacity>
         )}
 
         {/* Next exercise — tabs are the only other way to move, so the linear

@@ -489,7 +489,6 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
             isRestRunning={isRestRunning}
             onStartRest={handleStartRest}
             onNext={nextIndex != null ? handleNext : undefined}
-            onSwap={() => handleSwap(currentExercise)}
           />
         ) : (
           <EmptyState
