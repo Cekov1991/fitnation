@@ -50,7 +50,7 @@ describe('the app config', () => {
   // With the permission declared, react-native-webview 13.15 drops the camera
   // until it is granted, and never asks: Scan label would do nothing.
   it('never asks Android for the camera permission', () => {
-    expect(config.android.permissions).not.toContain('android.permission.CAMERA')
+    expect(config.android.permissions ?? []).not.toContain('android.permission.CAMERA')
   })
 
   it("explains the camera on iOS, which asks the first time Scan label opens it", () => {

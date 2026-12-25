@@ -52,7 +52,6 @@ spellings of the same caption.
 | Loading placeholder | `ui/SkeletonBox` |
 | Confirm before a destructive action | `ui/ConfirmDialog` |
 | Delete the account (a bottom sheet confirmed by typing DELETE, never a password) | `profile/DeleteAccountSheet`; copy in `profile/deleteAccountCopy.ts` |
-| The Join Prompt's nearby-gym offer (Partner name, benefits checklist, Join / Not Interested / Maybe Later) | `partners/JoinGymSheet`; the run/skip, throttle, dismissal-routing, nearest-pick and change-gyms-support-line rules live in `lib/joinPrompt.ts`; the foreground re-check host is `partners/ForegroundJoinPrompt` |
 | Drag-to-reorder list, swipe actions | `ui/SortableList`, `ui/SwipeAction` |
 
 ### Rule 2 — numbers live in tokens, not in screens
@@ -76,7 +75,9 @@ instance moves together, and say so in the PR.
 ### Rule 3 — every colour is a theme token
 
 `const { colors } = useTheme()`. Partners re-skin `primary`/`secondary` and the
-app has a dark theme, so a literal colour is wrong in both directions.
+app has a dark theme, so a literal colour is wrong in both directions. `done` and
+`success` follow from the Partner's two colours (`brandMarks` in
+`@fit-nation/shared`); `warning` and `error` are the same under every brand.
 
 | Need | Token |
 |---|---|
@@ -85,7 +86,8 @@ app has a dark theme, so a literal colour is wrong in both directions.
 | Darkening over a cover photo | `colors.imageScrim` |
 | Backdrop behind a sheet / dialog / modal | `colors.scrim` |
 | Full-screen media viewer background | `colors.mediaBackdrop` |
-| Good / bad / caution / neutral-info (charts, badges, deltas) | `colors.success` / `colors.error` / `colors.warning` / `colors.info` |
+| Finished, active or a best (Finish, a done day, ACTIVE, NEW PR) | `colors.done` |
+| Good / bad / caution (charts, badges, deltas) | `colors.success` / `colors.error` / `colors.warning` |
 | A tint of any of the above | `withAlpha(colors.x, 0.15)` from `@fit-nation/shared` |
 
 Allowed literals, each for a stated reason: `constants/theme.ts`; `error-boundary.tsx`

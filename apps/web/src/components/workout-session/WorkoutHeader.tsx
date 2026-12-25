@@ -46,7 +46,7 @@ export function WorkoutHeader({
         onClick={onFinish} 
         className="flex items-center gap-2 rounded-xl text-sm font-semibold transition-opacity hover:opacity-80"
         style={{ 
-          color: '#4ade80',
+          color: 'var(--color-done)',
         }}
       >
         <Check className="w-4 h-4" />

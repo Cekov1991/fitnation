@@ -13,6 +13,7 @@ import {
 } from 'recharts'
 import { useFitnessMetrics, useProfile, useWeightUnit, getWeeklyGoalMessage, formatVolume, formatVolumeFull } from '@fit-nation/shared'
 import { useModalTransition } from '../utils/animations'
+import { TREND_ICONS } from '../utils/trendIcons'
 import { useBackGesture } from '../hooks/useBackGesture'
 
 interface WeeklyProgressModalProps {
@@ -58,6 +59,7 @@ export function WeeklyProgressModal({
 
   const isPositive = trend === 'up'
   const isNeutral = trend === 'same'
+  const TrendIcon = TREND_ICONS[trend]
 
   // Transform daily breakdown for chart
   interface ChartDataItem {
@@ -138,17 +140,17 @@ export function WeeklyProgressModal({
                       className="w-16 h-16 rounded-full flex items-center justify-center"
                       style={{ 
                         backgroundColor: isPositive 
-                          ? 'color-mix(in srgb, #10b981 20%, transparent)' 
+                          ? 'color-mix(in srgb, var(--color-success) 20%, transparent)' 
                           : isNeutral 
                             ? 'color-mix(in srgb, var(--color-primary) 20%, transparent)' 
                             : 'color-mix(in srgb, #ef4444 20%, transparent)' 
                       }}
                     >
-                      <TrendingUp 
+                      <TrendIcon 
                         className="w-8 h-8" 
                         style={{ 
                           color: isPositive 
-                            ? '#10b981' 
+                            ? 'var(--color-success)' 
                             : isNeutral 
                               ? 'var(--color-primary)' 
                               : '#ef4444' 
@@ -156,7 +158,7 @@ export function WeeklyProgressModal({
                       />
                     </div>
                     <div className="text-right">
-                      <p className={`text-5xl font-black ${isPositive ? 'text-green-400' : isNeutral ? 'text-blue-400' : 'text-red-400'}`}>
+                      <p className={`text-5xl font-black ${isPositive ? 'text-success' : isNeutral ? 'text-primary' : 'text-red-400'}`}>
                         {isPositive ? '+' : ''}{Math.round(percentage)}%
                       </p>
                       <p className="text-sm mt-1" style={{ color: 'var(--color-text-secondary)' }}>vs Last Week</p>
@@ -166,12 +168,12 @@ export function WeeklyProgressModal({
                     className="inline-block px-4 py-2 border rounded-full"
                     style={{
                       backgroundColor: isPositive 
-                        ? 'color-mix(in srgb, #10b981 20%, transparent)' 
+                        ? 'color-mix(in srgb, var(--color-success) 20%, transparent)' 
                         : isNeutral 
                           ? 'color-mix(in srgb, var(--color-primary) 20%, transparent)' 
                           : 'color-mix(in srgb, #ef4444 20%, transparent)',
                       borderColor: isPositive 
-                        ? 'color-mix(in srgb, #10b981 30%, transparent)' 
+                        ? 'color-mix(in srgb, var(--color-success) 30%, transparent)' 
                         : isNeutral 
                           ? 'color-mix(in srgb, var(--color-primary) 30%, transparent)' 
                           : 'color-mix(in srgb, #ef4444 30%, transparent)'
@@ -181,7 +183,7 @@ export function WeeklyProgressModal({
                       className="text-sm font-bold"
                       style={{
                         color: isPositive 
-                          ? '#10b981' 
+                          ? 'var(--color-success)' 
                           : isNeutral 
                             ? 'var(--color-primary)' 
                             : '#ef4444'
@@ -223,7 +225,7 @@ export function WeeklyProgressModal({
                       borderColor: 'var(--color-border-subtle)'
                     }}
                   >
-                    <TrendingUp className="text-green-400 w-5 h-5 mb-2" />
+                    <TrendingUp className="w-5 h-5 mb-2" style={{ color: 'var(--color-primary)' }} />
                     <p className="text-2xl font-bold" style={{ color: 'var(--color-text-primary)' }}>{minutesToHours(currentWeekTimeMinutes)}</p>
                     <p className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>Total Time</p>
                   </div>
@@ -377,7 +379,7 @@ export function WeeklyProgressModal({
                               {day.workouts > 0 ? `${formatVolumeFull(day.volume)} ${weightUnit}` : 'Rest'}
                             </span>
                             {day.workouts > 0 && (
-                              <div className="w-2 h-2 bg-green-400 rounded-full" />
+                              <div className="w-2 h-2 bg-primary rounded-full" />
                             )}
                           </div>
                         </div>
@@ -413,7 +415,7 @@ export function WeeklyProgressModal({
                     <div className="h-px" style={{ backgroundColor: 'var(--color-border)' }} />
                     <div className="flex items-center justify-between">
                       <span className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>Difference</span>
-                      <span className={`text-sm font-bold ${volumeDifference >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+                      <span className={`text-sm font-bold ${volumeDifference >= 0 ? 'text-success' : 'text-red-400'}`}>
                         {volumeDifference >= 0 ? '+' : ''}{formatVolumeFull(volumeDifference)} {weightUnit} ({volumeDifferencePercent >= 0 ? '+' : ''}{Math.round(volumeDifferencePercent)}%)
                       </span>
                     </div>

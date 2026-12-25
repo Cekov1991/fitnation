@@ -86,7 +86,7 @@ export function WorkoutTemplateSelector({
                 : showNextOutline
                 ? restingBackground
                 : isCompleted
-                ? withAlpha(colors.success, 0.149)
+                ? withAlpha(colors.done, 0.149)
                 : restingBackground,
               // borderWidth: showNextOutline ? 2 : 0,
               // borderColor: showNextOutline ? colors.primary : 'transparent',
@@ -105,7 +105,7 @@ export function WorkoutTemplateSelector({
             {isCompleted && (
               <CheckCircle2
                 size={14}
-                color={colors.success}
+                color={colors.done}
                 style={{ position: 'relative', zIndex: 1 }}
               />
             )}
@@ -118,7 +118,7 @@ export function WorkoutTemplateSelector({
                   : showNextOutline
                   ? colors.primary
                   : isCompleted
-                  ? colors.success
+                  ? colors.done
                   : colors.textSecondary,
                 position: 'relative',
                 zIndex: 1,

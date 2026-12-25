@@ -22,6 +22,7 @@ import {
   formatWeight,
 } from '@fit-nation/shared'
 import { useTheme } from '../../context/ThemeContext'
+import { BUTTON, Button, useButtonContentColor } from '../ui/Button'
 import { CompletedSetRow, PendingSetRow } from './SetRow'
 import { SetLogCard } from './SetLogCard'
 import { SetEditCard } from './SetEditCard'
@@ -153,6 +154,7 @@ export function ExercisePage({
     updateSessionExercise.isPending
 
   const isComplete = isExerciseComplete(exerciseDetail)
+  const nextColor = useButtonContentColor('primary')
 
   // Silently patch missing targets on the server the first time we see them.
   // The UI always uses the defaults above so this never blocks interaction.
@@ -461,7 +463,15 @@ export function ExercisePage({
             case gets a button. Filled once this exercise is done. */}
         {!editingLogId && (onNext || isComplete) && (
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            {onNext && (
+            {onNext && isComplete && (
+              <Button
+                label="Next Exercise"
+                iconRight={<ArrowRight size={BUTTON.md.icon} color={nextColor} />}
+                onPress={onNext}
+                style={{ flex: 1 }}
+              />
+            )}
+            {onNext && !isComplete && (
               <TouchableOpacity
                 onPress={onNext}
                 activeOpacity={0.75}
@@ -474,20 +484,12 @@ export function ExercisePage({
                   padding: 16,
                   borderRadius: 14,
                   borderWidth: 1,
-                  borderColor: isComplete ? colors.success : colors.borderSubtle,
-                  backgroundColor: isComplete ? colors.success : colors.bgSurface,
+                  borderColor: colors.borderSubtle,
+                  backgroundColor: colors.bgSurface,
                 }}
               >
-                <Text
-                  style={{
-                    color: isComplete ? colors.textButton : colors.textSecondary,
-                    fontSize: 14,
-                    fontWeight: '700',
-                  }}
-                >
-                  Next Exercise
-                </Text>
-                <ArrowRight size={18} color={isComplete ? colors.textButton : colors.textSecondary} />
+                <Text style={{ color: colors.textSecondary, fontSize: 14, fontWeight: '700' }}>Next Exercise</Text>
+                <ArrowRight size={18} color={colors.textSecondary} />
               </TouchableOpacity>
             )}
             {isComplete && onNext && (

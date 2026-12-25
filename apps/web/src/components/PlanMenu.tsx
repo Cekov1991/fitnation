@@ -54,7 +54,7 @@ export function PlanMenu({
     label: isActive ? 'Deactivate' : 'Activate',
     icon: isActive ? PowerOff : Power,
     onClick: onToggleActive,
-    color: isActive ? 'text-orange-400' : 'text-green-400',
+    color: isActive ? 'text-orange-400' : 'text-done',
     isLoading: isToggleLoading,
     disabled: isToggleLoading
   }, {

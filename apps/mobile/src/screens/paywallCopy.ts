@@ -1,6 +1,8 @@
+import { formatDate } from '@fit-nation/shared'
 import type { SubscriptionResource } from '@fit-nation/shared'
 import { hasSignupTrialEnded, isSignupTrialActive, trialDaysLeft } from '../components/profile/subscriptionCopy'
 import type { PurchaseFlowResult } from '../lib/purchaseFlow'
+import type { StoreTrial } from './paywallTrial'
 
 export interface PaywallHero {
   headline: string
@@ -13,16 +15,27 @@ export interface PaywallHero {
  * run out is named as such; one still running (the plans opened from the
  * Profile tab) says what is left of it and that subscribing starts the paid
  * plan today; anything else — including ended Complimentary Access — sells
- * the subscription. The stores offer no free trial (026), so the paywall
- * never promises one.
+ * the subscription.
+ *
+ * A selected plan that starts with a store trial (paywallTrial.ts) comes first:
+ * it is sold right after onboarding, to people who had no Signup Trial. Apple
+ * wants what will be charged to stand out more than the free days (guideline
+ * 3.1.2), so the headline leaves them out and the price is in the same line.
  */
-/** No store trial is offered, so the CTA only ever subscribes. */
 const CTA_LABEL = 'Subscribe Now'
 
 export function paywallHero(
   subscription: SubscriptionResource | null | undefined,
   now: Date = new Date(),
+  trial: StoreTrial | null = null,
 ): PaywallHero {
+  if (trial) {
+    return {
+      headline: 'Your plan is ready',
+      subheadline: `Try it free for ${days(trial.days)}. Then it's ${charge(trial)}, unless you cancel before.`,
+      ctaLabel: 'Start Free Trial',
+    }
+  }
   if (hasSignupTrialEnded(subscription, now)) {
     return {
       headline: 'Your free trial has ended',
@@ -45,11 +58,23 @@ export function paywallHero(
   }
 }
 
+/** The small print under the button: when money is taken, and until when it can be stopped. */
+export function renewalNote(trial: StoreTrial | null, now: Date = new Date()): string {
+  if (!trial) return 'Your subscription renews automatically unless you cancel at least 24 hours before the current period ends.'
+  const firstCharge = new Date(now)
+  firstCharge.setDate(firstCharge.getDate() + trial.days)
+  return `You pay nothing before ${formatDate(firstCharge.toISOString(), 'long')}. Then ${charge(trial)} is charged and renews automatically, unless you cancel at least 24 hours before that day.`
+}
+
+/** `$59.99 per year` */
+const charge = ({ price, period }: StoreTrial) => [price, period].filter(Boolean).join(' ')
+
+const days = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`
+
 /** `Your free trial has 5 days left.`, then `… 1 day left.`, then `Your free trial ends today.` */
 function trialLeft(endsAt: string, now: Date): string {
-  const days = trialDaysLeft(endsAt, now)
-  if (days <= 0) return 'Your free trial ends today.'
-  return `Your free trial has ${days} ${days === 1 ? 'day' : 'days'} left.`
+  const left = trialDaysLeft(endsAt, now)
+  return left <= 0 ? 'Your free trial ends today.' : `Your free trial has ${days(left)} left.`
 }
 
 /**

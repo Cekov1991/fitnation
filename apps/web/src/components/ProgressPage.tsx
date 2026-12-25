@@ -1,6 +1,6 @@
 import { useMemo, useEffect, useCallback } from 'react';
 import { useHistory, useLocation } from 'react-router-dom';
-import { Dumbbell, TrendingUp, TrendingDown } from 'lucide-react';
+import { Dumbbell, TrendingUp } from 'lucide-react';
 import { MetricCard } from './MetricCard';
 import { StrengthScoreModal } from './StrengthScoreModal';
 import { BalanceModal } from './BalanceModal';
@@ -9,6 +9,7 @@ import { WeeklyCalendar } from './WeeklyCalendar';
 import { ProgressMetricsSkeleton } from './ProgressPageSkeleton';
 import { useFitnessMetrics } from '@fit-nation/shared';
 import { useModals } from '../contexts/ModalsContext';
+import { TREND_ICONS } from '../utils/trendIcons';
 import {
   formatCalendarDateKey,
   getWeekStartMonday,
@@ -264,7 +265,7 @@ export function ProgressPage() {
                   <MetricCard
                     title="Weekly Progress"
                     value={weeklyValue}
-                    icon={TrendingDown}
+                    icon={TREND_ICONS[metrics?.weekly_progress?.trend ?? 'same']}
                     delay={0.3}
                     subtitle={weeklySubtitle}
                     onClick={openProgressModal}

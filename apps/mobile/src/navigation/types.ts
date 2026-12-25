@@ -27,8 +27,6 @@ export type TabParamList = {
 export type AppStackParamList = {
   Tabs: NavigatorScreenParams<TabParamList> | undefined
   EmailVerification: undefined
-  /** The Join Prompt step (ticket #94): only ever stands where Onboarding would. */
-  JoinPrompt: undefined
   Onboarding: undefined
   /** "When's your first workout?": right after a first onboarding, then from the dashboard until one is done. */
   FirstWorkout: undefined

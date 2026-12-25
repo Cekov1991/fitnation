@@ -40,6 +40,7 @@ export { request, publicGet, ApiFailure, isApiFailure, failureOf, firstFieldErro
 
 // Partner visual identity — one resolution of tenant, colours and alpha (0029)
 export * from './partner/visualIdentity'
+export * from './partner/brandMarks'
 
 // Named orchestrations for the multi-write invariants (0026)
 export * from './orchestrations'

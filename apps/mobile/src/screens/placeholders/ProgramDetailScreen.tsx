@@ -96,7 +96,7 @@ function DayRow({ workout, dayNumber, isNext, isLast, starting, onPress, onStart
   const meta = workoutMetaLine(exercises.length, estimateWorkoutDuration(exercises))
 
   const label = isNext ? `Day ${dayNumber} · Next up` : completed ? `Day ${dayNumber} · Done` : `Day ${dayNumber}`
-  const labelColor = isNext ? colors.primary : completed ? colors.success : colors.textMuted
+  const labelColor = isNext ? colors.primary : completed ? colors.done : colors.textMuted
 
   return (
     <TouchableOpacity
@@ -215,7 +215,7 @@ function WeekCard({
             )}
           </View>
           {week.status === 'current' && <StatusChip label="Current" color={colors.primary} />}
-          {week.status === 'done' && <StatusChip label="Done" color={colors.success} />}
+          {week.status === 'done' && <StatusChip label="Done" color={colors.done} />}
           {collapsible && <Chevron size={20} color={colors.textMuted} />}
         </View>
       </TouchableOpacity>
@@ -336,7 +336,7 @@ export function ProgramDetailScreen({ route, navigation }: Props) {
               <Text style={{ flex: 1, fontSize: 22, fontWeight: '800', color: colors.textPrimary }}>{prog.name}</Text>
               {prog.is_active && (
                 <View style={{ marginTop: 4 }}>
-                  <StatusChip label="Active" color={colors.success} />
+                  <StatusChip label="Active" color={colors.done} />
                 </View>
               )}
             </View>

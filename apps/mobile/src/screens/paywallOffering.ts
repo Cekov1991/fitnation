@@ -4,30 +4,30 @@ import type { PurchasesOfferings, PurchasesPackage } from 'react-native-purchase
 export interface PaywallPlans {
   /** The packages on sale. */
   packages: PurchasesPackage[]
-  /** The default offering's packages while a discount offering is on sale; empty otherwise. */
+  /** The default offering's packages while another offering is on sale; empty otherwise. */
   standardPackages: PurchasesPackage[]
-  /** Whether the partner's Paywall Discount offering is the one on sale. */
-  discounted: boolean
+  /** Whether the offering the server named is the one on sale. */
+  named: boolean
 }
 
 /**
- * The plans the paywall sells. A partner with a Paywall Discount names its
- * RevenueCat offering in /user (`partner.paywall_offering_id`, e.g.
- * "discount-30"), and that offering is sold when RevenueCat has it with
- * packages. Everyone else, and everyone while that offering or its store
- * products are missing, gets the default (current) offering. Null when there
- * is nothing to sell.
+ * The plans the paywall sells. /user can name a RevenueCat offering
+ * (`partner.paywall_offering_id`): a partner's Paywall Discount, e.g.
+ * "discount-30", or the Trial Test's "store-trial". That offering is sold when
+ * RevenueCat has it with packages. Everyone else, and everyone while it or its
+ * store products are missing, gets the default (current) offering. Null when
+ * there is nothing to sell.
  */
 export function paywallPlans(
   offerings: PurchasesOfferings,
-  discountOfferingId: string | null | undefined,
+  offeringId: string | null | undefined,
 ): PaywallPlans | null {
-  const discount = discountOfferingId ? offerings.all[discountOfferingId] : undefined
+  const named = offeringId ? offerings.all[offeringId] : undefined
   const standard = offerings.current?.availablePackages ?? []
-  if (discount && discount.availablePackages.length > 0) {
-    return { packages: discount.availablePackages, standardPackages: standard, discounted: true }
+  if (named && named.availablePackages.length > 0) {
+    return { packages: named.availablePackages, standardPackages: standard, named: true }
   }
-  return standard.length > 0 ? { packages: standard, standardPackages: [], discounted: false } : null
+  return standard.length > 0 ? { packages: standard, standardPackages: [], named: false } : null
 }
 
 export interface PackageDiscount {

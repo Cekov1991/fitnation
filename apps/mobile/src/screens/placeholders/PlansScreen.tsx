@@ -190,7 +190,7 @@ export function PlansScreen() {
         label: planSheet.is_active ? 'Deactivate' : 'Set as Active',
         description: planSheet.is_active ? 'Remove from active rotation' : 'Make this your current plan',
         icon: planSheet.is_active ? XCircle : CheckCircle,
-        iconColor: planSheet.is_active ? colors.warning : colors.success,
+        iconColor: planSheet.is_active ? colors.warning : colors.done,
         onPress: () => handleTogglePlanActive(planSheet),
       },
       {
@@ -211,7 +211,7 @@ export function PlansScreen() {
         label: 'Start Workout',
         description: 'Begin a live session now',
         icon: Play,
-        iconColor: colors.success,
+        iconColor: colors.done,
         onPress: () => handleStartWorkout(workoutSheet.id),
       },
       {
@@ -246,7 +246,7 @@ export function PlansScreen() {
         label: programSheet.is_active ? 'Deactivate' : 'Set as Active',
         description: programSheet.is_active ? 'Remove from active rotation' : 'Make this your current program',
         icon: programSheet.is_active ? XCircle : CheckCircle,
-        iconColor: programSheet.is_active ? colors.warning : colors.success,
+        iconColor: programSheet.is_active ? colors.warning : colors.done,
         onPress: () => handleToggleProgramActive(programSheet),
       },
       {
@@ -342,8 +342,8 @@ export function PlansScreen() {
               </View>
             ) : null}
             {isActive && (
-              <View style={[styles.activeBadge, { backgroundColor: withAlpha(colors.success, 0.125) }]}>
-                <Text style={[styles.activeBadgeText, { color: colors.success }]}>ACTIVE</Text>
+              <View style={[styles.activeBadge, { backgroundColor: withAlpha(colors.done, 0.125) }]}>
+                <Text style={[styles.activeBadgeText, { color: colors.done }]}>ACTIVE</Text>
               </View>
             )}
           </View>
@@ -448,10 +448,10 @@ export function PlansScreen() {
                         <View
                           style={[
                             styles.activeBadge,
-                            { backgroundColor: withAlpha(colors.success, 0.125) },
+                            { backgroundColor: withAlpha(colors.done, 0.125) },
                           ]}
                         >
-                          <Text style={[styles.activeBadgeText, { color: colors.success }]}>
+                          <Text style={[styles.activeBadgeText, { color: colors.done }]}>
                             ACTIVE
                           </Text>
                         </View>

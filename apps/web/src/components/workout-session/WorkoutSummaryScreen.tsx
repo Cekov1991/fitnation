@@ -295,7 +295,7 @@ export function WorkoutSummaryScreen({
                             ? `${formatWeight(pr.new_best)} ${weightUnit}`
                             : `${pr.new_best} reps`}
                         </p>
-                        <p className="text-xs font-semibold text-green-400">NEW PR</p>
+                        <p className="text-xs font-semibold text-done">NEW PR</p>
                       </div>
                     </motion.div>
                   ))}
@@ -433,14 +433,14 @@ export function WorkoutSummaryScreen({
             >
               <button
                 onClick={onDone}
-                className="w-full py-4 bg-gradient-to-r from-green-600 to-green-500 rounded-2xl font-bold text-lg shadow-2xl shadow-green-500/30 relative overflow-hidden group active:opacity-90"
+                className="w-full py-4 bg-gradient-to-r from-primary to-secondary rounded-2xl font-bold text-lg shadow-2xl shadow-primary/30 relative overflow-hidden group active:opacity-90"
                 style={{ WebkitTapHighlightColor: 'transparent' }}
               >
                 <span className="relative z-10 flex items-center justify-center gap-2 text-white">
                   <CheckCircle2 className="w-6 h-6" />
                   Done
                 </span>
-                <div className="absolute inset-0 bg-gradient-to-r from-green-500 to-emerald-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                <div className="absolute inset-0 bg-gradient-to-r from-primary to-secondary brightness-110 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
               </button>
             </motion.div>
           </main>

@@ -4,7 +4,6 @@ import {
   View,
   Text,
   TouchableOpacity,
-  StatusBar,
 } from 'react-native'
 import type { NavigationAction } from '@react-navigation/native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -408,7 +407,6 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
 
   return (
     <View className="flex-1" style={{ backgroundColor: colors.bgBase }}>
-      <StatusBar barStyle="light-content" />
       <SafeAreaView className="flex-1" edges={['top']}>
         {/* Header */}
         <View
@@ -449,8 +447,8 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
             disabled={completeSession.isPending}
             className="flex-row items-center gap-1.5"
           >
-            <Check size={16} color={colors.success} />
-            <Text style={{ color: colors.success, fontWeight: '600', fontSize: 14 }}>
+            <Check size={16} color={colors.done} />
+            <Text style={{ color: colors.done, fontWeight: '600', fontSize: 14 }}>
               {completeSession.isPending ? 'Finishing...' : 'Finish'}
             </Text>
           </TouchableOpacity>

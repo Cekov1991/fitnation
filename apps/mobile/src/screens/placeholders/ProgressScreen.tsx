@@ -14,7 +14,6 @@ import {
   Clock,
   Dumbbell,
   TrendingUp,
-  TrendingDown,
 } from 'lucide-react-native'
 import {
   useFitnessMetrics,
@@ -38,6 +37,7 @@ import { PageTitle } from '../../components/ui/ScreenHeader'
 import { StrengthScoreModal } from '../../components/progress/StrengthScoreModal'
 import { BalanceModal } from '../../components/progress/BalanceModal'
 import { WeeklyProgressModal } from '../../components/progress/WeeklyProgressModal'
+import { TREND_ICONS } from '../../components/progress/trendIcons'
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
 import type { AppStackParamList } from '../../navigation/types'
 
@@ -429,7 +429,7 @@ export function ProgressScreen() {
                   title="Weekly Progress"
                   value={weeklyValue}
                   subtitle={weeklySubtitle}
-                  icon={TrendingDown}
+                  icon={TREND_ICONS[metrics?.weekly_progress?.trend ?? 'same']}
                   onPress={() => setWeeklyModalOpen(true)}
                 />
               </>

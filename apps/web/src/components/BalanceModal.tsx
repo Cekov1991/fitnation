@@ -29,22 +29,6 @@ export function BalanceModal({
   // Map balance level to color classes
   const getLevelColorClasses = (level: string) => {
     switch (level) {
-      case 'EXCELLENT':
-        return {
-          bg: 'bg-green-500/20',
-          border: 'border-green-500/30',
-          text: 'text-green-400',
-          iconBg: 'bg-green-500/20',
-          iconText: 'text-green-400',
-        }
-      case 'GOOD':
-        return {
-          bg: 'bg-blue-500/20',
-          border: 'border-blue-500/30',
-          text: 'text-blue-400',
-          iconBg: 'bg-blue-500/20',
-          iconText: 'text-blue-400',
-        }
       case 'FAIR':
         return {
           bg: 'bg-yellow-500/20',
@@ -63,11 +47,11 @@ export function BalanceModal({
         }
       default:
         return {
-          bg: 'bg-blue-500/20',
-          border: 'border-blue-500/30',
-          text: 'text-blue-400',
-          iconBg: 'bg-blue-500/20',
-          iconText: 'text-blue-400',
+          bg: 'bg-success/20',
+          border: 'border-success/30',
+          text: 'text-success',
+          iconBg: 'bg-success/20',
+          iconText: 'text-success',
         }
     }
   }
@@ -79,7 +63,7 @@ export function BalanceModal({
     const nameLower = name.toLowerCase()
     if (nameLower.includes('chest')) return 'var(--color-primary)'
     if (nameLower.includes('lats') || nameLower.includes('upper back') || nameLower.includes('lower back')) return 'var(--color-secondary)'
-    if (nameLower.includes('quad') || nameLower.includes('hamstring') || nameLower.includes('glute') || nameLower.includes('calve')) return '#10b981'
+    if (nameLower.includes('quad') || nameLower.includes('hamstring') || nameLower.includes('glute') || nameLower.includes('calve')) return 'var(--color-primary)'
     if (nameLower.includes('delt') || nameLower.includes('shoulder') || nameLower.includes('trap')) return '#f97316'
     if (nameLower.includes('bicep') || nameLower.includes('tricep') || nameLower.includes('forearm')) return '#06b6d4'
     if (nameLower.includes('abs') || nameLower.includes('oblique') || nameLower.includes('core')) return '#eab308'
@@ -176,7 +160,7 @@ export function BalanceModal({
                     }}
                   >
                     <p className="text-xs mb-1" style={{ color: 'var(--color-text-secondary)' }}>Recent Change</p>
-                    <p className={`text-xl font-bold ${isPositive ? 'text-green-400' : isNeutral ? 'text-blue-400' : 'text-red-400'}`}>
+                    <p className={`text-xl font-bold ${isPositive ? 'text-success' : isNeutral ? 'text-primary' : 'text-red-400'}`}>
                       {isPositive ? '+' : ''}{Math.round(recentChange)}%
                     </p>
                   </div>
