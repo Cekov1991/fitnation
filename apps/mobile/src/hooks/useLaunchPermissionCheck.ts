@@ -20,7 +20,7 @@ let ranThisLaunch = false
 interface Options {
   // The stack's initial route at mount. Captured on first render: the value
   // recomputes once onboarding refreshes the user, and that launch belongs to
-  // onboarding's own sheet.
+  // onboarding, whose chat has just asked.
   initialRoute: string
   // True once the splash overlay is gone, so the sheet does not fight the
   // launch animation.

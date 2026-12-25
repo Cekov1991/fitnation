@@ -1,4 +1,4 @@
-import type { FitnessGoal, SplitFocus, TrainingExperience } from '../types/api';
+import type { FitnessGoal, HeardFrom, SplitFocus, TrainingExperience } from '../types/api';
 
 /**
  * The option tables behind the profile and onboarding forms (0031 #2). They
@@ -69,6 +69,24 @@ export const TRAINING_DAYS_OPTIONS: readonly { value: number; label: string }[] 
   value: d,
   label: `${d} day${d > 1 ? 's' : ''}`,
 }));
+
+/**
+ * "Where did you hear about us?", the likeliest first. A new place to be found
+ * is a value here and in the server's enum, which reads one it does not know
+ * as `other`.
+ */
+export const HEARD_FROM_OPTIONS: readonly { value: HeardFrom; label: string }[] = [
+  { value: 'instagram', label: 'Instagram' },
+  { value: 'tiktok', label: 'TikTok' },
+  { value: 'youtube', label: 'YouTube' },
+  { value: 'facebook', label: 'Facebook' },
+  { value: 'google', label: 'Google Search' },
+  { value: 'app_store', label: 'App Store' },
+  { value: 'chatgpt', label: 'ChatGPT or Similar' },
+  { value: 'friend', label: 'A Friend' },
+  { value: 'gym', label: 'My Gym' },
+  { value: 'other', label: 'Somewhere Else' },
+];
 
 /** The label for a stored value, or the value itself when it is not in the table. */
 export function labelFor<V extends string | number>(options: readonly { value: V; label: string }[], value: V | null | undefined): string {

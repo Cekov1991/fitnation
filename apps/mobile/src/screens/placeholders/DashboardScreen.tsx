@@ -45,6 +45,11 @@ import type {
 import { useAuth } from '../../context/AuthContext'
 import { useTheme } from '../../context/ThemeContext'
 import { isOnline } from '../../lib/connectivity'
+import { firstNameOf, greeting } from '../../lib/firstName'
+import { planWeeks } from '../../lib/planShape'
+import { isWorkoutCompleted } from '../../lib/programOverview'
+import { startedSessionRoute } from '../../lib/startedSession'
+import { showToast } from '../../lib/toast'
 import { SCREEN, RADIUS } from '../../constants/layout'
 
 import { Button, BUTTON, useButtonContentColor } from '../../components/ui/Button'
@@ -104,7 +109,7 @@ export function DashboardScreen() {
   const { colors } = useTheme()
   const primaryButtonContent = useButtonContentColor('primary')
   const { user } = useAuth()
-  const firstName = user?.name?.trim().split(' ')[0] ?? null
+  const firstName = firstNameOf(user?.name)
   const navigation = useNavigation<Nav>()
   const [activeTab, setActiveTab] = useState<PlanType>('programs')
   const [selectedTemplateId, setSelectedTemplateId] = useState<number | null>(null)
@@ -186,6 +191,12 @@ export function DashboardScreen() {
   useEffect(() => {
     if (defaultSelectedId !== null) setSelectedTemplateId(defaultSelectedId)
   }, [defaultSelectedId])
+
+  // Nobody is welcomed back before their first workout is done.
+  const isNew = useMemo(
+    () => programs.length > 0 && !programs.some((p: ProgramResource) => p.workout_templates?.some(isWorkoutCompleted)),
+    [programs],
+  )
 
   const effectiveSelectedId = selectedTemplateId ?? defaultSelectedId
 
@@ -289,17 +300,12 @@ export function DashboardScreen() {
     const templateId = effectiveSelectedId ?? activeProgram?.next_workout?.id
     if (!templateId) return
     try {
-      const response = await startSession.mutateAsync(templateId)
-      const session = (response as any).data?.session || (response as any).data
-      if (session?.id) {
-        if (!session.performed_at) {
-          navigation.navigate('WorkoutPreview', { sessionId: String(session.id) })
-        } else {
-          navigation.navigate('WorkoutSession', { sessionId: String(session.id) })
-        }
-      }
+      const route = startedSessionRoute(await startSession.mutateAsync(templateId))
+      if (route?.name === 'WorkoutPreview') navigation.navigate('WorkoutPreview', route.params)
+      else if (route) navigation.navigate('WorkoutSession', route.params)
     } catch (e) {
       console.error('Failed to start workout', e)
+      showToast("Couldn't start the workout. Check your connection and try again.", 'error')
     }
   }
 
@@ -361,7 +367,7 @@ export function DashboardScreen() {
               {partnerName}
             </GradientText>
             <Text style={{ fontSize: 14, marginTop: 2, color: colors.textSecondary }}>
-              Welcome back, {user?.name || 'Athlete'}
+              {greeting(firstName, isNew)}
             </Text>
           </View>
         </View>
@@ -893,6 +899,7 @@ export function DashboardScreen() {
         subtitle={`A few seconds. Hang tight${firstName ? `, ${firstName}` : ''}.`}
         goalLabel={labelFor(FITNESS_GOAL_OPTIONS, buildFor?.fitness_goal ?? profile?.fitness_goal)}
         daysPerWeek={buildFor?.training_days_per_week ?? profile?.training_days_per_week ?? 0}
+        weeks={planWeeks(buildFor?.fitness_goal ?? profile?.fitness_goal)}
       />
     </SafeAreaView>
   )

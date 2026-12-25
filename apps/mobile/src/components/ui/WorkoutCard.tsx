@@ -118,6 +118,22 @@ export function WorkoutCard({
         </View>
       </View>
 
+      {/* Start button: above the list, so it is on screen without scrolling however long the workout is */}
+      {showStartButton && (
+        <View style={{ marginBottom: 20 }}>
+          <Button
+            label={startButtonText}
+            variant="primary"
+            loading={startButtonLoading}
+            disabled={startButtonDisabled}
+            onPress={() => {
+              if (onStartNextWorkout) onStartNextWorkout()
+              else if (onStartWorkout && template.id) onStartWorkout(template.id)
+            }}
+          />
+        </View>
+      )}
+
       {/* Divider */}
       <View style={{ height: 1, backgroundColor: colors.borderSubtle, marginBottom: 16 }} />
 
@@ -155,29 +171,6 @@ export function WorkoutCard({
               />
             )
           })}
-        </View>
-      )}
-
-      {/* Start button */}
-      {showStartButton && (
-        <View
-          style={{
-            marginTop: 20,
-            paddingTop: 16,
-            borderTopWidth: 1,
-            borderTopColor: colors.borderSubtle,
-          }}
-        >
-          <Button
-            label={startButtonText}
-            variant="primary"
-            loading={startButtonLoading}
-            disabled={startButtonDisabled}
-            onPress={() => {
-              if (onStartNextWorkout) onStartNextWorkout()
-              else if (onStartWorkout && template.id) onStartWorkout(template.id)
-            }}
-          />
         </View>
       )}
     </View>

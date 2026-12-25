@@ -9,7 +9,7 @@ interface InputProps extends TextInputProps {
   leftIcon?: ReactNode
   rightElement?: ReactNode
   readOnly?: boolean
-  inputRef?: React.RefObject<TextInput>
+  inputRef?: React.RefObject<TextInput | null>
   onFocusScroll?: () => void
 }
 
