@@ -15,17 +15,14 @@ interface OptionSheetProps<T> {
   onClose: () => void
   title: string
   options: ReadonlyArray<OptionSheetOption<T>>
-  /** The current value (single choice) or values (multi). */
-  selected: T | T[] | null
-  /** Single choice: the pick, and the sheet closes. Multi: one value to toggle; the sheet stays open until Done. */
+  selected: T | null
+  /** The pick; the sheet closes. */
   onSelect: (value: T) => void
-  multi?: boolean
 }
 
 /**
  * A picker for one setting: a menu from the bottom with the options as pills,
- * or as wide ones where an option has a second line. A native Modal, so it
- * also sits above a bottom sheet.
+ * or as wide ones where an option has a second line.
  */
 export function OptionSheet<T extends string | number>({
   visible,
@@ -34,13 +31,10 @@ export function OptionSheet<T extends string | number>({
   options,
   selected,
   onSelect,
-  multi = false,
 }: OptionSheetProps<T>) {
-  const selectedValues: T[] = Array.isArray(selected) ? selected : selected == null ? [] : [selected]
-
   const handlePress = (value: T) => {
     onSelect(value)
-    if (!multi) onClose()
+    onClose()
   }
 
   return (
@@ -53,19 +47,18 @@ export function OptionSheet<T extends string | number>({
                 key={String(option.value)}
                 label={option.label}
                 detail={option.detail}
-                selected={selectedValues.includes(option.value)}
-                multi={multi}
+                selected={option.value === selected}
                 onSurface
                 onPress={() => handlePress(option.value)}
               />
             ))}
           </View>
         ) : (
-          <PillRow options={options} selected={selectedValues} onSelect={handlePress} multi={multi} onSurface />
+          <PillRow options={options} selected={selected} onSelect={handlePress} onSurface />
         )}
       </ScrollView>
 
-      <Button label={multi ? 'Done' : 'Cancel'} variant={multi ? 'primary' : 'secondary'} onPress={onClose} />
+      <Button label="Cancel" variant="secondary" onPress={onClose} />
     </SlideUpSheet>
   )
 }
