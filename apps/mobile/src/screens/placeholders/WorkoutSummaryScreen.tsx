@@ -33,6 +33,7 @@ import { SectionLabel } from '../../components/ui/SectionLabel'
 import { SkeletonBox } from '../../components/ui/SkeletonBox'
 import { WeekDots } from '../../components/ui/WeekDots'
 import { nextUp } from '../../lib/nextUp'
+import { planWeekOf } from '../../lib/planWeek'
 import { goodWorkoutFinished, wasGoodWorkout } from '../../lib/storeReview'
 import type { AppScreenProps } from '../../navigation/types'
 
@@ -52,17 +53,23 @@ export function WorkoutSummaryScreen({ route, navigation }: Props) {
 
   const visiblePrs = newPrs.filter((pr) => !(pr.pr_type === 'weight' && pr.new_best === 0))
 
-  const { data: programs } = usePrograms()
+  const { data: programs, isLoading: areProgramsLoading } = usePrograms()
   const next = nextUp(programs, sessionData?.workout_template_id)
 
-  // The running week, Monday to Sunday like the Progress tab's calendar. The
+  // A workout of the plan counts in the plan's own week, the one Home shows.
+  const planWeek = planWeekOf(programs, sessionData?.workout_template_id)
+
+  // Any other: the running week, Monday to Sunday like the Progress tab's calendar. The
   // metrics' "current week" is no help here: that one is the last full week.
   const [monday] = useState(() => formatCalendarDateKey(getWeekStartMonday(new Date())))
   const { data: week } = useCalendar(monday, addDaysToCalendarDateKey(monday, 6))
   const { data: user } = useProfile()
   const daysPerWeek = user?.profile?.training_days_per_week
   const doneThisWeek = workoutsThisWeek(week?.sessions ?? [], numericSessionId)
-  const weekSoFar = getWeekSoFarMessage(doneThisWeek, daysPerWeek)
+  const weekSoFar = planWeek
+    ? { done: planWeek.done, goal: planWeek.total, words: planWeek.words }
+    : { done: doneThisWeek, goal: daysPerWeek, words: getWeekSoFarMessage(doneThisWeek, daysPerWeek) }
+  const isWeekKnown = !!planWeek || (!areProgramsLoading && !!week)
 
   // This screen opens once per finished workout, so it is where they count.
   const countedRef = useRef(false)
@@ -119,10 +126,10 @@ export function WorkoutSummaryScreen({ route, navigation }: Props) {
           Great <Key>Work!</Key>
         </Big>
         <Text style={[styles.sub, { color: colors.textSecondary }]}>Workout completed successfully</Text>
-        {weekSoFar && (
+        {weekSoFar.words && (
           // Holds its place until the week is known, so nothing moves when it is.
-          <View style={[styles.week, !week && styles.hidden]}>
-            <WeekDots done={doneThisWeek} goal={daysPerWeek} words={weekSoFar} />
+          <View style={[styles.week, !isWeekKnown && styles.hidden]}>
+            <WeekDots done={weekSoFar.done} goal={weekSoFar.goal} words={weekSoFar.words} />
           </View>
         )}
 
