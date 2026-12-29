@@ -91,7 +91,7 @@ export function RoutineWorkoutDetailScreen({ route, navigation }: Props) {
         <SectionLabel>Exercises</SectionLabel>
 
         {exercises.length === 0 ? (
-          <EmptyState variant="card" title="No exercises" />
+          <EmptyState variant="inline" title="No exercises" />
         ) : (
           <View style={{ gap: EXERCISE_ROW.rowGap }}>
             {exercises.map((ex: TemplateExercise) => {

@@ -57,7 +57,7 @@ export function PlanReady({ plan, answers, freeDays, hasAccess, isStarting, onSt
                 end={{ x: 1, y: 0 }}
                 style={styles.first}
               >
-                <ExerciseRow surface="plain" name={day.title} image={day.image} meta={day.muscles} />
+                <ExerciseRow name={day.title} image={day.image} meta={day.muscles} />
               </LinearGradient>
             ) : (
               <ExerciseRow name={day.title} image={day.image} meta={day.muscles} />
@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
   factValue: { fontSize: 20, fontWeight: '700' },
   factLabel: { fontSize: 13, marginTop: 2 },
   days: { gap: EXERCISE_ROW.rowGap },
-  first: { borderRadius: EXERCISE_ROW.radius },
+  first: { borderRadius: RADIUS.row },
   foot: { marginTop: 'auto', paddingTop: 20, gap: 8 },
   free: { fontSize: 15, fontWeight: '600', textAlign: 'center', marginBottom: 4 },
 })

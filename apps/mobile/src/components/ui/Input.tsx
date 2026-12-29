@@ -1,6 +1,6 @@
 import { useState, useRef, type ReactNode } from 'react'
-import { withAlpha } from '@fit-nation/shared'
-import { TextInput, View, Text, type TextInputProps } from 'react-native'
+import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native'
+import { TYPE } from '../../constants/type'
 import { useTheme } from '../../context/ThemeContext'
 
 interface InputProps extends TextInputProps {
@@ -9,11 +9,13 @@ interface InputProps extends TextInputProps {
   leftIcon?: ReactNode
   rightElement?: ReactNode
   readOnly?: boolean
+  /** In a menu, whose surface is a field's own colour. */
+  onSurface?: boolean
   inputRef?: React.RefObject<TextInput | null>
   onFocusScroll?: () => void
 }
 
-export function Input({ label, error, leftIcon, rightElement, readOnly, inputRef, onFocusScroll, ...props }: InputProps) {
+export function Input({ label, error, leftIcon, rightElement, readOnly, onSurface, inputRef, onFocusScroll, ...props }: InputProps) {
   const { colors } = useTheme()
   const [isFocused, setIsFocused] = useState(false)
   const internalRef = useRef<TextInput>(null)
@@ -23,47 +25,25 @@ export function Input({ label, error, leftIcon, rightElement, readOnly, inputRef
     ? colors.error
     : isFocused
     ? colors.primary
-    : withAlpha(colors.textMuted, 0.251)
+    : colors.border
 
   return (
-    <View className="mb-5">
-      {label && (
-        <Text className="text-sm font-medium mb-2" style={{ color: colors.textSecondary }}>
-          {label}
-        </Text>
-      )}
+    <View style={styles.wrap}>
+      {label && <Text style={[styles.label, { color: colors.textSecondary }]}>{label}</Text>}
       <View
-        style={{
-          backgroundColor: colors.bgElevated,
-          borderWidth: 1.5,
-          borderColor,
-          borderRadius: 14,
-          flexDirection: 'row',
-          alignItems: 'center',
-        }}
+        style={[
+          styles.field,
+          { backgroundColor: onSurface ? colors.bgElevated : colors.bgSurface, borderColor },
+        ]}
       >
-        {leftIcon && (
-          <View style={{ paddingLeft: 16 }}>
-            {leftIcon}
-          </View>
-        )}
+        {leftIcon}
         <TextInput
           ref={ref}
           {...props}
-          style={[
-            {
-              flex: 1,
-              paddingHorizontal: 14,
-              paddingVertical: 15,
-              fontSize: 16,
-              color: readOnly ? colors.textMuted : colors.textPrimary,
-              opacity: readOnly ? 0.75 : 1,
-            },
-            props.style,
-          ]}
-          placeholderTextColor={withAlpha(colors.textMuted, 0.6)}
+          style={[styles.input, { color: readOnly ? colors.textMuted : colors.textPrimary }, props.style]}
+          placeholderTextColor={colors.textMuted}
           underlineColorAndroid="transparent"
-          editable={!readOnly}
+          editable={!readOnly && props.editable !== false}
           onFocus={(e) => {
             if (!readOnly) {
               setIsFocused(true)
@@ -76,17 +56,28 @@ export function Input({ label, error, leftIcon, rightElement, readOnly, inputRef
             props.onBlur?.(e)
           }}
         />
-        {rightElement && (
-          <View style={{ paddingRight: 14 }}>
-            {rightElement}
-          </View>
-        )}
+        {rightElement}
       </View>
-      {error && (
-        <Text className="text-xs mt-1" style={{ color: colors.error }}>
-          {error}
-        </Text>
-      )}
+      {error && <Text style={[styles.error, { color: colors.error }]}>{error}</Text>}
     </View>
   )
 }
+
+/** One line is a pill; a field for several lines keeps the same corners. */
+export const FIELD = { minHeight: 52, radius: 26, paddingHorizontal: 18 } as const
+
+const styles = StyleSheet.create({
+  wrap: { marginBottom: 18 },
+  label: { ...TYPE.label, marginBottom: 8 },
+  field: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    minHeight: FIELD.minHeight,
+    paddingHorizontal: FIELD.paddingHorizontal,
+    borderWidth: 1,
+    borderRadius: FIELD.radius,
+  },
+  input: { flex: 1, paddingHorizontal: 0, paddingVertical: 13, fontSize: 16 },
+  error: { fontSize: 13, lineHeight: 18, marginTop: 6 },
+})

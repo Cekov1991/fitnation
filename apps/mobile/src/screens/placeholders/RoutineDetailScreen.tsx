@@ -142,7 +142,7 @@ export function RoutineDetailScreen({ route, navigation }: Props) {
 
         {/* Workouts */}
         {workouts.length === 0 ? (
-          <EmptyState variant="card" title="No workouts" />
+          <EmptyState variant="inline" title="No workouts" />
         ) : (
           <>
             <SectionLabel>Workouts</SectionLabel>

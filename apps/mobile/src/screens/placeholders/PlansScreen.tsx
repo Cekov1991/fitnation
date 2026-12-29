@@ -37,7 +37,8 @@ import { Button, BUTTON, useButtonContentColor } from '../../components/ui/Butto
 import { EmptyState } from '../../components/ui/EmptyState'
 import { PageTitle } from '../../components/ui/ScreenHeader'
 import { SectionLabel } from '../../components/ui/SectionLabel'
-import { PlanTypeSwitcher, type PlanType } from '../../components/ui/PlanTypeSwitcher'
+import { PLAN_TABS, type PlanType } from '../../components/plans/planTabs'
+import { WordTabs } from '../../components/ui/WordTabs'
 import { ActionSheet } from '../../components/ui/ActionSheet'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
@@ -389,11 +390,7 @@ export function PlansScreen() {
 
         {/* Plan Type Switcher — only rendered when Programs tab is relevant */}
         {showProgramsTab && (
-          <PlanTypeSwitcher
-            activeType={effectiveTab}
-            onTypeChange={setActiveTab}
-            showPrograms
-          />
+          <WordTabs tabs={PLAN_TABS} active={effectiveTab} onChange={setActiveTab} style={{ marginBottom: 20 }} />
         )}
 
         {/* ── Custom Plans Tab ── */}
@@ -464,7 +461,7 @@ export function PlansScreen() {
 
                       {/* Workout list */}
                       {sortedWorkouts(activePlan.workout_templates).length === 0 ? (
-                        <EmptyState variant="card" title="This plan has no workouts yet" />
+                        <EmptyState variant="inline" title="This plan has no workouts yet" />
                       ) : (
                         sortedWorkouts(activePlan.workout_templates).map(renderWorkoutRow)
                       )}
@@ -476,7 +473,7 @@ export function PlansScreen() {
                 <SectionLabel>All Plans</SectionLabel>
 
                 {allOtherPlans.length === 0 ? (
-                  <EmptyState variant="card" title="No other plans" />
+                  <EmptyState variant="inline" title="No other plans" />
                 ) : (
                   allOtherPlans.map((plan: PlanResource) => {
                     const workouts = sortedWorkouts(plan.workout_templates)
@@ -503,7 +500,7 @@ export function PlansScreen() {
                         <View style={[styles.divider, { backgroundColor: colors.bgElevated }]} />
 
                         {workouts.length === 0 ? (
-                          <EmptyState variant="card" title="This plan has no workouts yet" />
+                          <EmptyState variant="inline" title="This plan has no workouts yet" />
                         ) : (
                           workouts.map(renderWorkoutRow)
                         )}
@@ -672,7 +669,7 @@ export function PlansScreen() {
                 <SectionLabel>All Programs</SectionLabel>
 
                 {inactivePrograms.length === 0 ? (
-                  <EmptyState variant="card" title="No other programs" />
+                  <EmptyState variant="inline" title="No other programs" />
                 ) : (
                   inactivePrograms.map((prog: ProgramResource) =>
                     renderProgramCard(prog, false),

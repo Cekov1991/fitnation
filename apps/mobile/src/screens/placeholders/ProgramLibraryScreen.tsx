@@ -86,7 +86,7 @@ export function ProgramLibraryScreen({ navigation }: Props) {
           <ErrorState message="Failed to load programs" onRetry={() => refetch()} />
         ) : libraryPrograms.length === 0 ? (
           <EmptyState
-            variant="card"
+            variant="inline"
             title="No programs in the library"
             description="Your gym hasn't published any programs yet."
           />

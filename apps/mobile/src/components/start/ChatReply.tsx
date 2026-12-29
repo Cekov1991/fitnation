@@ -2,10 +2,10 @@ import { useLayoutEffect, useRef } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated'
 import { useTheme } from '../../context/ThemeContext'
+import { PILL } from '../ui/Pill'
 import type { Spot } from './AnswerPill'
 import { BrandGradient } from './BrandGradient'
 import { EASE, MOTION } from './motion'
-import { START } from './tokens'
 
 /** What the person just said, at the top right. It glides there from the answer they tapped. */
 export function ChatReply({ text, from }: { text: string; from: Spot | null }) {
@@ -56,5 +56,5 @@ const styles = StyleSheet.create({
   // On top: it passes over the question on its way up.
   place: { alignSelf: 'flex-end', maxWidth: '86%', marginBottom: 18, zIndex: 1 },
   bubble: { paddingVertical: 10, paddingHorizontal: 18, borderRadius: 22, borderBottomRightRadius: 6 },
-  text: { fontSize: START.answer.fontSize, lineHeight: 24, fontWeight: '700' },
+  text: { fontSize: PILL.fontSize, lineHeight: 24, fontWeight: '700' },
 })

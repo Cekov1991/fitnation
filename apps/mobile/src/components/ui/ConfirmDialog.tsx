@@ -1,8 +1,7 @@
-import { Modal, View, Text, Pressable, StyleSheet } from 'react-native'
-import { withAlpha } from '@fit-nation/shared'
-import { AlertTriangle, Info } from 'lucide-react-native'
-import { useTheme } from '../../context/ThemeContext'
+import { StyleSheet, View } from 'react-native'
+import { STACK_GAP } from '../../constants/layout'
 import { Button } from './Button'
+import { SlideUpSheet } from './SlideUpSheet'
 
 interface ConfirmDialogProps {
   visible: boolean
@@ -15,6 +14,11 @@ interface ConfirmDialogProps {
   onConfirm: () => void
 }
 
+/**
+ * "Are you sure?", from the bottom like every other menu. The solid button is
+ * the one that is safe to hit: for something that can't be undone that is the
+ * way back, and the red words do it.
+ */
 export function ConfirmDialog({
   visible,
   onClose,
@@ -25,110 +29,28 @@ export function ConfirmDialog({
   destructive = false,
   onConfirm,
 }: ConfirmDialogProps) {
-  const { colors } = useTheme()
-
   const handleConfirm = () => {
     onConfirm()
     onClose()
   }
 
-  const iconColor = destructive ? colors.error : colors.primary
-  const iconBg = destructive ? withAlpha(colors.error, 0.094) : withAlpha(colors.primary, 0.094)
-  const Icon = destructive ? AlertTriangle : Info
-
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="fade"
-      onRequestClose={onClose}
-      statusBarTranslucent
-    >
-      <Pressable style={[styles.backdrop, { backgroundColor: colors.scrim }]} onPress={onClose}>
-        <Pressable
-          onPress={() => {}}
-          style={[
-            styles.card,
-            { backgroundColor: colors.bgSurface, borderColor: colors.border },
-          ]}
-        >
-          {/* Icon + Header */}
-          <View style={styles.headerSection}>
-            <View style={[styles.iconWrap, { backgroundColor: iconBg }]}>
-              <Icon size={22} color={iconColor} />
-            </View>
-            <Text style={[styles.title, { color: colors.textPrimary }]}>
-              {title}
-            </Text>
-            {!!message && (
-              <Text style={[styles.message, { color: colors.textSecondary }]}>
-                {message}
-              </Text>
-            )}
-          </View>
-
-          {/* Buttons stacked vertically */}
-          <View style={styles.buttonsContainer}>
-            <Button
-              label={confirmLabel}
-              variant={destructive ? 'destructive' : 'primary'}
-              size="md"
-              onPress={handleConfirm}
-            />
-            <Button label={cancelLabel} variant="ghost" size="sm" onPress={onClose} />
-          </View>
-        </Pressable>
-      </Pressable>
-    </Modal>
+    <SlideUpSheet visible={visible} onClose={onClose} title={title} titleSize="big" message={message}>
+      <View style={styles.buttons}>
+        {destructive ? (
+          <>
+            <Button label={cancelLabel} onPress={onClose} />
+            <Button label={confirmLabel} variant="destructive" onPress={handleConfirm} />
+          </>
+        ) : (
+          <>
+            <Button label={confirmLabel} onPress={handleConfirm} />
+            <Button label={cancelLabel} variant="secondary" onPress={onClose} />
+          </>
+        )}
+      </View>
+    </SlideUpSheet>
   )
 }
 
-const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 32,
-  },
-  card: {
-    width: '100%',
-    maxWidth: 320,
-    borderRadius: 20,
-    borderWidth: 1,
-    overflow: 'hidden',
-    paddingBottom: 16,
-  },
-
-  // Header
-  headerSection: {
-    paddingHorizontal: 24,
-    paddingTop: 28,
-    paddingBottom: 20,
-    alignItems: 'center',
-    gap: 10,
-  },
-  iconWrap: {
-    width: 48,
-    height: 48,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 4,
-  },
-  title: {
-    fontSize: 17,
-    fontWeight: '700',
-    textAlign: 'center',
-  },
-  message: {
-    fontSize: 13,
-    lineHeight: 19,
-    textAlign: 'center',
-  },
-
-  // Buttons
-  buttonsContainer: {
-    paddingHorizontal: 16,
-    gap: 8,
-  },
-})
+const styles = StyleSheet.create({ buttons: { marginTop: 24, gap: STACK_GAP } })

@@ -1,74 +1,57 @@
 import type { ReactNode } from 'react'
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import { ArrowLeft } from 'lucide-react-native'
+import { StyleSheet, Text, View } from 'react-native'
+import { ChevronLeft } from 'lucide-react-native'
 import { useTheme } from '../../context/ThemeContext'
-import { RADIUS, SCREEN } from '../../constants/layout'
+import { SCREEN } from '../../constants/layout'
+import { TYPE } from '../../constants/type'
+import { Big } from './Big'
+import { ROUND_BUTTON, RoundButton } from './RoundButton'
 
 /**
- * The header of a stacked screen: round back button, 24/700 title, optional
- * subtitle and trailing slot. Tab-root screens use <PageTitle> instead.
+ * The top of a screen: the round back button, and under it the one big line.
+ *
+ * - <ScreenHeader>  both together, for a screen that does not scroll, and for
+ *                   loading and error branches.
+ * - <ScreenBar>     the line with the back button, which stays while the rest scrolls,
+ * - <PageTitle>     and the words, first thing in what scrolls. Also the title
+ *                   of the five tabs, which have no way back.
  *
  * Renders inside the screen's padded content, so it carries no horizontal
- * padding of its own. `ui-standards.test.ts` fails on an ArrowLeft outside
+ * padding of its own. `ui-standards.test.ts` fails on a back arrow outside
  * this file.
  */
-export const HEADER = {
-  title: 24,
-  backIcon: 22,
-  gap: 16,
-} as const
+export const HEADER = { gap: 12, paddingTop: 12, paddingBottom: 16 } as const
 
-export interface ScreenHeaderProps {
-  title: string
-  subtitle?: string
-  /** Omit for a screen with no back navigation. */
-  onBack?: () => void
-  /** Trailing slot: an edit button, a menu. */
+interface PageTitleProps {
+  /** Words, or words with a <Key> in them. */
+  title: ReactNode
+  subtitle?: ReactNode
+  /** Beside the title: an edit button, an X. */
   right?: ReactNode
-  /** Header centred title lines; long workout names get two. */
+  /** Long workout names get two lines. */
   titleLines?: number
 }
 
-export function ScreenHeader({ title, subtitle, onBack, right, titleLines = 2 }: ScreenHeaderProps) {
-  const { colors } = useTheme()
+export interface ScreenHeaderProps extends PageTitleProps {
+  /** Omit for a screen with no back navigation. */
+  onBack?: () => void
+}
+
+export function ScreenBar({ onBack, right }: { onBack: () => void; right?: ReactNode }) {
   return (
-    <View style={styles.row}>
-      {onBack && (
-        <TouchableOpacity
-          onPress={onBack}
-          accessibilityRole="button"
-          accessibilityLabel="Back"
-          hitSlop={8}
-          style={[styles.back, { backgroundColor: colors.bgElevated }]}
-        >
-          <ArrowLeft size={HEADER.backIcon} color={colors.textSecondary} />
-        </TouchableOpacity>
-      )}
-      <View style={styles.text}>
-        <Text numberOfLines={titleLines} style={[styles.title, { color: colors.textPrimary }]}>
-          {title}
-        </Text>
-        {!!subtitle && (
-          <Text numberOfLines={1} style={[styles.subtitle, { color: colors.textSecondary }]}>
-            {subtitle}
-          </Text>
-        )}
-      </View>
+    <View style={styles.bar}>
+      <RoundButton icon={ChevronLeft} iconSize={ROUND_BUTTON.back} label="Back" onPress={onBack} />
       {right}
     </View>
   )
 }
 
-/**
- * The title block of a tab-root screen (Plans, Progress, Profile, the
- * catalog): brand-coloured 30/700 with an optional one-line subtitle.
- */
-export function PageTitle({ title, subtitle, right }: { title: string; subtitle?: string; right?: ReactNode }) {
+export function PageTitle({ title, subtitle, right, titleLines = 2 }: PageTitleProps) {
   const { colors } = useTheme()
   return (
-    <View style={styles.row}>
+    <View style={styles.title}>
       <View style={styles.text}>
-        <Text style={[styles.pageTitle, { color: colors.primary }]}>{title}</Text>
+        <Big numberOfLines={titleLines}>{title}</Big>
         {!!subtitle && <Text style={[styles.subtitle, { color: colors.textSecondary }]}>{subtitle}</Text>}
       </View>
       {right}
@@ -76,17 +59,20 @@ export function PageTitle({ title, subtitle, right }: { title: string; subtitle?
   )
 }
 
+/** With a way back, `right` stands across from it; without one, beside the title. */
+export function ScreenHeader({ onBack, right, ...title }: ScreenHeaderProps) {
+  if (!onBack) return <PageTitle {...title} right={right} />
+  return (
+    <View>
+      <ScreenBar onBack={onBack} right={right} />
+      <PageTitle {...title} />
+    </View>
+  )
+}
+
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: HEADER.gap,
-    paddingTop: SCREEN.paddingTop,
-    paddingBottom: SCREEN.paddingTop,
-  },
-  back: { padding: 8, borderRadius: RADIUS.pill },
+  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: HEADER.gap, minHeight: ROUND_BUTTON.size, marginTop: SCREEN.paddingTop - 4 },
+  title: { flexDirection: 'row', alignItems: 'center', gap: HEADER.gap, paddingTop: HEADER.paddingTop, paddingBottom: HEADER.paddingBottom },
   text: { flex: 1, minWidth: 0 },
-  title: { fontSize: HEADER.title, fontWeight: '700' },
-  pageTitle: { fontSize: 30, fontWeight: '700' },
-  subtitle: { fontSize: 14, marginTop: 2 },
+  subtitle: { ...TYPE.body, marginTop: 4 },
 })

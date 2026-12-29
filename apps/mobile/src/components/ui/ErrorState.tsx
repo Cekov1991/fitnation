@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native'
 import { AlertCircle } from 'lucide-react-native'
+import { TYPE } from '../../constants/type'
 import { useTheme } from '../../context/ThemeContext'
 import { Button } from './Button'
 
@@ -26,6 +27,6 @@ export function ErrorState({ message = 'Something went wrong', onRetry }: ErrorS
 
 const styles = StyleSheet.create({
   page: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32, gap: 8 },
-  message: { fontSize: 16, fontWeight: '600', textAlign: 'center', marginTop: 8 },
+  message: { ...TYPE.name, textAlign: 'center', marginTop: 8 },
   action: { alignSelf: 'center', marginTop: 16, minWidth: 160 },
 })

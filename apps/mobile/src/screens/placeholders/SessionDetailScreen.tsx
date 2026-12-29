@@ -201,7 +201,7 @@ export function SessionDetailScreen({ route, navigation }: Props) {
             })}
           </View>
         ) : (
-          <EmptyState variant="card" title="No exercises" />
+          <EmptyState variant="inline" title="No exercises" />
         )}
 
         {!!session.notes && (
@@ -275,7 +275,6 @@ function SessionExerciseRow({ detail, unit, expanded, onToggle, onOpen }: Sessio
   return (
     <View>
       <ExerciseRow
-        surface="plain"
         name={se.exercise?.name ?? 'Unknown exercise'}
         image={se.exercise?.image}
         meta={summarizeSets(sets, { weighted, unit })}
@@ -359,10 +358,10 @@ const styles = StyleSheet.create({
 
   sectionLabel: { marginTop: SECTION_GAP, marginLeft: 4 },
   // The row itself is <ExerciseRow>; this card wraps it plus the expanded set list.
-  exerciseCard: { borderRadius: EXERCISE_ROW.radius },
+  exerciseCard: { borderRadius: RADIUS.row },
   rowFigure: { alignItems: 'flex-end' },
-  rowVolume: { fontSize: EXERCISE_ROW.nameSize, fontWeight: '700' },
-  rowUnit: { fontSize: EXERCISE_ROW.metaSize, marginTop: 1 },
+  rowVolume: { fontSize: 16, fontWeight: '700' },
+  rowUnit: { fontSize: 14, marginTop: 1 },
   setList: { paddingHorizontal: 16, paddingBottom: 12 },
   setRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10 },
   setLabel: { width: 52, fontSize: 14 },

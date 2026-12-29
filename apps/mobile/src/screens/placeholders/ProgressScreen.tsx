@@ -35,6 +35,7 @@ import { SCREEN } from '../../constants/layout'
 import { SkeletonBox } from '../../components/ui/SkeletonBox'
 import { ErrorState } from '../../components/ui/ErrorState'
 import { PageTitle } from '../../components/ui/ScreenHeader'
+import { WordTabs } from '../../components/ui/WordTabs'
 import { StrengthScoreModal, needsBodyWeight } from '../../components/progress/StrengthScoreModal'
 import { BalanceModal } from '../../components/progress/BalanceModal'
 import { WeeklyProgressModal } from '../../components/progress/WeeklyProgressModal'
@@ -44,7 +45,12 @@ import type { AppStackParamList } from '../../navigation/types'
 
 type Nav = NativeStackNavigationProp<AppStackParamList>
 
-type ProgressTab = 'calendar' | 'metrics'
+const PROGRESS_TABS = [
+  { id: 'calendar', label: 'Calendar' },
+  { id: 'metrics', label: 'Metrics' },
+] as const
+
+type ProgressTab = (typeof PROGRESS_TABS)[number]['id']
 
 const WEEKDAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
@@ -234,29 +240,7 @@ export function ProgressScreen() {
       >
         <PageTitle title="Progress" subtitle="Track your fitness journey" />
 
-        {/* Segment Switcher */}
-        <View
-          className="flex-row rounded-full p-1 mb-6"
-          style={{ backgroundColor: colors.segmentTrack }}
-        >
-          {(['calendar', 'metrics'] as ProgressTab[]).map((tab) => (
-            <TouchableOpacity
-              key={tab}
-              onPress={() => setProgressTab(tab)}
-              className="flex-1 rounded-full py-3 items-center"
-              style={{
-                backgroundColor: progressTab === tab ? colors.segmentActive : 'transparent',
-              }}
-            >
-              <Text
-                className="text-sm font-semibold"
-                style={{ color: progressTab === tab ? colors.textPrimary : colors.textSecondary }}
-              >
-                {tab === 'calendar' ? 'Calendar' : 'Metrics'}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
+        <WordTabs tabs={PROGRESS_TABS} active={progressTab} onChange={setProgressTab} style={{ marginBottom: 16 }} />
 
         {/* ── Calendar Tab ── */}
         {progressTab === 'calendar' && (

@@ -18,6 +18,8 @@ import { Maximize2, X } from 'lucide-react-native'
 import * as ScreenOrientation from 'expo-screen-orientation'
 import { useExercises, useExerciseHistory, useWeightUnit, allowsWeightLogging, withAlpha, formatDate, formatSignedPercent } from '@fit-nation/shared'
 import { useTheme } from '../../context/ThemeContext'
+import { EXERCISE_TABS, type ExerciseTab } from '../../components/exercises/exerciseTabs'
+import { WordTabs } from '../../components/ui/WordTabs'
 import { ScreenHeader } from '../../components/ui/ScreenHeader'
 import { SectionLabel } from '../../components/ui/SectionLabel'
 import { EmptyState } from '../../components/ui/EmptyState'
@@ -130,7 +132,7 @@ type Props = AppScreenProps<'WorkoutSessionExerciseDetail'>
 export function WorkoutSessionExerciseDetailScreen({ route, navigation }: Props) {
   const { exerciseId } = route.params
   const { colors } = useTheme()
-  const [activeTab, setActiveTab] = useState<'guidance' | 'performance'>('performance')
+  const [activeTab, setActiveTab] = useState<ExerciseTab>('performance')
   const [chartMode, setChartMode] = useState<'volume' | 'weight'>('weight')
 
   const { data: exercises = [] } = useExercises()
@@ -194,44 +196,7 @@ export function WorkoutSessionExerciseDetailScreen({ route, navigation }: Props)
           <ScreenHeader title={exercise?.name ?? ''} titleLines={1} onBack={() => navigation.goBack()} />
         </View>
 
-        {/* Tabs — pill style matching web segmentTrack */}
-        <View
-          style={{
-            flexDirection: 'row',
-            marginHorizontal: SCREEN.paddingX,
-            marginTop: 16,
-            marginBottom: 16,
-            borderRadius: 999,
-            padding: 4,
-            backgroundColor: colors.segmentTrack,
-          }}
-        >
-          {(['guidance', 'performance'] as const).map(tab => (
-            <TouchableOpacity
-              key={tab}
-              onPress={() => setActiveTab(tab)}
-              style={{
-                flex: 1,
-                paddingVertical: 12,
-                borderRadius: 999,
-                alignItems: 'center',
-                backgroundColor: activeTab === tab ? colors.segmentActive : 'transparent',
-              }}
-              activeOpacity={0.7}
-            >
-              <Text
-                style={{
-                  fontSize: 14,
-                  fontWeight: '500',
-                  textTransform: 'capitalize',
-                  color: activeTab === tab ? colors.textPrimary : colors.textSecondary,
-                }}
-              >
-                {tab}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
+        <WordTabs tabs={EXERCISE_TABS} active={activeTab} onChange={setActiveTab} style={{ marginHorizontal: SCREEN.paddingX, marginVertical: 12 }} />
 
         {/* Video / Image — full-width 16:9, shown on both tabs */}
         <View
@@ -442,7 +407,7 @@ export function WorkoutSessionExerciseDetailScreen({ route, navigation }: Props)
                 </>
               ) : !historyData || historyData.performance_data.length === 0 ? (
                 <EmptyState
-                  variant="card"
+                  variant="inline"
                   title="Nothing logged yet"
                   description="Complete a set of this exercise to see your history here."
                 />

@@ -1,4 +1,4 @@
-import { type ViewStyle } from 'react-native'
+import type { DimensionValue, ViewStyle } from 'react-native'
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -7,10 +7,11 @@ import Animated, {
   Easing,
 } from 'react-native-reanimated'
 import { useEffect } from 'react'
+import { withAlpha } from '@fit-nation/shared'
 import { useTheme } from '../../context/ThemeContext'
 
 interface SkeletonBoxProps {
-  width?: number | string
+  width?: DimensionValue
   height?: number
   style?: ViewStyle
   className?: string
@@ -34,7 +35,7 @@ export function SkeletonBox({ width = '100%', height = 20, style, className }: S
   return (
     <Animated.View
       className={`rounded-xl ${className || ''}`}
-      style={[{ width, height, backgroundColor: colors.bgElevated }, animatedStyle, style]}
+      style={[{ width, height, backgroundColor: withAlpha(colors.textPrimary, 0.07) }, animatedStyle, style]}
     />
   )
 }

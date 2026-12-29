@@ -6,6 +6,7 @@ import { Minus, Plus, type LucideIcon } from 'lucide-react-native'
 import { UNIT_OPTIONS, weightUnitLabel, withAlpha } from '@fit-nation/shared'
 import type { UnitSystem } from '@fit-nation/shared'
 import { RADIUS, SCREEN } from '../../constants/layout'
+import { SHORT_PHONE } from '../../constants/type'
 import { useTheme } from '../../context/ThemeContext'
 import { tick } from '../../lib/haptics'
 import { SCALE_BLOCK, clampWeight, openingWeight, sameSpot, weightScale } from '../../screens/Onboarding/weightScale'
@@ -46,7 +47,7 @@ export function WeightPicker({ weight, unit: startUnit, onNext, onSkip }: Weight
   const number = useRef<View>(null)
   const skip = useRef<View>(null)
   const { number: size } = WEIGHT_PICKER
-  const fontSize = height < START.shortPhone ? size.short : Math.min(size.max, width * size.share)
+  const fontSize = height < SHORT_PHONE ? size.short : Math.min(size.max, width * size.share)
 
   function step(by: 1 | -1) {
     const next = clampWeight(value + by, unit)

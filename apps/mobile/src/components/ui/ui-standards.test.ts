@@ -57,6 +57,10 @@ describe('ui standards', () => {
     expect(offenders(screens(), /\bArrowLeft\b/g)).toEqual([]);
   });
 
+  it('the back button is the header\'s', () => {
+    expect(offenders(everything(), /<RoundButton[^>]*label="Back"/g, new Set(['components/ui/ScreenHeader.tsx']))).toEqual([]);
+  });
+
   it('screens do not hand-roll a CTA button (use <Button>)', () => {
     // A TouchableOpacity styled like a full-width pill: py-4 with a rounded corner class …
     const nativewind = /className="[^"]*\b(?:py-4[^"]*rounded-(?:xl|2xl)|rounded-(?:xl|2xl)[^"]*py-4)\b[^"]*"/g;
@@ -74,7 +78,6 @@ describe('ui standards', () => {
       'components/ui/GradientText.tsx',
       // The start chat's reply bubble and progress line.
       'components/start/BrandGradient.tsx',
-      'components/ui/ToastHost.tsx',
       'components/ui/WorkoutTemplateSelector.tsx',
       'components/workout-session/RestTimer.tsx',
       'components/workout-session/SetLogCard.tsx',
@@ -113,7 +116,7 @@ describe('ui standards', () => {
     expect(offenders(live, /\bwithTiming\(/g)).toEqual([]);
   });
 
-  it('screens do not hand-roll a dashed "add" tile or a 24-radius card (use <Button variant="dashed"> / <Card variant="summary">)', () => {
+  it('screens do not hand-roll a dashed "add" tile or a 24-radius card (use <Button variant="plain"> and space)', () => {
     const dashed = /border-dashed|borderStyle:\s*'dashed'/g;
     const bigRadius = /\bborderRadius:\s*24\b|\brounded-3xl\b/g;
     const allow = new Set<string>([
@@ -147,13 +150,10 @@ describe('ui standards', () => {
     expect(offenders(screens(), literal)).toEqual([]);
   });
 
-  it('small-caps captions are <SectionLabel>', () => {
+  it('captions are <SectionLabel>, in normal letters', () => {
     const nativewind = /className="[^"]*\buppercase\b[^"]*"/g;
     const stylesheet = /textTransform:\s*'uppercase'/g;
-    const allow = new Set<string>([
-      'components/ui/SectionLabel.tsx',
-    ]);
-    expect([...offenders(everything(), nativewind, allow), ...offenders(everything(), stylesheet, allow)]).toEqual([]);
+    expect([...offenders(everything(), nativewind), ...offenders(everything(), stylesheet)]).toEqual([]);
   });
 
   it('the app has one look, dark on every phone: nothing asks the phone for its theme', () => {

@@ -57,7 +57,8 @@ import { Card } from '../../components/ui/Card'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { SectionLabel } from '../../components/ui/SectionLabel'
 import { GradientText } from '../../components/ui/GradientText'
-import { PlanTypeSwitcher, type PlanType } from '../../components/ui/PlanTypeSwitcher'
+import { PLAN_TABS, type PlanType } from '../../components/plans/planTabs'
+import { WordTabs } from '../../components/ui/WordTabs'
 import { SkeletonBox } from '../../components/ui/SkeletonBox'
 import { WorkoutCard } from '../../components/ui/WorkoutCard'
 import { WorkoutTemplateSelector } from '../../components/ui/WorkoutTemplateSelector'
@@ -373,7 +374,7 @@ export function DashboardScreen() {
         </View>
 
         {/* ─── Plan-type segment ─── */}
-        <PlanTypeSwitcher activeType={activeTab} onTypeChange={setActiveTab} />
+        <WordTabs tabs={PLAN_TABS} active={activeTab} onChange={setActiveTab} style={{ marginBottom: 16 }} />
 
         {/* ═══ Programs Tab ═══ */}
         {activeTab === 'programs' && (
@@ -543,7 +544,7 @@ export function DashboardScreen() {
                     onEditWorkout={handleEditWorkout}
                   />
                 ) : (
-                  <EmptyState variant="card" title="No workouts available for this week" />
+                  <EmptyState variant="inline" title="No workouts available for this week" />
                 )}
               </>
             )}

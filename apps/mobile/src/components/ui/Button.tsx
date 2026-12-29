@@ -17,11 +17,11 @@ import { RADIUS } from '../../constants/layout'
  * Variants
  * - primary        solid primary colour, the screen's main action ("Start Workout", "Save")
  * - accent         solid secondary colour, an in-progress main action ("Continue Workout")
- * - secondary      surface with a hairline border ("Regenerate", "Repeat this session", modal "Cancel")
+ * - secondary      an outline ("Next Exercise", "Repeat This Session", a menu's "Cancel")
  * - ghost          text only ("Skip", "Cancel" under a primary)
- * - destructive    outlined in error colour ("Cancel Workout", "Delete")
+ * - destructive    the same outline with red words ("Cancel Workout", "Delete")
  * - destructiveSolid  solid error fill, textButton text — the final confirmation of an irreversible action ("Delete Account" in the delete sheet)
- * - dashed         dashed outline in brand colour, the "add one more" tile at the end of a list
+ * - plain          words with a coloured icon, as wide as they are ("Add Exercise", "Overview")
  * - onBrand        solid textButton fill with brand text — the main action on a brand-gradient card ("Log Set")
  * - onBrandGhost   translucent textButton fill — the secondary action on a brand-gradient card ("Cancel", "Generate Smart Workout")
  *
@@ -29,11 +29,11 @@ import { RADIUS } from '../../constants/layout'
  * or a dialog row.
  */
 export const BUTTON = {
-  md: { paddingVertical: 16, fontSize: 16, radius: RADIUS.row, icon: 20 },
-  sm: { paddingVertical: 10, fontSize: 14, radius: RADIUS.control, icon: 16 },
+  md: { minHeight: 54, paddingVertical: 14, fontSize: 16, radius: RADIUS.row, icon: 20 },
+  sm: { minHeight: 44, paddingVertical: 10, fontSize: 14, radius: RADIUS.control, icon: 16 },
 } as const
 
-export type ButtonVariant = 'primary' | 'accent' | 'secondary' | 'ghost' | 'destructive' | 'destructiveSolid' | 'dashed' | 'onBrand' | 'onBrandGhost'
+export type ButtonVariant = 'primary' | 'accent' | 'secondary' | 'ghost' | 'destructive' | 'destructiveSolid' | 'plain' | 'onBrand' | 'onBrandGhost'
 export type ButtonSize = 'md' | 'sm'
 
 export interface ButtonProps extends Omit<TouchableOpacityProps, 'children'> {
@@ -47,7 +47,10 @@ export interface ButtonProps extends Omit<TouchableOpacityProps, 'children'> {
   iconRight?: ReactNode
 }
 
-/** The colour of text and icons on each variant, for callers rendering an `icon`. */
+/** The buttons with a fill of their own; the others are quieter, in words too. */
+const SOLID: ReadonlySet<ButtonVariant> = new Set(['primary', 'accent', 'destructiveSolid', 'onBrand', 'onBrandGhost'])
+
+/** The colour of text and icons on each variant, for callers rendering an `icon`. On a `plain` one the icon is the brand's colour instead. */
 export function useButtonContentColor(variant: ButtonVariant = 'primary'): string {
   const { colors } = useTheme()
   switch (variant) {
@@ -59,7 +62,6 @@ export function useButtonContentColor(variant: ButtonVariant = 'primary'): strin
     case 'onBrandGhost':
       return colors.textButton
     case 'onBrand':
-    case 'dashed':
       return colors.primary
     case 'destructive':
       return colors.error
@@ -85,17 +87,14 @@ export function Button({
   const contentColor = useButtonContentColor(variant)
   const dims = BUTTON[size]
 
-  // The dashed tile is taller than a pill: it reads as a drop zone at the end of a list.
-  const paddingVertical = variant === 'dashed' ? 24 : dims.paddingVertical
-
   const surface: Record<ButtonVariant, object> = {
     primary: { backgroundColor: colors.primary },
     accent: { backgroundColor: colors.secondary },
-    secondary: { backgroundColor: colors.bgSurface, borderWidth: 1, borderColor: colors.border },
+    secondary: { borderWidth: 1, borderColor: colors.border },
     ghost: {},
-    destructive: { borderWidth: 1, borderColor: withAlpha(colors.error, 0.35) },
+    destructive: { borderWidth: 1, borderColor: colors.border },
     destructiveSolid: { backgroundColor: colors.error },
-    dashed: { borderWidth: 2, borderStyle: 'dashed', borderColor: withAlpha(colors.primary, 0.3) },
+    plain: styles.plain,
     onBrand: { backgroundColor: colors.textButton },
     onBrandGhost: {
       backgroundColor: withAlpha(colors.textButton, 0.15),
@@ -113,13 +112,19 @@ export function Button({
       style={[styles.base, { borderRadius: dims.radius, opacity: disabled ? 0.6 : 1 }, surface[variant], style]}
       {...props}
     >
-      <View style={[styles.inner, { paddingVertical }]}>
+      <View
+        style={[
+          styles.inner,
+          { minHeight: dims.minHeight, paddingVertical: dims.paddingVertical },
+          variant === 'plain' && styles.plainInner,
+        ]}
+      >
         {loading ? (
           <ActivityIndicator color={contentColor} />
         ) : (
           <>
             {icon}
-            <Text style={{ color: contentColor, fontSize: dims.fontSize, fontWeight: variant === 'ghost' ? '600' : '700' }}>
+            <Text style={{ color: contentColor, fontSize: dims.fontSize, fontWeight: SOLID.has(variant) ? '700' : '600', flexShrink: 1, textAlign: 'center' }}>
               {label}
             </Text>
             {iconRight}
@@ -133,4 +138,6 @@ export function Button({
 const styles = StyleSheet.create({
   base: { alignSelf: 'stretch', overflow: 'hidden' },
   inner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 16 },
+  plain: { alignSelf: 'flex-start' },
+  plainInner: { minHeight: BUTTON.sm.minHeight, paddingVertical: 0, paddingHorizontal: 0 },
 })

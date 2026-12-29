@@ -1,19 +1,20 @@
 import { StyleSheet, Text } from 'react-native'
 import type { StyleProp, TextStyle } from 'react-native'
+import { TYPE } from '../../constants/type'
 import { useTheme } from '../../context/ThemeContext'
 
 /**
- * The small-caps caption above a group of content ("EXERCISES", "NOTES",
- * "WORKOUT PLAN") and under a figure in a stats row. One spelling for what
- * used to be seven. Bigger headings with an action belong to <SectionHeader>.
+ * The quiet word above a group ("Your Details", "Active Plan") and under a
+ * figure. In normal letters: a small shout over every group is what the boxes
+ * needed. A heading over a part of the page is a <SectionHeader>.
  */
-export const SECTION_LABEL = { fontSize: 12, letterSpacing: 1, marginBottom: 12 } as const
+export const SECTION_LABEL = { ...TYPE.label, marginBottom: 8 } as const
 
 interface SectionLabelProps {
   children: string
-  /** `muted` for captions inside a card; default sits on the page background. */
+  /** `muted` for a caption that comes after its figure or value. */
   tone?: 'default' | 'muted'
-  /** A status or brand colour for a caption that carries meaning (a status chip, a plan name on a brand card). Overrides `tone`. */
+  /** A status or brand colour for a caption that carries meaning ("Current", "Done"). Overrides `tone`. */
   color?: string
   numberOfLines?: number
   /** Margins only — never a size. */
@@ -32,12 +33,4 @@ export function SectionLabel({ children, tone = 'default', color, numberOfLines,
   )
 }
 
-const styles = StyleSheet.create({
-  label: {
-    fontSize: SECTION_LABEL.fontSize,
-    fontWeight: '700',
-    letterSpacing: SECTION_LABEL.letterSpacing,
-    textTransform: 'uppercase',
-    marginBottom: SECTION_LABEL.marginBottom,
-  },
-})
+const styles = StyleSheet.create({ label: SECTION_LABEL })

@@ -1,25 +1,39 @@
-import { View, Text, TouchableOpacity } from 'react-native'
+import { StyleSheet, Text, TouchableOpacity, View, type StyleProp, type ViewStyle } from 'react-native'
+import { SECTION_GAP } from '../../constants/layout'
+import { TYPE } from '../../constants/type'
 import { useTheme } from '../../context/ThemeContext'
 
 interface SectionHeaderProps {
   title: string
+  /** A sentence under it. */
+  subtitle?: string
   action?: { label: string; onPress: () => void }
+  /** Margins only. */
+  style?: StyleProp<ViewStyle>
 }
 
-export function SectionHeader({ title, action }: SectionHeaderProps) {
+/** The heading over a part of a page ("Recent Sessions"), with room above it instead of a line or a box. */
+export function SectionHeader({ title, subtitle, action, style }: SectionHeaderProps) {
   const { colors } = useTheme()
   return (
-    <View className="flex-row items-center justify-between mb-3">
-      <Text className="text-lg font-bold" style={{ color: colors.textPrimary }}>
-        {title}
-      </Text>
-      {action && (
-        <TouchableOpacity onPress={action.onPress}>
-          <Text className="text-sm font-medium" style={{ color: colors.primary }}>
-            {action.label}
-          </Text>
-        </TouchableOpacity>
-      )}
+    <View style={[styles.header, style]}>
+      <View style={styles.row}>
+        <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
+        {action && (
+          <TouchableOpacity onPress={action.onPress} accessibilityRole="button" hitSlop={12}>
+            <Text style={[styles.action, { color: colors.primary }]}>{action.label}</Text>
+          </TouchableOpacity>
+        )}
+      </View>
+      {!!subtitle && <Text style={[styles.subtitle, { color: colors.textSecondary }]}>{subtitle}</Text>}
     </View>
   )
 }
+
+const styles = StyleSheet.create({
+  header: { marginTop: SECTION_GAP + 4, marginBottom: 14 },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  title: { ...TYPE.mid, flexShrink: 1 },
+  subtitle: { ...TYPE.body, marginTop: 4 },
+  action: { fontSize: 14, fontWeight: '600' },
+})

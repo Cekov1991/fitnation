@@ -36,6 +36,8 @@ import {
 import { useTheme } from '../../context/ThemeContext'
 import { SkeletonBox } from '../../components/ui/SkeletonBox'
 import { Button } from '../../components/ui/Button'
+import { EXERCISE_TABS, type ExerciseTab } from '../../components/exercises/exerciseTabs'
+import { WordTabs } from '../../components/ui/WordTabs'
 import { ScreenHeader } from '../../components/ui/ScreenHeader'
 import { SectionLabel } from '../../components/ui/SectionLabel'
 import { EmptyState } from '../../components/ui/EmptyState'
@@ -151,7 +153,7 @@ function ExerciseVideoPlayer({ uri }: { uri: string }) {
 export function ExerciseDetailScreen({ route, navigation }: AppScreenProps<'ExerciseDetail'>) {
   const { exerciseName, initialTab = 'performance', action } = route.params
   const { colors } = useTheme()
-  const [activeTab, setActiveTab] = useState<'guidance' | 'performance'>(initialTab)
+  const [activeTab, setActiveTab] = useState<ExerciseTab>(initialTab)
   const [chartMode, setChartMode] = useState<'volume' | 'weight'>('weight')
 
   const { data: exercises = [] } = useExercises()
@@ -268,35 +270,7 @@ export function ExerciseDetailScreen({ route, navigation }: AppScreenProps<'Exer
           />
         </View>
 
-        {/* Tab Pill Switcher — comes before video, matching web layout */}
-        <View className="mb-4" style={{ paddingHorizontal: SCREEN.paddingX }}>
-          <View
-            className="flex-row p-1 rounded-full"
-            style={{ backgroundColor: colors.segmentTrack }}
-          >
-            {(['guidance', 'performance'] as const).map(tab => (
-              <TouchableOpacity
-                key={tab}
-                onPress={() => setActiveTab(tab)}
-                className="flex-1 py-3 rounded-full items-center"
-                style={{
-                  backgroundColor:
-                    activeTab === tab ? colors.segmentActive : 'transparent',
-                }}
-                activeOpacity={0.7}
-              >
-                <Text
-                  className="text-sm font-medium capitalize"
-                  style={{
-                    color: activeTab === tab ? colors.textPrimary : colors.textSecondary,
-                  }}
-                >
-                  {tab}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </View>
+        <WordTabs tabs={EXERCISE_TABS} active={activeTab} onChange={setActiveTab} style={{ marginHorizontal: SCREEN.paddingX, marginBottom: 16 }} />
 
         {/* Video / Image — full width, 16:9 */}
         <View
@@ -445,7 +419,7 @@ export function ExerciseDetailScreen({ route, navigation }: AppScreenProps<'Exer
                 <SkeletonBox height={160} />
               ) : !historyData?.performance_data?.length ? (
                 <EmptyState
-                  variant="card"
+                  variant="inline"
                   title="Nothing logged yet"
                   description="Complete a set of this exercise to see your history here."
                 />

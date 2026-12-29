@@ -240,7 +240,7 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
   const listFooter = (
     <>
       <Button
-        variant="dashed"
+        variant="plain"
         label="Add Exercise"
         icon={<Plus size={BUTTON.md.icon} color={colors.primary} />}
         onPress={() => navigation.navigate('WorkoutPreviewExercisePicker', { sessionId })}
@@ -350,14 +350,13 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
                 overshootRight={false}
               >
                 <SortableItemSurface
-                  style={{ borderRadius: EXERCISE_ROW.radius, borderWidth: 1 }}
+                  style={{ borderRadius: RADIUS.row, borderWidth: 1 }}
                   backgroundColor={colors.bgSurface}
                   activeBackgroundColor={colors.bgElevated}
                   borderColor={withAlpha(colors.primary, 0)}
                   activeBorderColor={withAlpha(colors.primary, 0.251)}
                 >
                   <ExerciseRow
-                    surface="plain"
                     name={ex.name}
                     image={ex.image}
                     onPressImage={() => navigation.navigate('ExerciseDetail', { exerciseName: ex.name })}

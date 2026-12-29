@@ -1,8 +1,6 @@
 import { useState } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
-import { Trash2 } from 'lucide-react-native'
-import { failureOf, withAlpha } from '@fit-nation/shared'
-import { useTheme } from '../../context/ThemeContext'
+import { StyleSheet, View } from 'react-native'
+import { failureOf } from '@fit-nation/shared'
 import { STACK_GAP } from '../../constants/layout'
 import { Button } from '../ui/Button'
 import { Input } from '../ui/Input'
@@ -16,8 +14,6 @@ import { DELETE_CONFIRMATION_WORD, isDeleteConfirmed } from './deleteAccountCopy
  * the deletion; its failure shows under the field and the sheet stays open;
  * on success the caller signs out, which unmounts it.
  */
-export const DELETE_ACCOUNT_SHEET = { tile: 48, icon: 22, title: 22 } as const
-
 const CONFIRM_LABEL = `Type ${DELETE_CONFIRMATION_WORD} to confirm`
 
 interface DeleteAccountSheetProps {
@@ -29,7 +25,6 @@ interface DeleteAccountSheetProps {
 }
 
 export function DeleteAccountSheet({ visible, onClose, message, onConfirm }: DeleteAccountSheetProps) {
-  const { colors } = useTheme()
   const [typed, setTyped] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
@@ -55,15 +50,10 @@ export function DeleteAccountSheet({ visible, onClose, message, onConfirm }: Del
   }
 
   return (
-    <SlideUpSheet visible={visible} onClose={handleClose} hasField>
-      <View style={[styles.card, { backgroundColor: colors.bgSurface, borderColor: colors.border }]}>
-        <View style={[styles.tile, { backgroundColor: withAlpha(colors.error, 0.094) }]}>
-          <Trash2 size={DELETE_ACCOUNT_SHEET.icon} color={colors.error} />
-        </View>
-        <Text style={[styles.title, { color: colors.textPrimary }]}>Delete your account?</Text>
-        <Text style={[styles.message, { color: colors.textSecondary }]}>{message}</Text>
-
+    <SlideUpSheet visible={visible} onClose={handleClose} hasField title="Delete your account?" titleSize="big" message={message}>
+      <View style={styles.body}>
         <Input
+          onSurface
           label={CONFIRM_LABEL}
           accessibilityLabel={CONFIRM_LABEL}
           value={typed}
@@ -95,16 +85,6 @@ export function DeleteAccountSheet({ visible, onClose, message, onConfirm }: Del
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 20, borderWidth: 1, padding: 20 },
-  tile: {
-    width: DELETE_ACCOUNT_SHEET.tile,
-    height: DELETE_ACCOUNT_SHEET.tile,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 16,
-  },
-  title: { fontSize: DELETE_ACCOUNT_SHEET.title, fontWeight: '700', marginBottom: 8 },
-  message: { fontSize: 14, lineHeight: 20, marginBottom: 20 },
+  body: { marginTop: 20 },
   cancel: { marginTop: STACK_GAP },
 })

@@ -236,14 +236,13 @@ export function ManageExercisesScreen({ route, navigation }: Props) {
         overshootRight={false}
       >
         <SortableItemSurface
-          style={{ borderRadius: EXERCISE_ROW.radius, borderWidth: 1 }}
+          style={{ borderRadius: RADIUS.row, borderWidth: 1 }}
           backgroundColor={colors.bgSurface}
           activeBackgroundColor={colors.bgElevated}
           borderColor={withAlpha(colors.primary, 0)}
           activeBorderColor={withAlpha(colors.primary, 0.251)}
         >
           <ExerciseRow
-            surface="plain"
             name={item.name}
             image={item.imageUrl}
             onPressImage={() => navigation.navigate('ExerciseDetail', { exerciseName: item.name })}
@@ -312,7 +311,7 @@ export function ManageExercisesScreen({ route, navigation }: Props) {
             }
             ListEmptyComponent={
               <EmptyState
-                variant="card"
+                variant="inline"
                 title="This workout has no exercises"
                 description="Tap the button below to add some."
               />

@@ -171,7 +171,6 @@ export function WorkoutCard({
                 name={ex.name}
                 image={ex.image}
                 meta={label}
-                surface="elevated"
                 onPress={onExerciseClick ? () => onExerciseClick(ex.name) : undefined}
               />
             )
