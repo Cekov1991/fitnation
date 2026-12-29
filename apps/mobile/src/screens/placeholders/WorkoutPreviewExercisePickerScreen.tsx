@@ -13,11 +13,12 @@ import { ExerciseFilters } from '../../components/exercises/ExerciseFilters'
 import { ExerciseRow, EXERCISE_ROW } from '../../components/exercises/ExerciseRow'
 import { PickExerciseButton } from '../../components/exercises/PickExerciseButton'
 import { SearchField } from '../../components/exercises/SearchField'
+import { ExerciseRowsLoading } from '../../components/exercises/ExerciseRowsLoading'
 import { EmptyState } from '../../components/ui/EmptyState'
+import { OnceArrived } from '../../components/ui/OnceArrived'
 import { Page } from '../../components/ui/Page'
 import { RoundButton } from '../../components/ui/RoundButton'
 import { ScreenHeader } from '../../components/ui/ScreenHeader'
-import { SkeletonBox } from '../../components/ui/SkeletonBox'
 import { SCREEN } from '../../constants/layout'
 import { NO_FILTERS, filterExercises, hasActiveFilter, type ExerciseFilterState } from '../../lib/exerciseFilters'
 import { swapCandidates } from '../../lib/swapCandidates'
@@ -98,13 +99,7 @@ export function WorkoutPreviewExercisePickerScreen({ route, navigation }: Props)
         resultCount={isLoading ? null : filtered.length}
       />
 
-      {isLoading ? (
-        <View style={styles.loading}>
-          {Array.from({ length: 6 }).map((_, i) => (
-            <SkeletonBox key={i} height={EXERCISE_ROW.thumb} />
-          ))}
-        </View>
-      ) : (
+      <OnceArrived ready={!isLoading} waiting={<ExerciseRowsLoading />} style={styles.fill}>
         <FlatList
           data={filtered}
           keyExtractor={item => item.id.toString()}
@@ -166,13 +161,13 @@ export function WorkoutPreviewExercisePickerScreen({ route, navigation }: Props)
             )
           }
         />
-      )}
+      </OnceArrived>
     </Page>
   )
 }
 
 const styles = StyleSheet.create({
   head: { paddingHorizontal: SCREEN.paddingX },
-  loading: { paddingHorizontal: SCREEN.paddingX, gap: EXERCISE_ROW.rowGap },
+  fill: { flex: 1 },
   list: { paddingHorizontal: SCREEN.paddingX, paddingBottom: SCREEN.paddingBottom },
 })

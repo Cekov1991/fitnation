@@ -1,5 +1,6 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native'
-import { useBrowsableRoutine, useStartSession, useTodayWorkout } from '@fit-nation/shared'
+import { useBrowsableRoutine, useTodayWorkout } from '@fit-nation/shared'
+import { useStartWorkout } from '../../hooks/useStartWorkout'
 import type { WorkoutTemplateResource } from '@fit-nation/shared'
 import { SCREEN, STACK_GAP } from '../../constants/layout'
 import { TYPE } from '../../constants/type'
@@ -23,7 +24,7 @@ export function RoutineDetailScreen({ route, navigation }: Props) {
   const { routineId } = route.params
   const { colors } = useTheme()
   const { data: routine, isLoading, isError, refetch } = useBrowsableRoutine(routineId)
-  const startSession = useStartSession()
+  const startSession = useStartWorkout()
   const { data: todayWorkout } = useTodayWorkout()
 
   async function handleStartWorkout(templateId: number) {

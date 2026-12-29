@@ -5,7 +5,6 @@ import {
   useTemplate,
   useRemoveTemplateExercise,
   useReorderTemplateExercises,
-  useStartSession,
   useUpdateTemplateExercise,
   useWeightUnit,
   formatRepRange,
@@ -13,18 +12,21 @@ import {
   formatWeight,
   estimateWorkoutDuration,
 } from '@fit-nation/shared'
+import { useWorkoutAlreadyHere } from '../../hooks/useAlreadyHere'
+import { useStartWorkout } from '../../hooks/useStartWorkout'
 import type { TemplateExercise } from '@fit-nation/shared'
 import { useTheme } from '../../context/ThemeContext'
 import { SCREEN, STACK_GAP } from '../../constants/layout'
 import { EditTargetsSheet, type ExerciseTargets } from '../../components/exercises/EditTargetsSheet'
 import { exerciseActions } from '../../components/exercises/exerciseActions'
 import { EXERCISE_ROW } from '../../components/exercises/ExerciseRow'
-import { ExerciseSwipeRow, SWIPE_ROW_GAP, type OpenRows } from '../../components/exercises/ExerciseSwipeRow'
+import { ExerciseRestingRow, ExerciseSwipeRow, SWIPE_ROW_GAP, type OpenRows } from '../../components/exercises/ExerciseSwipeRow'
 import { ActionSheet } from '../../components/ui/ActionSheet'
 import { Button, BUTTON } from '../../components/ui/Button'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { ErrorState } from '../../components/ui/ErrorState'
+import { OnceArrived } from '../../components/ui/OnceArrived'
 import { Page } from '../../components/ui/Page'
 import { PageFooter } from '../../components/ui/PageFooter'
 import { PageTitle, ScreenBar } from '../../components/ui/ScreenHeader'
@@ -54,11 +56,13 @@ type Props = AppScreenProps<'ManageExercises'>
 export function ManageExercisesScreen({ route, navigation }: Props) {
   const { templateId } = route.params
   const { colors } = useTheme()
-  const { data: template, isLoading, isError, refetch } = useTemplate(templateId)
+  const { data: loaded, isError, refetch } = useTemplate(templateId)
+  const known = useWorkoutAlreadyHere(templateId)
+  const template = loaded ?? known
   const removeExercise = useRemoveTemplateExercise()
   const reorderExercises = useReorderTemplateExercises()
   const updateExercise = useUpdateTemplateExercise()
-  const startSession = useStartSession()
+  const startSession = useStartWorkout()
   const isDraggingRef = useRef(false)
   const pendingOrderRef = useRef<ExerciseItem[] | null>(null)
   const openRows = useRef<OpenRows>(new Map())
@@ -88,7 +92,9 @@ export function ManageExercisesScreen({ route, navigation }: Props) {
     }))
   }, [template])
 
-  const [exercises, setExercises] = useState<ExerciseItem[]>([])
+  // Null until the first look at them: an empty list would say "no exercises" for a moment.
+  const [ordered, setExercises] = useState<ExerciseItem[] | null>(null)
+  const exercises = ordered ?? exercisesFromTemplate
 
   useEffect(() => {
     if (!isDraggingRef.current) {
@@ -179,67 +185,90 @@ export function ManageExercisesScreen({ route, navigation }: Props) {
   const openExercise = (item: ExerciseItem) => navigation.navigate('ExerciseDetail', { exerciseName: item.name })
   const templateExercises = template?.exercises ?? []
 
+  const metaOf = (item: ExerciseItem) =>
+    `${item.sets} sets × ${item.reps} reps${item.weight != null ? ` × ${formatWeight(item.weight)} ${weightUnit}` : ''}`
+
+  const head = (
+    <PageTitle
+      title={template?.name || 'Manage Exercises'}
+      subtitle={exercises.length > 0 ? workoutMetaLine(templateExercises.length, estimateWorkoutDuration(templateExercises)) : undefined}
+    />
+  )
+  const foot = (
+    <Button
+      variant="plain"
+      label="Add Exercise"
+      icon={<Plus size={BUTTON.md.icon} color={colors.primary} />}
+      onPress={() => navigation.navigate('ExercisePicker', { templateId })}
+      style={styles.add}
+    />
+  )
+  const empty = <EmptyState variant="inline" title="This workout has no exercises" description="Tap the button below to add some." />
+
   return (
     <Page>
       <View style={styles.bar}>
         <ScreenBar onBack={() => navigation.goBack()} />
       </View>
 
-      {isLoading ? (
+      {!template && !isError ? (
         <View style={[styles.content, styles.loading]}>
           <SkeletonBox height={60} />
           {Array.from({ length: 4 }).map((_, i) => (
             <SkeletonBox key={i} height={EXERCISE_ROW.thumb} />
           ))}
         </View>
-      ) : isError ? (
+      ) : !template ? (
         <ErrorState what="the exercises" onRetry={() => refetch()} />
       ) : (
-        <SortableList
+        // The rows that can be moved are heavy: until the page stands still, plain ones are in their place.
+        <OnceArrived
+          alike
           style={styles.fill}
-          data={exercises}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <ExerciseSwipeRow
-              id={item.id}
-              rows={openRows.current}
-              name={item.name}
-              image={item.imageUrl}
-              meta={`${item.sets} sets × ${item.reps} reps${item.weight != null ? ` × ${formatWeight(item.weight)} ${weightUnit}` : ''}`}
-              onOpenMenu={() => setMenuItem(item)}
-              onOpenExercise={() => openExercise(item)}
-              onSwap={() => handleSwapExercise(item)}
-              onEdit={() => openEdit(item)}
-              onRemove={() => swipeRemove(item)}
-            />
-          )}
-          rowGap={SWIPE_ROW_GAP}
-          onDragStart={() => {
-            isDraggingRef.current = true
-            openRows.current.forEach((row) => row.close())
-          }}
-          onDragEnd={handleDragEnd}
-          contentContainerStyle={styles.content}
-          showsVerticalScrollIndicator={false}
-          ListHeaderComponent={
-            <PageTitle
-              title={template?.name || 'Manage Exercises'}
-              subtitle={exercises.length > 0 ? workoutMetaLine(templateExercises.length, estimateWorkoutDuration(templateExercises)) : undefined}
-            />
+          waiting={
+            <View style={styles.content}>
+              {head}
+              {exercises.length === 0 && empty}
+              <View style={styles.resting}>
+                {exercises.map((item) => (
+                  <ExerciseRestingRow key={item.id} name={item.name} image={item.imageUrl} meta={metaOf(item)} />
+                ))}
+              </View>
+              {foot}
+            </View>
           }
-          ListFooterComponent={
-            <Button
-              variant="plain"
-              label="Add Exercise"
-              icon={<Plus size={BUTTON.md.icon} color={colors.primary} />}
-              onPress={() => navigation.navigate('ExercisePicker', { templateId })}
-              style={styles.add}
-            />
-          }
-          ListEmptyComponent={
-            <EmptyState variant="inline" title="This workout has no exercises" description="Tap the button below to add some." />
-          }
-        />
+        >
+          <SortableList
+            style={styles.fill}
+            data={exercises}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => (
+              <ExerciseSwipeRow
+                id={item.id}
+                rows={openRows.current}
+                name={item.name}
+                image={item.imageUrl}
+                meta={metaOf(item)}
+                onOpenMenu={() => setMenuItem(item)}
+                onOpenExercise={() => openExercise(item)}
+                onSwap={() => handleSwapExercise(item)}
+                onEdit={() => openEdit(item)}
+                onRemove={() => swipeRemove(item)}
+              />
+            )}
+            rowGap={SWIPE_ROW_GAP}
+            onDragStart={() => {
+              isDraggingRef.current = true
+              openRows.current.forEach((row) => row.close())
+            }}
+            onDragEnd={handleDragEnd}
+            contentContainerStyle={styles.content}
+            showsVerticalScrollIndicator={false}
+            ListHeaderComponent={head}
+            ListFooterComponent={foot}
+            ListEmptyComponent={empty}
+          />
+        </OnceArrived>
       )}
 
       <PageFooter>
@@ -298,5 +327,6 @@ const styles = StyleSheet.create({
   bar: { paddingHorizontal: SCREEN.paddingX },
   content: { paddingHorizontal: SCREEN.paddingX, paddingBottom: SCREEN.paddingBottom },
   loading: { gap: STACK_GAP, paddingTop: 16 },
+  resting: { gap: SWIPE_ROW_GAP },
   add: { marginTop: 6 },
 })

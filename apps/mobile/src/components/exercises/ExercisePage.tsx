@@ -2,11 +2,13 @@ import { useState, type ReactNode } from 'react'
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Image } from 'expo-image'
-import type { ExerciseResource } from '@fit-nation/shared'
+import { useExerciseHistory, type ExerciseResource } from '@fit-nation/shared'
 import { SCREEN } from '../../constants/layout'
 import { SHORT_PHONE, TYPE } from '../../constants/type'
 import { useTheme } from '../../context/ThemeContext'
+import { usePageArrived } from '../../hooks/usePageArrived'
 import { Big } from '../ui/Big'
+import { OnceArrived } from '../ui/OnceArrived'
 import { Page } from '../ui/Page'
 import { PageFade } from '../ui/PageFade'
 import { ScreenBar } from '../ui/ScreenHeader'
@@ -36,6 +38,13 @@ export function ExercisePage({ exercise, name, initialTab, onBack, footer }: Exe
   const { top } = useSafeAreaInsets()
   const { height } = useWindowDimensions()
   const [tab, setTab] = useState<ExerciseTab>(initialTab)
+  // Asked for at once, so that it is there when the page is: ExerciseHistory only mounts then.
+  useExerciseHistory(exercise?.id ?? 0, undefined, { enabled: !!exercise?.id })
+  // The player is heavy, so it waits for the page; until its first picture, the photo is there.
+  const arrived = usePageArrived()
+  const photo = !!exercise?.image && (
+    <Image source={{ uri: exercise.image }} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="memory-disk" />
+  )
   const hasPicture = !!(exercise?.video || exercise?.image)
 
   return (
@@ -43,11 +52,11 @@ export function ExercisePage({ exercise, name, initialTab, onBack, footer }: Exe
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {hasPicture ? (
           <View style={[styles.hero, { height: top + (height < SHORT_PHONE ? HERO.short : HERO.height) }]}>
-            {exercise.video ? (
-              <ExerciseVideo key={exercise.video} uri={exercise.video} />
+            {exercise.video && arrived ? (
+              <ExerciseVideo key={exercise.video} uri={exercise.video} photo={photo} />
             ) : (
               <>
-                <Image source={{ uri: exercise.image! }} style={styles.fill} contentFit="cover" cachePolicy="memory-disk" />
+                {photo}
                 <PageFade kind="photoTopLight" />
                 <PageFade kind="hero" />
               </>
@@ -63,13 +72,15 @@ export function ExercisePage({ exercise, name, initialTab, onBack, footer }: Exe
             <Text style={[styles.equipment, { color: colors.textSecondary }]}>{exercise.equipment_type.name}</Text>
           )}
           <WordTabs tabs={EXERCISE_TABS} active={tab} onChange={setTab} style={styles.tabs} />
-          {tab === 'guidance' ? <ExerciseGuidance exercise={exercise} /> : <ExerciseHistory exercise={exercise} />}
+          <OnceArrived>
+            {tab === 'guidance' ? <ExerciseGuidance exercise={exercise} /> : <ExerciseHistory exercise={exercise} />}
+          </OnceArrived>
         </View>
       </ScrollView>
 
       {/* Stays while the page goes up under it */}
       <View pointerEvents="box-none" style={[styles.bar, { top }]}>
-        <ScreenBar onBack={onBack} />
+        <ScreenBar closes onBack={onBack} />
       </View>
       {footer}
     </Page>
@@ -83,7 +94,6 @@ const BAR = 56
 const styles = StyleSheet.create({
   content: { paddingBottom: SCREEN.paddingBottom },
   hero: { width: '100%', overflow: 'hidden' },
-  fill: { width: '100%', height: '100%' },
   words: { paddingHorizontal: SCREEN.paddingX },
   onPicture: { marginTop: -HERO.words },
   equipment: { ...TYPE.body, marginTop: 4 },

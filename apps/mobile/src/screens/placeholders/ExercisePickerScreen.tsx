@@ -12,12 +12,12 @@ import {
 import { ExerciseCard } from '../../components/exercises/ExerciseCard'
 import { ExerciseFilters } from '../../components/exercises/ExerciseFilters'
 import { PickExerciseButton } from '../../components/exercises/PickExerciseButton'
-import { EXERCISE_ROW } from '../../components/exercises/ExerciseRow'
+import { ExerciseRowsLoading } from '../../components/exercises/ExerciseRowsLoading'
 import { SearchField } from '../../components/exercises/SearchField'
+import { OnceArrived } from '../../components/ui/OnceArrived'
 import { Page } from '../../components/ui/Page'
 import { RoundButton } from '../../components/ui/RoundButton'
 import { ScreenHeader } from '../../components/ui/ScreenHeader'
-import { SkeletonBox } from '../../components/ui/SkeletonBox'
 import { ErrorState } from '../../components/ui/ErrorState'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { SCREEN } from '../../constants/layout'
@@ -86,7 +86,7 @@ export function ExercisePickerScreen({ route, navigation }: Props) {
           subtitle={outgoing ? `Closest to ${outgoing.name} first` : undefined}
           right={<RoundButton icon={X} label="Close" onPress={() => navigation.goBack()} />}
         />
-        <SearchField value={search} onChange={setSearch} autoFocus />
+        <SearchField value={search} onChange={setSearch} />
       </View>
 
       <ExerciseFilters
@@ -97,15 +97,10 @@ export function ExercisePickerScreen({ route, navigation }: Props) {
         resultCount={isLoading || isError ? null : filtered.length}
       />
 
-      {isLoading ? (
-        <View style={styles.loading}>
-          {Array.from({ length: 7 }).map((_, i) => (
-            <SkeletonBox key={i} height={EXERCISE_ROW.thumb} />
-          ))}
-        </View>
-      ) : isError ? (
+      {isError ? (
         <ErrorState what="the exercises" onRetry={() => refetch()} />
       ) : (
+        <OnceArrived ready={!isLoading} waiting={<ExerciseRowsLoading />} style={styles.fill}>
         <FlatList
           data={filtered}
           keyExtractor={item => item.id.toString()}
@@ -181,6 +176,7 @@ export function ExercisePickerScreen({ route, navigation }: Props) {
             />
           }
         />
+        </OnceArrived>
       )}
     </Page>
   )
@@ -188,6 +184,6 @@ export function ExercisePickerScreen({ route, navigation }: Props) {
 
 const styles = StyleSheet.create({
   head: { paddingHorizontal: SCREEN.paddingX },
-  loading: { paddingHorizontal: SCREEN.paddingX, gap: EXERCISE_ROW.rowGap },
+  fill: { flex: 1 },
   list: { paddingHorizontal: SCREEN.paddingX, paddingBottom: SCREEN.paddingBottom },
 })

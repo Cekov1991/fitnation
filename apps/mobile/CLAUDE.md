@@ -84,6 +84,9 @@ spellings of the same caption.
 | Drag-to-reorder list, swipe actions | `ui/SortableList`, `ui/SwipeAction` |
 | A short stack whose items come, go or turn into something else (an exercise's sets) | `ui/SoftList`: a lasting `place` and a `face` per item |
 | One exercise sliding in for another in the live session | `workout-session/PageSlide` |
+| The heavy part of a page that slides in: a long list, a chart, rows that can be dragged | `ui/OnceArrived`: it comes when the page stands still. Until then something light (`exercises/ExerciseRowsLoading`), or, with `alike`, plain rows in the same place (`ExerciseRestingRow`) |
+| What Home already loaded, on a page that asks for it again | `hooks/useAlreadyHere`: the page comes in with its words, not with gray boxes |
+| Starting a workout | `hooks/useStartWorkout`: the button turns until the workout is there, then its page slides in finished |
 | Something over the bottom of the live session (rest timer, Finish Workout) | `workout-session/SessionDock`; the page under it keeps `sessionDockHeight` free |
 
 ### Rule 2 — numbers live in tokens, not in screens
@@ -100,6 +103,8 @@ spellings of the same caption.
 | `MOVE` | `constants/motion.ts` | one curve; `in` 420 ms, `out` 260, `fade` 180, a whole page 440. Always with `glide` (`lib/glide.ts`), never a bare `withTiming`: it waits for a phone that is busy drawing. "Reduce motion" needs no rule of its own |
 | `EXERCISE_ROW` | `exercises/ExerciseRow.tsx` | thumb 56 r12; name 16/600; second line 14; gap 14; row gap 12; no surface |
 | `PILL`, `ROUND_BUTTON`, `WORD_TABS` | `ui/` | pill at least 48 high (38 small, touch area 44); round 46; tabs 44 with a 3 px line |
+
+Which way a page comes: what someone looks at and closes again (an exercise, a list to pick from, the plan's overview) comes up from the bottom and has an X (`<ScreenBar closes>`); what leads further in (settings, editing, the library) comes from the side and has the back arrow.
 
 A screen's scroll content is `contentContainerStyle={{ paddingHorizontal: SCREEN.paddingX, paddingBottom: SCREEN.paddingBottom }}`.
 A screen never writes `paddingHorizontal: 24`, `px-6`, `rounded-2xl py-4`, `borderRadius: 24`, `border-dashed`, `text-2xl font-bold` next to an arrow, or `uppercase tracking-wider`.

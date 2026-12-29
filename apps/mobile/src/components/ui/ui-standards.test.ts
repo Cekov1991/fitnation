@@ -181,4 +181,26 @@ describe('ui standards', () => {
     const paths = everything().concat(files(SRC, '.ts').filter((f) => !f.endsWith('.test.ts')));
     expect([...offenders(paths, literal, allow), ...offenders(paths, whiteClass, allow)]).toEqual([]);
   });
+
+  it('a page that comes up from the bottom closes with an X, and no other page does', () => {
+    const navigator = readFileSync(join(SRC, 'navigation/AppNavigator.tsx'), 'utf8');
+    for (const name of ['ExerciseDetail', 'WorkoutSessionExerciseDetail', 'ProgramDetail', 'ExercisePicker', 'WorkoutPreviewExercisePicker']) {
+      const screen = navigator.match(new RegExp(`name="${name}"[\\s\\S]*?/>`))?.[0];
+      expect(screen, name).toContain("animation: 'slide_from_bottom'");
+    }
+    const closing = offenders(everything(), /<ScreenBar closes\b/g).map((hit) => hit.split(':')[0]);
+    expect(closing.sort()).toEqual(['components/exercises/ExercisePage.tsx', 'screens/placeholders/ProgramDetailScreen.tsx']);
+  });
+
+  it('a long or draggable list waits until its page stands still', () => {
+    for (const screen of ['ExercisePickerScreen', 'WorkoutPreviewExercisePickerScreen', 'ManageExercisesScreen']) {
+      expect(readFileSync(join(SCREENS, 'placeholders', `${screen}.tsx`), 'utf8'), screen).toContain('<OnceArrived');
+    }
+    // No keyboard in the middle of the slide either.
+    expect(offenders(screens(), /<SearchField[^>]*autoFocus/g)).toEqual([]);
+  });
+
+  it('a workout is started with useStartWorkout, which has it ready before its page slides in', () => {
+    expect(offenders(everything(), /\buseStartSession\b/g)).toEqual([]);
+  });
 });

@@ -6,11 +6,10 @@ import { Input } from '../ui/Input'
 interface SearchFieldProps {
   value: string
   onChange: (text: string) => void
-  autoFocus?: boolean
 }
 
 /** The search over every list of exercises. */
-export function SearchField({ value, onChange, autoFocus }: SearchFieldProps) {
+export function SearchField({ value, onChange }: SearchFieldProps) {
   const { colors } = useTheme()
   return (
     <View style={styles.wrap}>
@@ -23,7 +22,6 @@ export function SearchField({ value, onChange, autoFocus }: SearchFieldProps) {
         returnKeyType="search"
         autoCapitalize="none"
         autoCorrect={false}
-        autoFocus={autoFocus}
         leftIcon={<Search size={20} color={colors.textSecondary} />}
         rightElement={
           value.length > 0 ? (

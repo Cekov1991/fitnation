@@ -12,8 +12,8 @@ import {
   useUpdatePlan,
   useUpdateProgram,
   useDeleteProgram,
-  useStartSession,
 } from '@fit-nation/shared'
+import { useStartWorkout } from '../../hooks/useStartWorkout'
 import type {
   PlanResource,
   WorkoutTemplateResource,
@@ -65,7 +65,7 @@ export function PlansScreen() {
   const updatePlan = useUpdatePlan()
   const updateProgram = useUpdateProgram()
   const deleteProgram = useDeleteProgram()
-  const startSession = useStartSession()
+  const startSession = useStartWorkout()
 
   // ── Custom Plans ──
   const activePlan = useMemo(

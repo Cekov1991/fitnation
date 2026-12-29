@@ -10,8 +10,8 @@ import {
   profileApi,
   queryKeys,
   submitOnboarding,
-  useStartSession,
 } from '@fit-nation/shared'
+import { useStartWorkout } from '../../hooks/useStartWorkout'
 import { ClimbScene } from '../../components/start/ClimbScene'
 import { PlanReady } from '../../components/start/PlanReady'
 import { StartChat } from '../../components/start/StartChat'
@@ -51,7 +51,7 @@ type Phase = 'chat' | 'build' | 'ready'
 function Onboarding({ navigation, onPhone }: AppScreenProps<'Onboarding'> & { onPhone: StartAnswers | null }) {
   const { user, refreshUser } = useAuth()
   const queryClient = useQueryClient()
-  const startSession = useStartSession()
+  const startSession = useStartWorkout()
 
   // Both read once: the finish drops the answers from the phone, and grants the
   // Signup Trial this user then no longer qualifies for.

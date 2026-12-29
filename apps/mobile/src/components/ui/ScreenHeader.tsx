@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
-import { ChevronLeft } from 'lucide-react-native'
+import { ChevronLeft, X } from 'lucide-react-native'
 import { useTheme } from '../../context/ThemeContext'
 import { SCREEN } from '../../constants/layout'
 import { TYPE } from '../../constants/type'
@@ -37,10 +37,17 @@ export interface ScreenHeaderProps extends PageTitleProps {
   onBack?: () => void
 }
 
-export function ScreenBar({ onBack, right }: { onBack: () => void; right?: ReactNode }) {
+interface ScreenBarProps {
+  onBack: () => void
+  /** The page came up from the bottom, over the one before: an X instead of the arrow. */
+  closes?: boolean
+  right?: ReactNode
+}
+
+export function ScreenBar({ onBack, closes, right }: ScreenBarProps) {
   return (
     <View style={styles.bar}>
-      <RoundButton icon={ChevronLeft} iconSize={ROUND_BUTTON.back} label="Back" onPress={onBack} />
+      <RoundButton icon={closes ? X : ChevronLeft} iconSize={ROUND_BUTTON.back} label={closes ? 'Close' : 'Back'} onPress={onBack} />
       {right}
     </View>
   )

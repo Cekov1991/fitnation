@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { ScrollView, StyleSheet, View } from 'react-native'
-import { estimateWorkoutDuration, useBrowsableRoutine, useStartSession, useTodayWorkout } from '@fit-nation/shared'
+import { estimateWorkoutDuration, useBrowsableRoutine, useTodayWorkout } from '@fit-nation/shared'
+import { useStartWorkout } from '../../hooks/useStartWorkout'
 import type { WorkoutTemplateResource } from '@fit-nation/shared'
 import { SCREEN, STACK_GAP } from '../../constants/layout'
 import { EXERCISE_ROW } from '../../components/exercises/ExerciseRow'
@@ -20,7 +21,7 @@ type Props = AppScreenProps<'RoutineWorkoutDetail'>
 export function RoutineWorkoutDetailScreen({ route, navigation }: Props) {
   const { routineId, workoutId } = route.params
   const { data: routine, isLoading, isError, refetch } = useBrowsableRoutine(routineId)
-  const startSession = useStartSession()
+  const startSession = useStartWorkout()
   const { data: todayWorkout } = useTodayWorkout()
 
   const workout = useMemo(() => {

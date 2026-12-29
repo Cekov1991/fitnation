@@ -54,9 +54,11 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
 
   const isDraggingRef = useRef(false)
   const openRows = useRef<OpenRows>(new Map())
-  const [orderedExercises, setOrderedExercises] = useState<SessionExerciseDetail[]>([])
 
   const exercisesFromSession: SessionExerciseDetail[] = (draftSession as any)?.exercises ?? []
+  // Null until the first look at them: an empty list would say "no exercises" for a moment.
+  const [ordered, setOrderedExercises] = useState<SessionExerciseDetail[] | null>(null)
+  const orderedExercises = ordered ?? exercisesFromSession
 
   useEffect(() => {
     if (!isDraggingRef.current) {

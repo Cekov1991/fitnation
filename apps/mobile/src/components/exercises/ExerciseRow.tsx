@@ -27,9 +27,6 @@ export const EXERCISE_ROW = {
   placeholderIcon: 22,
 } as const
 
-/** Same blurhash the catalog has always used while a thumbnail loads. */
-const THUMB_BLURHASH = 'L6PZfSi_.AyE_3t7t7R**0o#DgR4'
-
 export interface ExerciseRowProps {
   name: string
   image?: string | null
@@ -66,10 +63,11 @@ export function ExerciseRow({
   const thumb = image ? (
     <Image
       source={{ uri: image }}
-      style={styles.thumb}
+      // Dark until the photo is there: a light square would flash on the black page
+      style={[styles.thumb, { backgroundColor: colors.bgSurface }]}
       contentFit="cover"
+      cachePolicy="memory-disk"
       transition={150}
-      placeholder={{ blurhash: THUMB_BLURHASH }}
     />
   ) : (
     <View style={[styles.thumb, styles.thumbEmpty, { backgroundColor: colors.bgElevated }]}>

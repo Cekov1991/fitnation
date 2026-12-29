@@ -12,11 +12,11 @@ import {
   usePrograms,
   useProfile,
   useRegeneratePlan,
-  useStartSession,
   useTodayWorkout,
   useUpdateProfile,
   sameEquipmentSelection,
 } from '@fit-nation/shared'
+import { useStartWorkout } from '../../hooks/useStartWorkout'
 import type { ProgramResource, WorkoutTemplateResource } from '@fit-nation/shared'
 
 import { useAuth } from '../../context/AuthContext'
@@ -93,7 +93,7 @@ export function DashboardScreen() {
   const { data: browsableRoutines = [] } = useBrowsableRoutines()
   const { data: profileData } = useProfile()
   const regeneratePlan = useRegeneratePlan()
-  const startSession = useStartSession()
+  const startSession = useStartWorkout()
   const updateProfile = useUpdateProfile()
 
   const profile = profileData?.profile ?? null

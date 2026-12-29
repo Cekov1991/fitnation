@@ -20,12 +20,12 @@ import {
   sessionTotals,
   summarizeSets,
   useSession,
-  useStartSession,
   useTemplate,
   useWeightUnit,
   volumeComparison,
   volumeComparisonParts,
 } from '@fit-nation/shared'
+import { useStartWorkout } from '../../hooks/useStartWorkout'
 import { useTheme } from '../../context/ThemeContext'
 import { SCREEN } from '../../constants/layout'
 import { TYPE } from '../../constants/type'
@@ -59,7 +59,7 @@ export function SessionDetailScreen({ route, navigation }: Props) {
 
   const { data: session, isLoading, isError, refetch } = useSession(numericSessionId)
   const { data: template } = useTemplate(session?.workout_template_id ?? 0)
-  const startSession = useStartSession()
+  const startSession = useStartWorkout()
   const unit = useWeightUnit()
   const [expanded, setExpanded] = useState<Record<number, boolean>>({})
 

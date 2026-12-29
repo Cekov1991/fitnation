@@ -81,6 +81,25 @@ export function ExerciseSwipeRow({ id, rows, name, image, meta, onOpenMenu, onOp
   )
 }
 
+/** The same row to look at, without anything to move it: for a page that is still coming in (`ui/OnceArrived`). */
+export function ExerciseRestingRow({ name, image, meta }: Pick<ExerciseSwipeRowProps, 'name' | 'image' | 'meta'>) {
+  const { colors } = useTheme()
+  return (
+    <View style={[styles.past, styles.resting]}>
+      <ExerciseRow
+        name={name}
+        image={image}
+        meta={meta}
+        right={
+          <View style={styles.grip}>
+            <GripVertical size={20} color={colors.textMuted} />
+          </View>
+        }
+      />
+    </View>
+  )
+}
+
 /**
  * What is behind the row comes in next to it, not from under it: the row has
  * no surface of its own to hide it.
@@ -106,6 +125,7 @@ const AIR = 5
 const styles = StyleSheet.create({
   past: { marginHorizontal: -AIR },
   surface: { borderRadius: RADIUS.row, borderWidth: 1, padding: AIR - 1 },
+  resting: { padding: AIR },
   grip: { width: 40, height: 44, alignItems: 'center', justifyContent: 'center' },
   actions: { flex: 1, flexDirection: 'row', gap: 8, marginLeft: 8 },
 })

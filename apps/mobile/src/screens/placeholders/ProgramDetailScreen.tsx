@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react'
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { Check, ChevronDown, ChevronRight, ChevronUp } from 'lucide-react-native'
-import { estimateWorkoutDuration, useProgram, useStartSession } from '@fit-nation/shared'
+import { estimateWorkoutDuration, useProgram } from '@fit-nation/shared'
+import { useProgramAlreadyHere } from '../../hooks/useAlreadyHere'
+import { useStartWorkout } from '../../hooks/useStartWorkout'
 import type { ProgramResource, WorkoutTemplateResource } from '@fit-nation/shared'
 import { useTheme } from '../../context/ThemeContext'
 import { SCREEN } from '../../constants/layout'
@@ -132,12 +134,13 @@ function WeekRow({ week, expanded, collapsible, onToggle, nextWorkoutId, startin
 export function ProgramDetailScreen({ route, navigation }: Props) {
   const { programId } = route.params
   const { colors } = useTheme()
-  const { data: program, isLoading, isError, refetch } = useProgram(programId)
-  const startSession = useStartSession()
+  const { data: program, isError, refetch } = useProgram(programId)
+  const known = useProgramAlreadyHere(programId)
+  const startSession = useStartWorkout()
   /** Weeks the user has opened or closed by hand; anything else falls back to the default. */
   const [toggled, setToggled] = useState<Record<number, boolean>>({})
 
-  const prog = (program ?? null) as ProgramResource | null
+  const prog = (program ?? known ?? null) as ProgramResource | null
   const weeks = useMemo(() => (prog ? groupProgramWeeks(prog) : []), [prog])
   const hasCurrentWeek = weeks.some((week) => week.status === 'current')
   const nextWorkoutId = prog?.is_active ? prog.next_workout?.id ?? null : null
@@ -178,11 +181,11 @@ export function ProgramDetailScreen({ route, navigation }: Props) {
 
   const bar = (
     <View style={styles.bar}>
-      <ScreenBar onBack={() => navigation.goBack()} />
+      <ScreenBar closes onBack={() => navigation.goBack()} />
     </View>
   )
 
-  if (isLoading) {
+  if (!prog && !isError) {
     return (
       <Page>
         {bar}
@@ -196,7 +199,7 @@ export function ProgramDetailScreen({ route, navigation }: Props) {
     )
   }
 
-  if (isError || !prog) {
+  if (!prog) {
     return (
       <Page>
         {bar}

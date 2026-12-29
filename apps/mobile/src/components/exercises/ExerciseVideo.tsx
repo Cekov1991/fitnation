@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AppState, type AppStateStatus, Modal, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import * as ScreenOrientation from 'expo-screen-orientation'
@@ -9,12 +9,18 @@ import { useTheme } from '../../context/ThemeContext'
 import { PageFade } from '../ui/PageFade'
 import { RoundButton } from '../ui/RoundButton'
 
+interface ExerciseVideoProps {
+  uri: string
+  /** Stands there until the video's first picture. */
+  photo?: ReactNode
+}
+
 /**
  * An exercise's video at the top of its page: silent, over and over, with a
  * button for the whole screen. Only for a real address: the player's setup
  * runs once, when this mounts.
  */
-export function ExerciseVideo({ uri }: { uri: string }) {
+export function ExerciseVideo({ uri, photo }: ExerciseVideoProps) {
   const { colors } = useTheme()
   const { top } = useSafeAreaInsets()
   const player = useVideoPlayer(uri, p => {
@@ -25,6 +31,7 @@ export function ExerciseVideo({ uri }: { uri: string }) {
   })
 
   const appState = useRef(AppState.currentState)
+  const [runs, setRuns] = useState(false)
   const [isFullscreen, setIsFullscreen] = useState(false)
 
   useEffect(() => {
@@ -58,7 +65,8 @@ export function ExerciseVideo({ uri }: { uri: string }) {
 
   return (
     <View style={styles.fill}>
-      <VideoView player={player} style={styles.fill} contentFit="cover" nativeControls={false} />
+      <VideoView player={player} style={styles.fill} contentFit="cover" nativeControls={false} onFirstFrameRender={() => setRuns(true)} />
+      {!runs && photo}
       <PageFade kind="photoTopLight" />
       <PageFade kind="hero" />
       <RoundButton

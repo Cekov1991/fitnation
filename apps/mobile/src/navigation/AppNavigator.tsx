@@ -1,4 +1,5 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
+import { useExercises } from '@fit-nation/shared'
 import { useAuth } from '../context/AuthContext'
 import { useLaunchPermissionCheck } from '../hooks/useLaunchPermissionCheck'
 import { NotificationPermissionSheet } from '../components/ui/NotificationPermissionSheet'
@@ -39,6 +40,16 @@ interface AppNavigatorProps {
   launchReady: boolean
 }
 
+/**
+ * The list of exercises, asked for once Home is up. An exercise's page finds
+ * its photo in it: without it the first one opened came up bare, and its name
+ * jumped down when the photo arrived. Draws nothing.
+ */
+function ExercisesAhead() {
+  useExercises()
+  return null
+}
+
 export function AppNavigator({ launchReady }: AppNavigatorProps) {
   const { user } = useAuth()
   const { has } = useEntitlements()
@@ -50,6 +61,9 @@ export function AppNavigator({ launchReady }: AppNavigatorProps) {
 
   return (
     <>
+    {/* What someone looks at and closes again (an exercise, a list to pick from,
+        the plan's overview) comes up from the bottom and has an X. What leads
+        further in (settings, editing, the library) comes from the side. */}
     <Stack.Navigator
       screenOptions={{ headerShown: false }}
       initialRouteName={initialRouteName}
@@ -107,7 +121,11 @@ export function AppNavigator({ launchReady }: AppNavigatorProps) {
         options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
       />
       <Stack.Screen name="ExerciseCatalog" component={ExerciseCatalogScreen} options={{ animation: 'slide_from_right' }} />
-      <Stack.Screen name="ExerciseDetail" component={ExerciseDetailScreen} options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen
+        name="ExerciseDetail"
+        component={ExerciseDetailScreen}
+        options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+      />
       <Stack.Screen name="CreatePlan" component={CreatePlanScreen} options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="EditPlan" component={EditPlanScreen} options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="EditProfileSection" component={EditProfileSectionScreen} options={{ animation: 'slide_from_right' }} />
@@ -117,11 +135,12 @@ export function AppNavigator({ launchReady }: AppNavigatorProps) {
       <Stack.Screen name="EditWorkout" component={EditWorkoutScreen} options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="ManageExercises" component={ManageExercisesScreen} options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="ProgramLibrary" component={ProgramLibraryScreen} options={{ animation: 'slide_from_right' }} />
-      <Stack.Screen name="ProgramDetail" component={ProgramDetailScreen} options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="ProgramDetail" component={ProgramDetailScreen} options={{ animation: 'slide_from_bottom' }} />
       <Stack.Screen name="RoutineDetail" component={RoutineDetailScreen} options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="RoutineWorkoutDetail" component={RoutineWorkoutDetailScreen} options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="SessionDetail" component={SessionDetailScreen} options={{ animation: 'slide_from_right' }} />
     </Stack.Navigator>
+    {launchReady && initialRouteName === 'Tabs' && <ExercisesAhead />}
     <NotificationPermissionSheet
       visible={launchPrompt.visible}
       variant={launchPrompt.variant}
