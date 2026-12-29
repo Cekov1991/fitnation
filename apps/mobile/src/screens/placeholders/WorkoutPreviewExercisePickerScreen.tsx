@@ -1,31 +1,32 @@
 import { useState, useMemo } from 'react'
 import { useDebounce } from '../../hooks/useDebounce'
-import { View, TextInput, FlatList, TouchableOpacity, ActivityIndicator } from 'react-native'
+import { View, TextInput, FlatList, TouchableOpacity } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { ArrowUpDown, Plus, Search, X } from 'lucide-react-native'
+import { Search, X } from 'lucide-react-native'
 import {
   useExercises,
   useMuscleGroups,
   useEquipmentTypes,
   useAddSessionExercise,
   useSwapSessionExercise,
-  withAlpha,
 } from '@fit-nation/shared'
 import { useTheme } from '../../context/ThemeContext'
 import { ExerciseFilters } from '../../components/exercises/ExerciseFilters'
 import { ExerciseRow, EXERCISE_ROW } from '../../components/exercises/ExerciseRow'
+import { PickExerciseButton } from '../../components/exercises/PickExerciseButton'
 import { SkeletonBox } from '../../components/ui/SkeletonBox'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { ScreenHeader } from '../../components/ui/ScreenHeader'
 import { SCREEN } from '../../constants/layout'
 import { NO_FILTERS, filterExercises, hasActiveFilter, type ExerciseFilterState } from '../../lib/exerciseFilters'
+import { swapCandidates } from '../../lib/swapCandidates'
 import type { AppScreenProps } from '../../navigation/types'
 import type { ExerciseResource } from '@fit-nation/shared'
 
 type Props = AppScreenProps<'WorkoutPreviewExercisePicker'>
 
 export function WorkoutPreviewExercisePickerScreen({ route, navigation }: Props) {
-  const { sessionId, swapExerciseId, swapMuscleGroupId } = route.params
+  const { sessionId, swapExerciseId, swapMuscleGroupId, swapping } = route.params
   const numericSessionId = Number(sessionId)
   const { colors } = useTheme()
   const isSwap = !!swapExerciseId
@@ -40,15 +41,19 @@ export function WorkoutPreviewExercisePickerScreen({ route, navigation }: Props)
 
   const debouncedSearch = useDebounce(search, 300)
   const { data: exercises = [], isLoading } = useExercises(debouncedSearch || undefined)
+  // The whole catalog, also while a search is on: that is where the outgoing exercise is.
+  const { data: catalog } = useExercises()
+  const outgoing = catalog?.find((exercise) => exercise.id === swapping?.exerciseId)
   const { data: muscleGroups = [] } = useMuscleGroups()
   const { data: equipmentTypes = [] } = useEquipmentTypes()
   const addExercise = useAddSessionExercise()
   const swapExercise = useSwapSessionExercise()
 
-  const filtered = useMemo(
-    () => filterExercises(exercises as ExerciseResource[], filters),
-    [exercises, filters]
-  )
+  const filtered = useMemo(() => {
+    const matching = filterExercises(exercises as ExerciseResource[], filters)
+    if (!swapping) return matching
+    return swapCandidates({ exercises: matching, outgoing, inWorkout: swapping.inWorkout, searching: !!debouncedSearch })
+  }, [exercises, filters, swapping, outgoing, debouncedSearch])
   const isNarrowed = search.length > 0 || hasActiveFilter(filters)
 
   const handleSelectExercise = async (exercise: ExerciseResource) => {
@@ -79,6 +84,7 @@ export function WorkoutPreviewExercisePickerScreen({ route, navigation }: Props)
       <View style={{ paddingHorizontal: SCREEN.paddingX }}>
         <ScreenHeader
           title={isSwap ? 'Swap Exercise' : 'Add Exercise'}
+          subtitle={outgoing ? `Closest to ${outgoing.name} first` : undefined}
           right={
             <TouchableOpacity
               onPress={() => navigation.goBack()}
@@ -165,21 +171,13 @@ export function WorkoutPreviewExercisePickerScreen({ route, navigation }: Props)
                 disabled={!!addingId}
                 style={{ marginBottom: EXERCISE_ROW.rowGap, opacity: addingId && addingId !== item.id ? 0.5 : 1 }}
                 right={
-                  <TouchableOpacity
-                    onPress={() => handleSelectExercise(item)}
+                  <PickExerciseButton
+                    kind={isSwap ? 'swap' : 'add'}
+                    name={item.name}
+                    loading={isAdding}
                     disabled={!!addingId}
-                    className="w-9 h-9 rounded-full items-center justify-center"
-                    style={{ backgroundColor: withAlpha(colors.primary, 0.125) }}
-                    activeOpacity={0.7}
-                  >
-                    {isAdding ? (
-                      <ActivityIndicator size="small" color={colors.primary} />
-                    ) : isSwap ? (
-                      <ArrowUpDown size={18} color={colors.primary} />
-                    ) : (
-                      <Plus size={18} color={colors.primary} />
-                    )}
-                  </TouchableOpacity>
+                    onPress={() => handleSelectExercise(item)}
+                  />
                 }
               />
             )

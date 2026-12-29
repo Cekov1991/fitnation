@@ -22,6 +22,13 @@ export type TabParamList = {
 }
 
 // Main app stack (full-screen screens, no bottom tabs)
+/** A swap's starting point: the picker orders by closeness to it and leaves out what the workout has. */
+export interface SwappedOut {
+  exerciseId: number
+  /** Every exercise in the workout, the outgoing one included. */
+  inWorkout: number[]
+}
+
 export type AppStackParamList = {
   Tabs: NavigatorScreenParams<TabParamList> | undefined
   EmailVerification: undefined
@@ -34,11 +41,12 @@ export type AppStackParamList = {
   WorkoutSessionExerciseDetail: { sessionId: string; exerciseId: number }
   GenerateWorkout: undefined
   WorkoutPreview: { sessionId: string; generationParams?: RegenerateWorkoutInput }
-  WorkoutPreviewExercisePicker: { sessionId: string; swapExerciseId?: number; swapMuscleGroupId?: string }
+  WorkoutPreviewExercisePicker: { sessionId: string; swapExerciseId?: number; swapMuscleGroupId?: string; swapping?: SwappedOut }
   ExercisePicker: {
     templateId?: number
     swapPivotId?: number
     swapMuscleGroupId?: string
+    swapping?: SwappedOut
   } | undefined
   ExerciseDetail: {
     exerciseName: string

@@ -28,7 +28,7 @@ import { RADIUS, SCREEN, STACK_GAP } from '../../constants/layout'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { SortableHandle, SortableItemSurface, SortableList } from '../../components/ui/SortableList'
 import type { SortableListRenderItemInfo } from '../../components/ui/SortableList'
-import { SwipeAction } from '../../components/ui/SwipeAction'
+import { SwipeAction, SwipeHint } from '../../components/ui/SwipeAction'
 import { ExerciseRow, EXERCISE_ROW } from '../../components/exercises/ExerciseRow'
 import { ArrowUpDown, Edit2, GripVertical, Play, Plus, Trash2 } from 'lucide-react-native'
 import { showToast } from '../../lib/toast'
@@ -37,6 +37,7 @@ import type { AppScreenProps } from '../../navigation/types'
 interface ExerciseItem {
   id: string
   pivotId: number
+  exerciseId: number
   name: string
   sets: number
   reps: string
@@ -78,6 +79,7 @@ export function ManageExercisesScreen({ route, navigation }: Props) {
     return template.exercises.map((ex: TemplateExercise) => ({
       id: `pivot-${ex.pivot.id}`,
       pivotId: ex.pivot.id,
+      exerciseId: ex.id,
       name: ex.name,
       sets: ex.pivot.target_sets ?? 0,
       reps: formatRepRange(ex.pivot.min_target_reps ?? 0, ex.pivot.max_target_reps ?? 0),
@@ -102,6 +104,7 @@ export function ManageExercisesScreen({ route, navigation }: Props) {
       templateId,
       swapPivotId: item.pivotId,
       swapMuscleGroupId: item.muscleGroupId ?? undefined,
+      swapping: { exerciseId: item.exerciseId, inWorkout: exercises.map((ex) => ex.exerciseId) },
     })
   }
 
@@ -292,7 +295,12 @@ export function ManageExercisesScreen({ route, navigation }: Props) {
             }}
             onDragEnd={handleDragEnd}
             contentContainerStyle={{ paddingHorizontal: SCREEN.paddingX, paddingTop: 8, paddingBottom: SCREEN.paddingBottom }}
-            ListHeaderComponent={<SectionLabel>Exercises</SectionLabel>}
+            ListHeaderComponent={
+              <>
+                <SectionLabel>Exercises</SectionLabel>
+                {exercises.length > 0 && <SwipeHint />}
+              </>
+            }
             ListEmptyComponent={
               <EmptyState
                 variant="card"

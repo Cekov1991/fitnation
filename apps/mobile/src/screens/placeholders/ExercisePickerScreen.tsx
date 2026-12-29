@@ -1,8 +1,8 @@
 import { useState, useMemo } from 'react'
 import { useDebounce } from '../../hooks/useDebounce'
-import { View, Text, TextInput, FlatList, TouchableOpacity, ActivityIndicator } from 'react-native'
+import { View, Text, TextInput, FlatList, TouchableOpacity } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { Search, X, Plus, ArrowUpDown, Dumbbell } from 'lucide-react-native'
+import { Search, X, Plus, Dumbbell } from 'lucide-react-native'
 import {
   useExercises,
   useMuscleGroups,
@@ -14,6 +14,7 @@ import {
 import { useTheme } from '../../context/ThemeContext'
 import { ExerciseCard } from '../../components/exercises/ExerciseCard'
 import { ExerciseFilters } from '../../components/exercises/ExerciseFilters'
+import { PickExerciseButton } from '../../components/exercises/PickExerciseButton'
 import { SkeletonBox } from '../../components/ui/SkeletonBox'
 import { ScreenHeader } from '../../components/ui/ScreenHeader'
 import { ErrorState } from '../../components/ui/ErrorState'
@@ -21,6 +22,7 @@ import { EmptyState } from '../../components/ui/EmptyState'
 import { SCREEN } from '../../constants/layout'
 import { showToast } from '../../lib/toast'
 import { NO_FILTERS, filterExercises, hasActiveFilter, type ExerciseFilterState } from '../../lib/exerciseFilters'
+import { swapCandidates } from '../../lib/swapCandidates'
 import type { AppScreenProps } from '../../navigation/types'
 import type { ExerciseResource } from '@fit-nation/shared'
 
@@ -30,6 +32,7 @@ export function ExercisePickerScreen({ route, navigation }: Props) {
   const templateId = route.params?.templateId
   const swapPivotId = route.params?.swapPivotId
   const swapMuscleGroupId = route.params?.swapMuscleGroupId
+  const swapping = route.params?.swapping
   const isSwap = swapPivotId != null
 
   const { colors } = useTheme()
@@ -43,6 +46,9 @@ export function ExercisePickerScreen({ route, navigation }: Props) {
 
   const debouncedSearch = useDebounce(search, 300)
   const { data: exercises = [], isLoading, isError, refetch } = useExercises(debouncedSearch || undefined)
+  // The whole catalog, also while a search is on: that is where the outgoing exercise is.
+  const { data: catalog } = useExercises()
+  const outgoing = catalog?.find((exercise) => exercise.id === swapping?.exerciseId)
   const { data: muscleGroups = [] } = useMuscleGroups()
   const { data: equipmentTypes = [] } = useEquipmentTypes()
   const addTemplateExercise = useAddTemplateExercise()
@@ -64,10 +70,11 @@ export function ExercisePickerScreen({ route, navigation }: Props) {
     }
   }
 
-  const filtered = useMemo(
-    () => filterExercises(exercises as ExerciseResource[], filters),
-    [exercises, filters]
-  )
+  const filtered = useMemo(() => {
+    const matching = filterExercises(exercises as ExerciseResource[], filters)
+    if (!swapping) return matching
+    return swapCandidates({ exercises: matching, outgoing, inWorkout: swapping.inWorkout, searching: !!debouncedSearch })
+  }, [exercises, filters, swapping, outgoing, debouncedSearch])
   const isNarrowed = search.length > 0 || hasActiveFilter(filters)
 
   return (
@@ -76,6 +83,7 @@ export function ExercisePickerScreen({ route, navigation }: Props) {
       <View style={{ paddingHorizontal: SCREEN.paddingX }}>
         <ScreenHeader
           title={isSwap ? 'Swap Exercise' : 'Add Exercise'}
+          subtitle={outgoing ? `Closest to ${outgoing.name} first` : undefined}
           titleLines={1}
           right={
             <TouchableOpacity
@@ -163,20 +171,12 @@ export function ExercisePickerScreen({ route, navigation }: Props) {
               rightAction={
                 templateId ? (
                   isSwap ? (
-                    <TouchableOpacity
-                      onPress={() => handleSwap(item)}
-                      disabled={actionId === item.id}
-                      className="ml-2 p-2 rounded-full"
-                      style={{ backgroundColor: withAlpha(colors.primary, 0.125), opacity: actionId === item.id ? 0.5 : 1 }}
-                      activeOpacity={0.7}
-                    >
-                      {actionId === item.id
-                        ? <ActivityIndicator size="small" color={colors.primary} />
-                        : <ArrowUpDown size={18} color={colors.primary} />
-                      }
-                    </TouchableOpacity>
+                    <PickExerciseButton kind="swap" name={item.name} loading={actionId === item.id} onPress={() => handleSwap(item)} />
                   ) : (
-                    <TouchableOpacity
+                    <PickExerciseButton
+                      kind="add"
+                      name={item.name}
+                      loading={actionId === item.id}
                       onPress={async () => {
                         if (actionId === item.id) return
                         setActionId(item.id)
@@ -196,15 +196,7 @@ export function ExercisePickerScreen({ route, navigation }: Props) {
                           setActionId(null)
                         }
                       }}
-                      className="ml-2 p-2 rounded-full"
-                      style={{ backgroundColor: withAlpha(colors.primary, 0.125), opacity: actionId === item.id ? 0.5 : 1 }}
-                      activeOpacity={0.7}
-                    >
-                      {actionId === item.id
-                        ? <ActivityIndicator size="small" color={colors.primary} />
-                        : <Plus size={18} color={colors.primary} />
-                      }
-                    </TouchableOpacity>
+                    />
                   )
                 ) : (
                   <TouchableOpacity

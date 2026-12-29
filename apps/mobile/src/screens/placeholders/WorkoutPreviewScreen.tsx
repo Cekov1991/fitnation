@@ -30,7 +30,7 @@ import { Button, BUTTON, useButtonContentColor } from '../../components/ui/Butto
 import { RADIUS, SCREEN } from '../../constants/layout'
 import { SortableHandle, SortableItemSurface, SortableList } from '../../components/ui/SortableList'
 import type { SortableListRenderItemInfo } from '../../components/ui/SortableList'
-import { SwipeAction } from '../../components/ui/SwipeAction'
+import { SwipeAction, SwipeHint } from '../../components/ui/SwipeAction'
 import { ExerciseRow, EXERCISE_ROW } from '../../components/exercises/ExerciseRow'
 import type { AppScreenProps } from '../../navigation/types'
 import type { SessionExerciseDetail, RegenerateWorkoutInput } from '@fit-nation/shared'
@@ -236,6 +236,7 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
       )}
 
       <SectionLabel>{`Exercises (${orderedExercises.length})`}</SectionLabel>
+      {orderedExercises.length > 0 && <SwipeHint />}
     </>
   )
 
@@ -322,6 +323,10 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
                           sessionId,
                           swapExerciseId: se.id,
                           swapMuscleGroupId: ex.muscle_groups?.find(m => m.is_primary)?.id.toString(),
+                          swapping: {
+                            exerciseId: se.exercise_id,
+                            inWorkout: orderedExercises.map(row => row.session_exercise.exercise_id),
+                          },
                         })
                       }}
                     />

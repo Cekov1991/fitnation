@@ -1,16 +1,20 @@
-import { useMemo } from 'react'
-import { ScrollView, Text, View } from 'react-native'
+import { useEffect, useMemo, useRef } from 'react'
+import { AppState, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { LinearGradient } from 'expo-linear-gradient'
 import { Award, CheckCircle2, Clock, Dumbbell, Target, TrendingUp, Trophy } from 'lucide-react-native'
-import { useSession, useWeightUnit, sessionTotals, formatDuration, formatWeight, minutesBetween } from '@fit-nation/shared'
+import { usePrograms, useSession, useWeightUnit, sessionTotals, formatDuration, formatWeight, minutesBetween } from '@fit-nation/shared'
 import type { SessionExerciseDetail, SetLogResource } from '@fit-nation/shared'
 import { useTheme } from '../../context/ThemeContext'
 import { SCREEN } from '../../constants/layout'
 import { SkeletonBox } from '../../components/ui/SkeletonBox'
 import { GradientText } from '../../components/ui/GradientText'
 import { Button, BUTTON, useButtonContentColor } from '../../components/ui/Button'
+import { Card } from '../../components/ui/Card'
 import { ErrorState } from '../../components/ui/ErrorState'
+import { SectionLabel } from '../../components/ui/SectionLabel'
+import { nextUp } from '../../lib/nextUp'
+import { goodWorkoutFinished, wasGoodWorkout } from '../../lib/storeReview'
 import type { AppScreenProps } from '../../navigation/types'
 
 type Props = AppScreenProps<'WorkoutSummary'>
@@ -29,6 +33,27 @@ export function WorkoutSummaryScreen({ route, navigation }: Props) {
   const stats = useMemo(() => sessionTotals({ exercises }), [exercises])
 
   const visiblePrs = newPrs.filter((pr) => !(pr.pr_type === 'weight' && pr.new_best === 0))
+
+  const { data: programs } = usePrograms()
+  const next = nextUp(programs, sessionData?.workout_template_id)
+
+  // This screen opens once per finished workout, so it is where they count.
+  const countedRef = useRef(false)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  useEffect(() => {
+    if (!sessionData || countedRef.current) return
+    countedRef.current = true
+    const plannedSets = exercises.reduce((sum, exercise) => sum + (exercise.session_exercise.target_sets ?? 0), 0)
+    if (wasGoodWorkout(stats.totalSets, plannedSets)) {
+      void goodWorkoutFinished(() => mountedRef.current && AppState.currentState === 'active')
+    }
+  }, [sessionData, exercises, stats.totalSets])
 
   const handleDone = () => {
     navigation.reset({
@@ -109,6 +134,14 @@ export function WorkoutSummaryScreen({ route, navigation }: Props) {
             <Text style={{ fontSize: 13, color: colors.textSecondary, marginBottom: 6 }}>Bodyweight Reps</Text>
             <Text style={{ fontSize: 30, fontWeight: '800', color: colors.textPrimary }}>{stats.bodyweightReps}</Text>
           </View>
+        )}
+
+        {next && (
+          <Card style={{ marginBottom: 20 }}>
+            <SectionLabel tone="muted" style={{ marginBottom: 6 }}>Next Up</SectionLabel>
+            <Text style={{ fontSize: 17, fontWeight: '700', color: colors.textPrimary }}>{next.name}</Text>
+            <Text style={{ fontSize: 14, color: colors.textSecondary, marginTop: 2 }}>{next.meta}</Text>
+          </Card>
         )}
 
         {visiblePrs.length > 0 && (
