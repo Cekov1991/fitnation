@@ -17,7 +17,7 @@ export interface ProgressionCopyInput {
   /** Whether the exercise takes added weight at all. */
   weighted: boolean
   weightUnit: WeightUnit
-  /** Today's suggested weight, already in the user's unit. */
+  /** Today's suggested weight, already in the user's unit; null while there is none. */
   targetWeight: number | null
   /** The equipment step behind it (what a raise adds), null for bodyweight. */
   weightStep: number | null
@@ -62,9 +62,11 @@ export function progressionCopy(i: ProgressionCopyInput): ProgressionCopy | null
         kind: 'new',
         tone: 'info',
         title: 'New exercise',
-        body: i.weighted
-          ? "We've estimated a starting weight for you. Adjust after your first set."
-          : 'Give it your best effort; your targets build from this session.',
+        body: !i.weighted
+          ? 'Give it your best effort; your targets build from this session.'
+          : i.targetWeight
+            ? "We've estimated a typical weight for you. Too light or too heavy? Just change it. From your next workout on, we'll suggest it from what you lifted."
+            : "You choose the starting weight. From your next workout on, we'll suggest it from what you lifted.",
         offer: null,
       }
 
@@ -101,11 +103,14 @@ export function progressionCopy(i: ProgressionCopyInput): ProgressionCopy | null
         }
       }
       // What the raise added: the real difference when last time is known,
-      // else the equipment step the server used.
+      // else the equipment step the server used. A 0 it leaves alone, so there
+      // nothing was added.
       const added =
-        i.targetWeight != null && i.previousWeight != null && i.targetWeight > i.previousWeight
-          ? i.targetWeight - i.previousWeight
-          : i.weightStep
+        i.targetWeight === 0
+          ? null
+          : i.targetWeight != null && i.previousWeight != null && i.targetWeight > i.previousWeight
+            ? i.targetWeight - i.previousWeight
+            : i.weightStep
       return {
         kind: 'heavier',
         tone: 'success',

@@ -1,4 +1,5 @@
 import { memo, useRef } from 'react'
+import type { RefObject } from 'react'
 import { Text, TextInput, TouchableOpacity, View } from 'react-native'
 import { Minus, Plus } from 'lucide-react-native'
 import type { LucideIcon } from 'lucide-react-native'
@@ -26,6 +27,8 @@ interface StepperFieldProps {
   unit: string
   keyboardType: 'decimal-pad' | 'number-pad'
   placeholder?: string
+  /** For an owner that sends people here: focusing it opens the keyboard. */
+  inputRef?: RefObject<TextInput | null>
 }
 
 export const StepperField = memo(function StepperField({
@@ -35,9 +38,11 @@ export const StepperField = memo(function StepperField({
   unit,
   keyboardType,
   placeholder,
+  inputRef,
 }: StepperFieldProps) {
   const { colors } = useTheme()
-  const inputRef = useRef<TextInput>(null)
+  const ownRef = useRef<TextInput>(null)
+  const input = inputRef ?? ownRef
 
   const stepButton = (dir: 1 | -1, Icon: LucideIcon) => (
     <TouchableOpacity
@@ -73,11 +78,11 @@ export const StepperField = memo(function StepperField({
       {stepButton(-1, Minus)}
       <TouchableOpacity
         activeOpacity={0.9}
-        onPress={() => inputRef.current?.focus()}
+        onPress={() => input.current?.focus()}
         style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3 }}
       >
         <TextInput
-          ref={inputRef}
+          ref={input}
           value={value}
           onChangeText={onChangeText}
           keyboardType={keyboardType}

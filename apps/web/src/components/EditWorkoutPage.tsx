@@ -11,7 +11,7 @@ import { useModalTransition } from '../utils/animations';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import type { SwapExerciseContext } from '../utils/swapExercise';
 import type { TemplateExercise, MuscleGroupResource } from '@fit-nation/shared';
-import { formatRepRange } from '@fit-nation/shared';
+import { formatRepRange, planRowWeight } from '@fit-nation/shared';
 
 const isIOS = typeof navigator !== 'undefined' && /iPad|iPhone|iPod/.test(navigator.userAgent);
 
@@ -23,7 +23,8 @@ interface Exercise {
   reps: string;
   minReps: number;
   maxReps: number;
-  weight: string;
+  /** Null when the plan has no weight to show for it (planRowWeight). */
+  weight: number | null;
   muscleGroups: string[];
   primaryMuscle: string;
   muscleGroupIds: number[];
@@ -100,8 +101,12 @@ function DraggableExerciseItem({ exercise, onEditClick, onDragEnd, onClick, skip
           <span style={{ color: 'var(--color-primary)' }}>{exercise.sets} sets</span>
           <span className="mx-1 opacity-40">×</span>
           <span style={{ color: 'var(--color-primary)' }}>{exercise.reps} reps</span>
-          <span className="mx-1 opacity-40">×</span>
-          <span style={{ color: 'var(--color-primary)' }}>{exercise.weight} {weightUnit}</span>
+          {exercise.weight != null && (
+            <>
+              <span className="mx-1 opacity-40">×</span>
+              <span style={{ color: 'var(--color-primary)' }}>{exercise.weight} {weightUnit}</span>
+            </>
+          )}
         </p>
       </div>
 
@@ -153,6 +158,8 @@ export function EditWorkoutPage({
 }: EditWorkoutPageProps) {
   const { data: template, isLoading, isError, error, refetch } = useTemplate(templateId);
   const weightUnit = useWeightUnit();
+  // A plan the app made has no weights to edit: the workout works them out from what they lift.
+  const hasOwnWeights = !template?.plan?.is_auto_generated;
   const updateExercise = useUpdateTemplateExercise();
   const removeExercise = useRemoveTemplateExercise();
   const reorderExercises = useReorderTemplateExercises();
@@ -170,7 +177,7 @@ export function EditWorkoutPage({
       reps: formatRepRange(ex.pivot.min_target_reps || 0, ex.pivot.max_target_reps || 0),
       minReps: ex.pivot.min_target_reps || 0,
       maxReps: ex.pivot.max_target_reps || 0,
-      weight: ex.pivot.target_weight ? String(ex.pivot.target_weight) : '0',
+      weight: planRowWeight(ex.pivot, template.plan),
       muscleGroups: ex.muscle_groups?.map((mg: MuscleGroupResource) => mg.name) || [],
       primaryMuscle: ex.muscle_groups?.find((mg: MuscleGroupResource) => mg.is_primary)?.name || ex.muscle_groups?.[0]?.name || 'Unknown',
       muscleGroupIds: ex.muscle_groups?.filter((mg: MuscleGroupResource) => mg.is_primary).map((mg: MuscleGroupResource) => mg.id) || [],
@@ -233,8 +240,6 @@ export function EditWorkoutPage({
   };
   const handleSaveSetsReps = async (sets: number, minReps: number, maxReps: number, weight: string) => {
     if (editingExercise) {
-      const weightNum = parseFloat(weight) || 0;
-      
       await updateExercise.mutateAsync({
         templateId,
         pivotId: editingExercise.pivotId,
@@ -242,7 +247,7 @@ export function EditWorkoutPage({
           target_sets: sets,
           min_target_reps: minReps,
           max_target_reps: maxReps,
-          target_weight: weightNum
+          ...(hasOwnWeights && { target_weight: parseFloat(weight) || 0 })
         }
       });
       setIsEditSetsRepsOpen(false);
@@ -252,14 +257,12 @@ export function EditWorkoutPage({
     if (!editingExercise) return;
     const orderIndex = exercises.findIndex((ex) => ex.id === editingExercise.id);
     if (orderIndex < 0) return;
-    const target_weight = parseFloat(editingExercise.weight) || 0;
     onSwapExercise({
       pivotId: editingExercise.pivotId,
       orderIndex,
       target_sets: editingExercise.sets,
       min_target_reps: editingExercise.minReps,
       max_target_reps: editingExercise.maxReps,
-      target_weight,
       muscleGroupIds: editingExercise.muscleGroupIds
     });
   };
@@ -398,7 +401,7 @@ export function EditWorkoutPage({
       <ExerciseEditMenu isOpen={isEditMenuOpen} onClose={() => setIsEditMenuOpen(false)} onEditSetsReps={handleEditSetsReps} onSwap={handleSwapExerciseClick} onRemove={handleRemoveExercise} isRemoveLoading={removeExercise.isPending} exerciseName={editingExercise?.name} />
 
       {/* Edit Sets/Reps Modal */}
-      {editingExercise && <EditSetsRepsModal isOpen={isEditSetsRepsOpen} onClose={() => setIsEditSetsRepsOpen(false)} initialSets={editingExercise.sets} initialMinReps={editingExercise.minReps} initialMaxReps={editingExercise.maxReps} initialWeight={editingExercise.weight} onSave={handleSaveSetsReps} isLoading={updateExercise.isPending} exerciseName={editingExercise.name} weightUnit={weightUnit} />}
+      {editingExercise && <EditSetsRepsModal isOpen={isEditSetsRepsOpen} onClose={() => setIsEditSetsRepsOpen(false)} initialSets={editingExercise.sets} initialMinReps={editingExercise.minReps} initialMaxReps={editingExercise.maxReps} initialWeight={hasOwnWeights ? String(editingExercise.weight ?? 0) : null} onSave={handleSaveSetsReps} isLoading={updateExercise.isPending} exerciseName={editingExercise.name} weightUnit={weightUnit} />}
     </div>
       </div>
     </div>;

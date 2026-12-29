@@ -526,6 +526,7 @@ export function ProgramDashboard({ onStartWorkout }: ProgramDashboardProps) {
             <div className="mb-6">
               <WorkoutCard
                 template={displayWorkout}
+                plan={activeProgram}
                 title={selectedWorkout?.name || "WORKOUT"}
                 onStartNextWorkout={handleStartSelectedWorkout}
                 showStartButton={true}

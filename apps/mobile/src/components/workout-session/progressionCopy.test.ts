@@ -17,14 +17,17 @@ describe('progressionCopy', () => {
     expect(progressionCopy(base)).toBeNull()
   })
 
-  it('a new exercise explains the estimate', () => {
+  it('a new exercise says the weight is an estimate they can change, and what comes after', () => {
     expect(progressionCopy({ ...base, status: 'no_history' })).toMatchObject({
       kind: 'new',
       tone: 'info',
       title: 'New exercise',
-      body: "We've estimated a starting weight for you. Adjust after your first set.",
+      body: "We've estimated a typical weight for you. Too light or too heavy? Just change it. From your next workout on, we'll suggest it from what you lifted.",
       offer: null,
     })
+    expect(progressionCopy({ ...base, status: 'no_history', targetWeight: null })?.body).toBe(
+      "You choose the starting weight. From your next workout on, we'll suggest it from what you lifted."
+    )
     expect(progressionCopy({ ...base, status: 'no_history', weighted: false })?.body).toMatch(/best effort/)
   })
 
@@ -70,6 +73,9 @@ describe('progressionCopy', () => {
     // Without last time, the equipment step is what the server added.
     expect(progressionCopy({ ...base, status: 'ready', weightStep: 5, weightUnit: 'lbs' })?.body)
       .toBe("You hit all your reps last time. We've added 5 lbs.")
+    // A 0 stays a 0 on the server, so nothing was added to name.
+    expect(progressionCopy({ ...base, status: 'ready', targetWeight: 0, previousWeight: 0 })?.body)
+      .toBe('You hit all your reps last time. Time to add weight.')
     expect(progressionCopy({ ...base, status: 'ready', weighted: false })?.body).toBe('You hit 12 reps last time. Try to beat it.')
   })
 

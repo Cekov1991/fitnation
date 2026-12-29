@@ -530,6 +530,7 @@ export function DashboardScreen() {
                 {selectedWorkout ? (
                   <WorkoutCard
                     template={selectedWorkout}
+                    plan={activeProgram}
                     title={selectedWorkout.name || 'WORKOUT'}
                     showStartButton
                     startButtonText={effectiveSelectedId ? 'Start Workout' : 'No Workouts Available'}

@@ -25,7 +25,7 @@ interface SetsListProps {
   allowWeightLogging: boolean;
   goalMinReps: number;
   goalMaxReps: number;
-  goalWeight: number;
+  goalWeight: number | null;
   totalRepsPrevious: number | null;
   totalRepsTarget: number | null;
   isLogSetLoading?: boolean;

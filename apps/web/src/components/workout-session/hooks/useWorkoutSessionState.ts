@@ -172,8 +172,10 @@ export function useWorkoutSessionState({
     if (currentSet && currentExercise) {
       const setNumber = currentExercise.sets.findIndex(s => s.id === currentSet.id) + 1;
       // Use entered values, or fall back to defaults from currentSet
-      const weightToLog = editingWeight ?? currentSet.weight;
+      const weightToLog = currentExercise.allowWeightLogging ? (editingWeight ?? currentSet.weight) : 0;
       const repsToLog = editingReps ?? currentSet.reps;
+      // Nobody has chosen a weight yet: the card's button asks for one instead of logging.
+      if (weightToLog == null) return;
       
       try {
         await logSet.mutateAsync({

@@ -18,6 +18,7 @@ import {
   isExerciseComplete,
   queryKeys,
   removeSet,
+  suggestedWeight,
   withAlpha,
   formatWeight,
 } from '@fit-nation/shared'
@@ -30,6 +31,7 @@ import { CompletedSetRow, PendingSetRow } from './SetRow'
 import { SetLogCard } from './SetLogCard'
 import { SetEditCard } from './SetEditCard'
 import { progressionCopy } from './progressionCopy'
+import { draftWeight } from './draftWeight'
 import { weightBadgeFor } from './setLogHints'
 import { labelAfter, setLabel } from './afterRest'
 import { scrollToShow } from './sessionMoves'
@@ -139,9 +141,10 @@ export function ExercisePage({
   const firstPendingSetNumber = firstPending?.setNumber ?? null
   // After the first set this is the weight just logged (buildSlots carries it),
   // so a lighter weight taken from the banner holds without its own rule here.
-  const defaultWeight = firstPending?.kind === 'pending' ? firstPending.prefill.weight : 0
+  const defaultWeight = firstPending?.kind === 'pending' ? firstPending.prefill.weight : null
   const defaultReps = firstPending?.kind === 'pending' ? firstPending.prefill.reps : minReps
 
+  const suggestion = suggestedWeight(exerciseDetail)
   const banner = useMemo(
     () =>
       progressionCopy({
@@ -149,7 +152,7 @@ export function ExercisePage({
         progressionMode,
         weighted: allowWeightLogging,
         weightUnit,
-        targetWeight: session_exercise.target_weight,
+        targetWeight: suggestion,
         weightStep: session_exercise.weight_step,
         loweredWeight: session_exercise.target_weight_lowered,
         maxTargetReps: maxReps,
@@ -157,14 +160,14 @@ export function ExercisePage({
         totalRepsTarget: session_exercise.total_reps_target,
         previousWeight: previous_sets[0]?.weight ?? null,
       }),
-    [progressionStatus, progressionMode, allowWeightLogging, weightUnit, session_exercise, maxReps, previous_sets]
+    [progressionStatus, progressionMode, allowWeightLogging, weightUnit, suggestion, session_exercise, maxReps, previous_sets]
   )
   const weightBadge = weightBadgeFor({
     allowWeightLogging,
     loggedSets: logged_sets.length,
     lowered: loweredWeight != null,
     status: progressionStatus,
-    suggestedWeight: defaultWeight,
+    suggestedWeight: suggestion,
   })
 
   // logSet is deliberately absent: it is optimistic, so an in-flight log is
@@ -263,12 +266,12 @@ export function ExercisePage({
   // What the open card stands for: the typed numbers, else the suggested ones.
   const openReps = parseInt(logReps || '', 10)
   const repsToLog = isNaN(openReps) || openReps <= 0 ? defaultReps : openReps
-  const weightToLog = allowWeightLogging ? parseFloat(logWeight || '') || defaultWeight : 0
+  const weightToLog = allowWeightLogging ? draftWeight(logWeight, defaultWeight) : 0
 
   const handleLog = useCallback(async () => {
     if (firstPendingSetNumber == null) return
     if (Date.now() - loggedAtRef.current < DEAF_MS) return
-    if (repsToLog <= 0) return
+    if (weightToLog == null || repsToLog <= 0) return
     loggedAtRef.current = Date.now()
 
     // useLogSet puts the row on screen in onMutate, so everything that belongs
@@ -286,7 +289,7 @@ export function ExercisePage({
         workout_session_exercise_id: session_exercise.id,
         exercise_id: session_exercise.exercise_id,
         set_number: firstPendingSetNumber,
-        weight: weightToLog ?? 0,
+        weight: weightToLog,
         reps: repsToLog,
         rest_seconds: session_exercise.rest_seconds ?? undefined,
       },
@@ -500,6 +503,7 @@ export function ExercisePage({
             onOpenInfo={() => setInfoOpen(true)}
             infoAttention={banner?.offer != null && !progressionChoice && logged_sets.length === 0}
             defaultWeight={defaultWeight}
+            choosesWeight={suggestion == null && previous_sets.length === 0}
             defaultReps={defaultReps}
             weightStep={session_exercise.weight_step}
             allowWeightLogging={allowWeightLogging}

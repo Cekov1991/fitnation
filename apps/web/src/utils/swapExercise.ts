@@ -17,6 +17,5 @@ export interface SwapExerciseContext {
   target_sets: number;
   min_target_reps: number;
   max_target_reps: number;
-  target_weight: number;
   muscleGroupIds?: number[];
 }
