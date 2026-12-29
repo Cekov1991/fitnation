@@ -39,7 +39,7 @@ export function ExercisePage({ exercise, name, initialTab, onBack, footer }: Exe
   const hasPicture = !!(exercise?.video || exercise?.image)
 
   return (
-    <Page edges={NO_EDGES}>
+    <Page edges={NO_EDGES} underPhoto={hasPicture}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {hasPicture ? (
           <View style={[styles.hero, { height: top + (height < SHORT_PHONE ? HERO.short : HERO.height) }]}>
