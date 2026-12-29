@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react'
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import {
   ArrowDown,
   ArrowUp,
@@ -8,7 +7,9 @@ import {
   ChevronDown,
   ChevronRight,
   ChevronUp,
+  Clock,
   Minus,
+  X,
 } from 'lucide-react-native'
 import {
   exerciseTotals,
@@ -24,17 +25,19 @@ import {
   useWeightUnit,
   volumeComparison,
   volumeComparisonParts,
-  withAlpha,
 } from '@fit-nation/shared'
 import { useTheme } from '../../context/ThemeContext'
-import { Card } from '../../components/ui/Card'
-import { RADIUS, SCREEN, SECTION_GAP } from '../../constants/layout'
-import { SkeletonBox } from '../../components/ui/SkeletonBox'
-import { ScreenHeader } from '../../components/ui/ScreenHeader'
+import { SCREEN } from '../../constants/layout'
+import { TYPE } from '../../constants/type'
 import { Button } from '../../components/ui/Button'
-import { ErrorState } from '../../components/ui/ErrorState'
 import { EmptyState } from '../../components/ui/EmptyState'
-import { SectionLabel } from '../../components/ui/SectionLabel'
+import { ErrorState } from '../../components/ui/ErrorState'
+import { Figure } from '../../components/ui/Figure'
+import { Page } from '../../components/ui/Page'
+import { PageFooter } from '../../components/ui/PageFooter'
+import { PageTitle, ScreenBar } from '../../components/ui/ScreenHeader'
+import { SectionHeader } from '../../components/ui/SectionHeader'
+import { SkeletonBox } from '../../components/ui/SkeletonBox'
 import { ExerciseRow, EXERCISE_ROW } from '../../components/exercises/ExerciseRow'
 import { showToast } from '../../lib/toast'
 import type { AppScreenProps } from '../../navigation/types'
@@ -52,7 +55,6 @@ type SessionState = 'completed' | 'active' | 'cancelled'
 export function SessionDetailScreen({ route, navigation }: Props) {
   const { sessionId } = route.params
   const { colors } = useTheme()
-  const insets = useSafeAreaInsets()
   const numericSessionId = Number(sessionId)
 
   const { data: session, isLoading, isError, refetch } = useSession(numericSessionId)
@@ -68,27 +70,31 @@ export function SessionDetailScreen({ route, navigation }: Props) {
     [exercises, session?.performed_at]
   )
 
-  const header = <ScreenHeader title="Session Details" onBack={() => navigation.goBack()} />
+  const bar = (
+    <View style={styles.bar}>
+      <ScreenBar onBack={() => navigation.goBack()} />
+    </View>
+  )
 
   if (isLoading) {
     return (
-      <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: colors.bgBase }]}>
-        <View style={styles.content}>
-          {header}
-          <SkeletonBox height={196} style={{ marginBottom: 24 }} />
-          <SkeletonBox height={14} style={{ marginBottom: 12 }} />
+      <Page>
+        {bar}
+        <View style={[styles.content, styles.loading]}>
+          <SkeletonBox height={84} />
+          <SkeletonBox height={56} />
           <SkeletonBox height={320} />
         </View>
-      </SafeAreaView>
+      </Page>
     )
   }
 
   if (isError || !session) {
     return (
-      <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: colors.bgBase }]}>
-        <View style={styles.content}>{header}</View>
+      <Page>
+        {bar}
         <ErrorState message="Failed to load session" onRetry={() => refetch()} />
-      </SafeAreaView>
+      </Page>
     )
   }
 
@@ -102,10 +108,10 @@ export function SessionDetailScreen({ route, navigation }: Props) {
     ? `${formatDate(session.performed_at, 'weekday')} · ${formatTime(session.performed_at)}`
     : 'Not started yet'
 
-  const pill = {
-    completed: { label: 'Completed', color: colors.done, check: true },
-    active: { label: 'In progress', color: colors.warning, check: false },
-    cancelled: { label: 'Cancelled', color: colors.textMuted, check: false },
+  const status = {
+    completed: { label: 'Completed', color: colors.done, Icon: Check },
+    active: { label: 'In progress', color: colors.warning, Icon: Clock },
+    cancelled: { label: 'Cancelled', color: colors.textMuted, Icon: X },
   }[state]
 
   const stats: Array<{ value: string; unit?: string; label: string }> = [
@@ -137,118 +143,87 @@ export function SessionDetailScreen({ route, navigation }: Props) {
   }
 
   return (
-    <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: colors.bgBase }]}>
-      <ScrollView
-        contentContainerStyle={[styles.content, { paddingBottom: SCREEN.paddingBottom }]}
-        showsVerticalScrollIndicator={false}
-      >
-        {header}
+    <Page>
+      {bar}
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <PageTitle title={name} />
+        <View style={styles.status}>
+          <status.Icon size={16} color={status.color} />
+          <Text style={[styles.line, { color: colors.textSecondary }]}>{status.label}</Text>
+        </View>
+        <Text style={[styles.line, { color: colors.textSecondary }]}>{dateLine}</Text>
 
-        {/* Summary card */}
-        <Card variant="summary">
-          <View style={styles.cardTop}>
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={[styles.name, { color: colors.textPrimary }]}>{name}</Text>
-              <Text style={[styles.date, { color: colors.textSecondary }]}>{dateLine}</Text>
-            </View>
-            <View style={[styles.pill, { backgroundColor: withAlpha(pill.color, 0.15) }]}>
-              {pill.check && <Check size={13} strokeWidth={3} color={pill.color} />}
-              <Text style={[styles.pillText, { color: pill.color }]}>{pill.label}</Text>
-            </View>
-          </View>
+        <View style={styles.stats}>
+          {stats.map((stat) => (
+            <Figure key={stat.label} size="small" value={stat.value} unit={stat.unit} label={stat.label} />
+          ))}
+        </View>
 
-          <View style={[styles.stats, { borderTopColor: colors.border }]}>
-            {stats.map((stat, index) => (
-              <View
-                key={stat.label}
-                style={[styles.stat, index > 0 && [styles.statDivider, { borderLeftColor: colors.border }]]}
-              >
-                <View style={styles.statValueRow}>
-                  <Text style={[styles.statValue, { color: colors.textPrimary }]}>{stat.value}</Text>
-                  {stat.unit && <Text style={[styles.statUnit, { color: colors.textMuted }]}>{stat.unit}</Text>}
-                </View>
-                <SectionLabel tone="muted" style={styles.statLabel}>
-                  {stat.label}
-                </SectionLabel>
-              </View>
-            ))}
-          </View>
+        {comparison && <ComparisonLine parts={volumeComparisonParts(comparison)} />}
 
-          {comparison && <ComparisonStrip parts={volumeComparisonParts(comparison)} />}
-        </Card>
-
-        {/* Exercises */}
-        <SectionLabel style={styles.sectionLabel}>Exercises</SectionLabel>
         {exercises.length > 0 ? (
-          <View style={{ gap: EXERCISE_ROW.rowGap }}>
+          <View style={styles.exercises}>
             {exercises.map((detail) => {
               const se = detail.session_exercise
               return (
-                <View key={se.id} style={[styles.exerciseCard, { backgroundColor: colors.bgSurface }]}>
-                  <SessionExerciseRow
-                    detail={detail}
-                    unit={unit}
-                    expanded={!!expanded[se.id]}
-                    onToggle={() => setExpanded((prev) => ({ ...prev, [se.id]: !prev[se.id] }))}
-                    onOpen={
-                      se.exercise?.name
-                        ? () => navigation.navigate('ExerciseDetail', { exerciseName: se.exercise!.name })
-                        : undefined
-                    }
-                  />
-                </View>
+                <SessionExerciseRow
+                  key={se.id}
+                  detail={detail}
+                  unit={unit}
+                  expanded={!!expanded[se.id]}
+                  onToggle={() => setExpanded((prev) => ({ ...prev, [se.id]: !prev[se.id] }))}
+                  onOpen={
+                    se.exercise?.name
+                      ? () => navigation.navigate('ExerciseDetail', { exerciseName: se.exercise!.name })
+                      : undefined
+                  }
+                />
               )
             })}
           </View>
         ) : (
-          <EmptyState variant="inline" title="No exercises" />
+          <View style={styles.exercises}>
+            <EmptyState variant="inline" title="No exercises" />
+          </View>
         )}
 
         {!!session.notes && (
-          <Card variant="summary" style={{ marginTop: 20 }}>
-            <SectionLabel tone="muted" style={styles.notesLabel}>
-              Notes
-            </SectionLabel>
-            <Text style={[styles.notesText, { color: colors.textSecondary }]}>{session.notes}</Text>
-          </Card>
+          <>
+            <SectionHeader title="Notes" style={styles.notes} />
+            <Text style={[styles.line, { color: colors.textSecondary }]}>{session.notes}</Text>
+          </>
         )}
       </ScrollView>
 
-      {/* Footer — only when there is something to do with the session */}
+      {/* Only when there is something to do with the session */}
       {(isActive || canRepeat) && (
-        <View style={[styles.footer, { backgroundColor: colors.bgBase, paddingBottom: insets.bottom + 12 }]}>
+        <PageFooter>
           {isActive ? (
-            <Button
-              label="Continue Session"
-              variant="accent"
-              style={{ flex: 1 }}
-              onPress={() => navigation.navigate('WorkoutSession', { sessionId })}
-            />
+            <Button label="Continue Session" variant="accent" onPress={() => navigation.navigate('WorkoutSession', { sessionId })} />
           ) : (
             <Button
               label="Repeat This Session"
               variant="secondary"
-              style={{ flex: 1 }}
               loading={startSession.isPending}
               disabled={startSession.isPending}
               onPress={handleRepeat}
             />
           )}
-        </View>
+        </PageFooter>
       )}
-    </SafeAreaView>
+    </Page>
   )
 }
 
-function ComparisonStrip({ parts }: { parts: ReturnType<typeof volumeComparisonParts> }) {
+function ComparisonLine({ parts }: { parts: ReturnType<typeof volumeComparisonParts> }) {
   const { colors } = useTheme()
   const accent = parts.direction === 'up' ? colors.primary : colors.textSecondary
   const Icon = parts.direction === 'up' ? ArrowUp : parts.direction === 'down' ? ArrowDown : Minus
   return (
-    <View style={[styles.compare, { backgroundColor: withAlpha(colors.textPrimary, 0.05) }]}>
-      <Icon size={16} strokeWidth={2.5} color={accent} />
+    <View style={styles.compare}>
+      <Icon size={18} strokeWidth={2.5} color={accent} />
       <Text style={[styles.compareText, { color: colors.textSecondary }]}>
-        {parts.percent ? <Text style={{ color: accent, fontWeight: '700' }}>{parts.percent} </Text> : null}
+        {parts.percent ? <Text style={[styles.percent, { color: accent }]}>{parts.percent} </Text> : null}
         {parts.text}
       </Text>
     </View>
@@ -263,7 +238,7 @@ interface SessionExerciseRowProps {
   onOpen?: () => void
 }
 
-/** One exercise card: the standard row summarises its sets; tapping it lists them below. */
+/** One exercise: the standard row summarises its sets; tapping it lists them below. */
 function SessionExerciseRow({ detail, unit, expanded, onToggle, onOpen }: SessionExerciseRowProps) {
   const { colors } = useTheme()
   const se = detail.session_exercise
@@ -273,7 +248,7 @@ function SessionExerciseRow({ detail, unit, expanded, onToggle, onOpen }: Sessio
   const Chevron = expanded ? ChevronUp : ChevronDown
 
   return (
-    <View>
+    <View style={[styles.exercise, { borderBottomColor: colors.borderSubtle }]}>
       <ExerciseRow
         name={se.exercise?.name ?? 'Unknown exercise'}
         image={se.exercise?.image}
@@ -283,51 +258,42 @@ function SessionExerciseRow({ detail, unit, expanded, onToggle, onOpen }: Sessio
         right={
           <>
             {sets.length > 0 && (
-              <View style={styles.rowFigure}>
-                <Text style={[styles.rowVolume, { color: colors.textPrimary }]}>
-                  {weighted ? formatVolumeFull(totals.volume) : String(totals.reps)}
-                </Text>
-                <Text style={[styles.rowUnit, { color: colors.textMuted }]}>{weighted ? unit : 'reps'}</Text>
-              </View>
+              <Text style={[styles.amount, { color: colors.textPrimary }]}>
+                {weighted ? `${formatVolumeFull(totals.volume)} ${unit}` : `${totals.reps} reps`}
+              </Text>
             )}
-            <Chevron size={18} color={colors.textMuted} style={{ marginRight: 4 }} />
+            <Chevron size={20} color={colors.textMuted} />
           </>
         }
       />
 
       {expanded && (
-        <View style={styles.setList}>
-          {sets.map((set: SetLogResource, index) => (
-            <View
-              key={set.id}
-              style={[styles.setRow, index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }]}
-            >
+        <View style={styles.sets}>
+          {sets.map((set: SetLogResource) => (
+            <View key={set.id} style={[styles.set, { borderBottomColor: colors.borderSubtle }]}>
               <Text style={[styles.setLabel, { color: colors.textSecondary }]}>Set {set.set_number}</Text>
-              <Text style={[styles.setFigures, { color: colors.textPrimary }]}>
+              <Text style={[styles.setValue, { color: colors.textPrimary }]}>
                 {weighted && (
                   <>
                     {formatWeight(set.weight)}
-                    <Text style={[styles.setUnit, { color: colors.textMuted }]}> {unit}</Text>
-                    <Text style={[styles.setTimes, { color: colors.textPrimary }]}>  ×  </Text>
+                    <Text style={[styles.setUnit, { color: colors.textSecondary }]}> {unit} × </Text>
                   </>
                 )}
                 {set.reps}
-                <Text style={[styles.setUnit, { color: colors.textMuted }]}> reps</Text>
+                <Text style={[styles.setUnit, { color: colors.textSecondary }]}> reps</Text>
               </Text>
               {weighted && (
-                <Text style={[styles.setVolume, { color: colors.textMuted }]}>
+                <Text style={[styles.setUnit, { color: colors.textMuted }]}>
                   {formatVolumeFull(set.weight * set.reps)} {unit}
                 </Text>
               )}
             </View>
           ))}
-          {sets.length === 0 && (
-            <Text style={[styles.setEmpty, { color: colors.textMuted }]}>No sets logged</Text>
-          )}
+          {sets.length === 0 && <Text style={[styles.setLabel, { color: colors.textMuted }]}>No sets logged</Text>}
           {onOpen && (
-            <TouchableOpacity onPress={onOpen} accessibilityRole="link" activeOpacity={0.7} style={styles.viewLink}>
-              <Text style={[styles.viewLinkText, { color: colors.primary }]}>View exercise</Text>
-              <ChevronRight size={14} color={colors.primary} />
+            <TouchableOpacity onPress={onOpen} accessibilityRole="link" activeOpacity={0.7} style={styles.open}>
+              <Text style={[styles.openText, { color: colors.textPrimary }]}>View exercise</Text>
+              <ChevronRight size={16} color={colors.primary} />
             </TouchableOpacity>
           )}
         </View>
@@ -337,44 +303,27 @@ function SessionExerciseRow({ detail, unit, expanded, onToggle, onOpen }: Sessio
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1 },
-  content: { paddingHorizontal: SCREEN.paddingX },
+  bar: { paddingHorizontal: SCREEN.paddingX },
+  content: { paddingHorizontal: SCREEN.paddingX, paddingBottom: SCREEN.paddingBottom },
+  loading: { gap: 20, paddingTop: 16 },
 
-  cardTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
-  name: { fontSize: 22, fontWeight: '800' },
-  date: { fontSize: 14, marginTop: 4 },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 5, borderRadius: RADIUS.pill, marginTop: 2 },
-  pillText: { fontSize: 12, fontWeight: '700' },
-  stats: { flexDirection: 'row', marginTop: 16, paddingTop: 16, borderTopWidth: StyleSheet.hairlineWidth },
-  stat: { flex: 1, minWidth: 0 },
-  statDivider: { borderLeftWidth: StyleSheet.hairlineWidth, paddingLeft: 14, marginLeft: 14 },
-  statValueRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 3 },
-  statValue: { fontSize: 24, fontWeight: '700', lineHeight: 28 },
-  statUnit: { fontSize: 13, fontWeight: '600', marginBottom: 3 },
-  // Margins only — the caption itself is <SectionLabel>.
-  statLabel: { marginBottom: 0, marginTop: 4 },
-  compare: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 16, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 14 },
-  compareText: { flex: 1, fontSize: 14 },
+  status: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: -10 },
+  line: TYPE.body,
+  stats: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 16, rowGap: 14, marginTop: 22, paddingRight: 8 },
+  compare: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 16 },
+  compareText: { ...TYPE.second, flex: 1 },
+  percent: { fontWeight: '700' },
 
-  sectionLabel: { marginTop: SECTION_GAP, marginLeft: 4 },
-  // The row itself is <ExerciseRow>; this card wraps it plus the expanded set list.
-  exerciseCard: { borderRadius: RADIUS.row },
-  rowFigure: { alignItems: 'flex-end' },
-  rowVolume: { fontSize: 16, fontWeight: '700' },
-  rowUnit: { fontSize: 14, marginTop: 1 },
-  setList: { paddingHorizontal: 16, paddingBottom: 12 },
-  setRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10 },
-  setLabel: { width: 52, fontSize: 14 },
-  setFigures: { flex: 1, fontSize: 16, fontWeight: '700' },
-  setUnit: { fontSize: 12, fontWeight: '400' },
-  setTimes: { fontSize: 14, fontWeight: '700' },
-  setVolume: { fontSize: 12 },
-  setEmpty: { fontSize: 13, fontStyle: 'italic', paddingVertical: 8 },
-  viewLink: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingTop: 8 },
-  viewLinkText: { fontSize: 13, fontWeight: '600' },
-
-  notesLabel: { marginBottom: 8 },
-  notesText: { fontSize: 14, lineHeight: 20 },
-
-  footer: { flexDirection: 'row', gap: 12, paddingHorizontal: SCREEN.paddingX, paddingTop: 12 },
+  exercises: { marginTop: 16 },
+  exercise: { borderBottomWidth: 1, paddingVertical: 10 },
+  amount: { ...TYPE.name, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  // In line with the exercise's name.
+  sets: { paddingLeft: EXERCISE_ROW.thumb + EXERCISE_ROW.gap, paddingTop: 4 },
+  set: { flexDirection: 'row', alignItems: 'center', minHeight: 40, borderBottomWidth: 1 },
+  setLabel: { ...TYPE.second, minWidth: 56 },
+  setValue: { ...TYPE.name, flex: 1, fontWeight: '700' },
+  setUnit: { ...TYPE.second, fontWeight: '400' },
+  open: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, alignSelf: 'flex-start' },
+  openText: { fontSize: 15, fontWeight: '600' },
+  notes: { marginBottom: 4 },
 })

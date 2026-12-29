@@ -1,20 +1,29 @@
-import { useState, useEffect, useRef, type ReactNode } from 'react'
-import { Modal, View, Text, TouchableOpacity, ScrollView, Dimensions, Animated } from 'react-native'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Animated, Dimensions, Modal, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { X } from 'lucide-react-native'
+import { SCREEN } from '../../constants/layout'
+import { TYPE } from '../../constants/type'
 import { useTheme } from '../../context/ThemeContext'
-import { GradientText } from '../ui/GradientText'
+import { Figure } from '../ui/Figure'
+import { PageGlow } from '../ui/PageGlow'
+import { ScreenBar } from '../ui/ScreenHeader'
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window')
 
 interface ProgressDetailModalProps {
   visible: boolean
   onClose: () => void
+  /** What the number is called. */
   title: string
+  /** The number the page is about. */
+  value?: string
+  /** What it says in one word, and how good that is. */
+  state?: { label: string; color: string }
   children: ReactNode
 }
 
-export function ProgressDetailModal({ visible, onClose, title, children }: ProgressDetailModalProps) {
+/** The page behind one number on Progress: the number, what it is, and what it is made of. */
+export function ProgressDetailModal({ visible, onClose, title, value, state, children }: ProgressDetailModalProps) {
   const { colors } = useTheme()
   const insets = useSafeAreaInsets()
   const [isModalVisible, setIsModalVisible] = useState(visible)
@@ -40,59 +49,17 @@ export function ProgressDetailModal({ visible, onClose, title, children }: Progr
 
   return (
     <Modal visible={isModalVisible} transparent animationType="none" onRequestClose={onClose}>
-      <Animated.View
-        style={{
-          flex: 1,
-          backgroundColor: colors.bgBase,
-          transform: [{ translateX: slideAnim }],
-        }}
-      >
-        {/* Fixed header */}
-        <View
-          style={{
-            paddingTop: insets.top + 12,
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            paddingHorizontal: 24,
-            paddingBottom: 16,
-            borderBottomWidth: 1,
-            borderColor: colors.border,
-          }}
-        >
-          <GradientText
-            style={{ fontSize: 20, fontWeight: '700', flex: 1 }}
-            numberOfLines={1}
-          >
-            {title}
-          </GradientText>
-          <TouchableOpacity
-            onPress={onClose}
-            style={{
-              width: 40,
-              height: 40,
-              borderRadius: 20,
-              alignItems: 'center',
-              justifyContent: 'center',
-              marginLeft: 12,
-              backgroundColor: colors.bgElevated,
-            }}
-            accessibilityLabel="Close"
-          >
-            <X size={20} color={colors.textSecondary} />
-          </TouchableOpacity>
+      <Animated.View style={[styles.page, { backgroundColor: colors.bgBase, transform: [{ translateX: slideAnim }] }]}>
+        <PageGlow />
+        <View style={[styles.bar, { paddingTop: insets.top }]}>
+          <ScreenBar onBack={onClose} />
         </View>
-
-        {/* Scrollable body */}
         <ScrollView
-          style={{ flex: 1 }}
           showsVerticalScrollIndicator={false}
-          bounces
-          contentContainerStyle={{
-            padding: 20,
-            paddingBottom: 20 + insets.bottom,
-          }}
+          contentContainerStyle={[styles.content, { paddingBottom: SCREEN.paddingBottom + insets.bottom }]}
         >
+          {value != null && <Figure size="huge" value={value} label={title} />}
+          {state && <Text style={[styles.state, { color: state.color }]}>{state.label}</Text>}
           {children}
         </ScrollView>
       </Animated.View>
@@ -100,50 +67,22 @@ export function ProgressDetailModal({ visible, onClose, title, children }: Progr
   )
 }
 
-interface InfoBlockProps {
-  children: ReactNode
-  style?: object
+/** Two or three smaller numbers in a line. */
+export function FigureRow({ children }: { children: ReactNode }) {
+  return <View style={styles.row}>{children}</View>
 }
 
-export function InfoBlock({ children, style }: InfoBlockProps) {
+/** The sentences under "What This Means". */
+export function Words({ children }: { children: ReactNode }) {
   const { colors } = useTheme()
-  return (
-    <View
-      className="rounded-2xl p-4"
-      style={[
-        {
-          backgroundColor: colors.bgElevated,
-          borderWidth: 1,
-          borderColor: colors.borderSubtle,
-        },
-        style,
-      ]}
-    >
-      {children}
-    </View>
-  )
+  return <Text style={[styles.words, { color: colors.textSecondary }]}>{children}</Text>
 }
 
-interface PillProps {
-  label: string
-  color: string
-  bgColor: string
-  borderColor?: string
-}
-
-export function Pill({ label, color, bgColor, borderColor }: PillProps) {
-  return (
-    <View
-      className="self-start px-4 py-2 rounded-full"
-      style={{
-        backgroundColor: bgColor,
-        borderWidth: 1,
-        borderColor: borderColor ?? bgColor,
-      }}
-    >
-      <Text className="text-xs font-bold tracking-wide" style={{ color }}>
-        {label}
-      </Text>
-    </View>
-  )
-}
+const styles = StyleSheet.create({
+  page: { flex: 1 },
+  bar: { paddingHorizontal: SCREEN.paddingX, paddingBottom: 8 },
+  content: { flexGrow: 1, paddingHorizontal: SCREEN.paddingX, paddingTop: 12 },
+  state: { ...TYPE.name, marginTop: 2 },
+  row: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 16, rowGap: 14, marginTop: 24, paddingRight: 8 },
+  words: { ...TYPE.body, marginBottom: 8 },
+})

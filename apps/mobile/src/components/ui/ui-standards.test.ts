@@ -71,9 +71,6 @@ describe('ui standards', () => {
       'components/ui/GradientText.tsx',
       // The start chat's reply bubble and progress line.
       'components/start/BrandGradient.tsx',
-      'components/progress/BalanceModal.tsx',
-      'components/progress/StrengthScoreModal.tsx',
-      'components/progress/WeeklyProgressModal.tsx',
     ]);
     expect([...offenders(everything(), nativewind), ...offenders(everything(), gradient, gradientOwners)]).toEqual([]);
   });

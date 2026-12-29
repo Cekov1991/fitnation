@@ -1,17 +1,17 @@
-import { View, Text, Dimensions } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
-import { CurveType, LineChart } from 'react-native-gifted-charts'
-import { TrendingUp, Calendar, Dumbbell } from 'lucide-react-native'
-import { useFitnessMetrics, useProfile, useWeightUnit, withAlpha, getWeeklyGoalMessage, formatVolume, formatVolumeFull, signPrefix } from '@fit-nation/shared'
+import { StyleSheet, Text, View } from 'react-native'
+import { Check } from 'lucide-react-native'
+import { useFitnessMetrics, useProfile, useWeightUnit, getWeeklyGoalMessage, formatVolume, formatVolumeFull, signPrefix } from '@fit-nation/shared'
+import { TYPE } from '../../constants/type'
 import { useTheme } from '../../context/ThemeContext'
-import { ProgressDetailModal, InfoBlock, Pill } from './ProgressDetailModal'
-import { TREND_ICONS } from './trendIcons'
+import { Figure } from '../ui/Figure'
+import { SectionHeader } from '../ui/SectionHeader'
+import { Bars } from './Bars'
+import { FigureRow, ProgressDetailModal } from './ProgressDetailModal'
 
-const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 // Height of the tallest bar in "Workouts per week". The count above a bar and the week label
-// below it sit outside this, so a full bar never reaches the card title.
+// below it sit outside this, so a full bar never reaches the heading.
 const WEEK_BAR_MAX_HEIGHT = 80
-const { width: SCREEN_WIDTH } = Dimensions.get('window')
 
 interface WeeklyProgressModalProps {
   visible: boolean
@@ -51,241 +51,98 @@ export function WeeklyProgressModal({ visible, onClose }: WeeklyProgressModalPro
   const isPositive = trend === 'up'
   const isNeutral = trend === 'same'
 
-  const trendColor = isPositive ? colors.success : isNeutral ? colors.primary : colors.error
-  const trendBg = withAlpha(trendColor, 0.2)
-  const trendBorder = withAlpha(trendColor, 0.3)
-  const TrendIcon = TREND_ICONS[trend]
-  const trendLabel = isPositive ? 'IMPROVING' : isNeutral ? 'STEADY' : 'DECLINING'
+  const trendColor = trend === 'down' ? colors.error : colors.primary
+  const trendLabel = trend === 'up' ? 'IMPROVING' : trend === 'same' ? 'STEADY' : 'DECLINING'
+  const goalReached = trainingDaysGoal != null && currentWeekWorkouts >= trainingDaysGoal
 
-  const chartData = dailyBreakdown.map((day: { day_of_week: number; volume: number; workouts: number }) => ({
-    value: day.volume,
-    label: DAY_NAMES[day.day_of_week] ?? '',
-    workouts: day.workouts,
-  }))
-
-  const maxHistoricalWorkouts =
-    historicalWeeks.reduce((m: number, w: { workouts: number }) => Math.max(m, w.workouts), 0) || 1
-  // ScreenWidth minus modal padding (40) minus InfoBlock padding (32) minus small safety
-  const chartWidth = SCREEN_WIDTH - 96
+  const mostInADay = Math.max(1, ...dailyBreakdown.map((day) => day.volume))
+  const mostInAWeek = Math.max(1, ...historicalWeeks.map((week) => week.workouts))
+  const mostOfTwo = Math.max(1, currentWeekVolume, previousWeekVolume)
+  const volume = (value: number) => `${formatVolumeFull(value)} ${weightUnit}`
 
   return (
-    <ProgressDetailModal visible={visible} onClose={onClose} title="Weekly Progress">
-      {/* Main Progress Card */}
-      <LinearGradient
-        colors={[colors.bgElevated, colors.bgSurface]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={{
-          borderRadius: 20,
-          padding: 20,
-          borderWidth: 1,
-          borderColor: colors.border,
-          marginBottom: 16,
-        }}
-      >
-        <View className="flex-row items-center justify-between mb-4">
-          <View
-            className="w-16 h-16 rounded-full items-center justify-center"
-            style={{ backgroundColor: trendBg }}
-          >
-            <TrendIcon size={32} color={trendColor} />
-          </View>
-          <View className="items-end">
-            <Text className="text-5xl font-black" style={{ color: trendColor }}>
-              {isPositive ? '+' : ''}
-              {Math.round(percentage)}%
-            </Text>
-            <Text className="text-sm mt-1" style={{ color: colors.textSecondary }}>
-              vs Last Week
-            </Text>
-          </View>
-        </View>
-        <Pill label={trendLabel} color={trendColor} bgColor={trendBg} borderColor={trendBorder} />
-      </LinearGradient>
-
-      {/* Stats Grid */}
-      <View className="flex-row gap-3 mb-4">
-        <InfoBlock style={{ flex: 1 }}>
-          <Calendar size={18} color={colors.primary} style={{ marginBottom: 8 }} />
-          <Text className="text-2xl font-bold" style={{ color: colors.textPrimary }}>
-            {currentWeekWorkouts}
-          </Text>
-          <Text className="text-xs" style={{ color: colors.textSecondary }}>
-            Workouts
-          </Text>
-        </InfoBlock>
-        <InfoBlock style={{ flex: 1 }}>
-          <Dumbbell size={18} color={colors.secondary} style={{ marginBottom: 8 }} />
-          <Text className="text-2xl font-bold" style={{ color: colors.textPrimary }}>
-            {formatVolume(currentWeekVolume)}
-          </Text>
-          <Text className="text-xs" style={{ color: colors.textSecondary }}>
-            Volume ({weightUnit})
-          </Text>
-        </InfoBlock>
-        <InfoBlock style={{ flex: 1 }}>
-          <TrendingUp size={18} color={colors.primary} style={{ marginBottom: 8 }} />
-          <Text className="text-2xl font-bold" style={{ color: colors.textPrimary }}>
-            {minutesToHours(currentWeekTimeMinutes)}
-          </Text>
-          <Text className="text-xs" style={{ color: colors.textSecondary }}>
-            Total Time
-          </Text>
-        </InfoBlock>
-      </View>
+    <ProgressDetailModal
+      visible={visible}
+      onClose={onClose}
+      title="Weekly Progress"
+      value={`${signPrefix(percentage)}${Math.round(percentage)}%`}
+      state={{ label: `${trendLabel} · vs Last Week`, color: trendColor }}
+    >
+      <FigureRow>
+        <Figure size="small" value={String(currentWeekWorkouts)} label="Workouts" />
+        <Figure size="small" value={formatVolume(currentWeekVolume)} label={`Volume (${weightUnit})`} />
+        <Figure size="small" value={minutesToHours(currentWeekTimeMinutes)} label="Total Time" />
+      </FigureRow>
 
       {weeklyGoalMessage && (
-        <View
-          className="rounded-xl px-4 py-3 items-center mb-4"
-          style={{
-            backgroundColor: withAlpha(colors.primary, 0.102),
-            borderWidth: 1,
-            borderColor: colors.borderSubtle,
-          }}
-        >
-          <Text className="text-sm font-semibold text-center" style={{ color: colors.textPrimary }}>
-            {weeklyGoalMessage}
-          </Text>
+        <View style={styles.goal}>
+          {goalReached && <Check size={18} color={colors.done} />}
+          <Text style={[styles.goalText, { color: colors.textPrimary }]}>{weeklyGoalMessage}</Text>
         </View>
       )}
 
-      {/* Training Volume Chart */}
-      {chartData.length > 0 && (
-        <InfoBlock style={{ marginBottom: 16 }}>
-          <Text className="text-sm font-bold mb-4" style={{ color: colors.textPrimary }}>
-            Training Volume
-          </Text>
-          <View style={{ alignItems: 'center' }}>
-            <LineChart
-              data={chartData}
-              width={chartWidth}
-              height={150}
-              color={colors.primary}
-              thickness={2}
-              dataPointsColor={colors.primary}
-              startFillColor={withAlpha(colors.primary, 0.251)}
-              endFillColor={colors.primary}
-              endOpacity={0}
-              areaChart
-              hideRules
-              xAxisColor={colors.bgElevated}
-              yAxisColor={colors.bgElevated}
-              yAxisTextStyle={{ color: colors.textMuted, fontSize: 10 }}
-              xAxisLabelTextStyle={{ color: colors.textMuted, fontSize: 10 }}
-              curved
-              curveType={CurveType.QUADRATIC}
-              initialSpacing={12}
-            />
-          </View>
-        </InfoBlock>
+      {dailyBreakdown.length > 0 && (
+        <>
+          <SectionHeader title="Daily Breakdown" subtitle="Training Volume" />
+          <Bars
+            bars={dailyBreakdown.map((day) => ({
+              name: DAY_NAMES[day.day_of_week] ?? '',
+              value: day.workouts > 0 ? volume(day.volume) : 'Rest',
+              percent: (day.volume / mostInADay) * 100,
+            }))}
+          />
+        </>
       )}
 
-      {/* 8-week history */}
       {historicalWeeks.length > 0 && (
-        <InfoBlock style={{ marginBottom: 16 }}>
-          <Text className="text-sm font-bold mb-4" style={{ color: colors.textPrimary }}>
-            Workouts per week (last {historicalWeeks.length})
-          </Text>
-          <View className="flex-row justify-between items-end">
-            {historicalWeeks.map((week: { week: string; workouts: number }, i: number) => {
-              const barHeight = Math.max((week.workouts / maxHistoricalWorkouts) * WEEK_BAR_MAX_HEIGHT, 4)
-              return (
-                <View key={i} className="items-center gap-2 flex-1">
-                  <Text
-                    className="text-[10px] font-semibold"
-                    style={{ color: colors.textPrimary }}
-                  >
-                    {week.workouts > 0 ? week.workouts : ''}
-                  </Text>
-                  <View
-                    className="w-full rounded-t-md"
-                    style={{
-                      height: barHeight,
-                      backgroundColor: week.workouts > 0 ? colors.primary : colors.bgSurface,
-                      maxWidth: 22,
-                      alignSelf: 'center',
-                    }}
-                  />
-                  <Text className="text-[10px]" style={{ color: colors.textMuted }}>
-                    {formatIsoWeekLabel(week.week)}
-                  </Text>
-                </View>
-              )
-            })}
-          </View>
-        </InfoBlock>
-      )}
-
-      {/* Daily Breakdown */}
-      {chartData.length > 0 && (
-        <InfoBlock style={{ marginBottom: 16 }}>
-          <Text className="text-sm font-bold mb-3" style={{ color: colors.textPrimary }}>
-            Daily Breakdown
-          </Text>
-          <View className="gap-2">
-            {chartData.map((day: { value: number; label: string; workouts: number }) => (
-              <View
-                key={day.label}
-                className="flex-row items-center justify-between px-3 py-3 rounded-lg"
-                style={{
-                  backgroundColor: day.workouts > 0 ? withAlpha(colors.primary, 0.102) : colors.bgSurface,
-                }}
-              >
-                <Text className="text-sm font-medium" style={{ color: colors.textSecondary }}>
-                  {day.label}
-                </Text>
-                <View className="flex-row items-center gap-3">
-                  <Text className="text-sm" style={{ color: colors.textSecondary }}>
-                    {day.workouts > 0 ? `${formatVolumeFull(day.value)} ${weightUnit}` : 'Rest'}
-                  </Text>
-                  {day.workouts > 0 && (
-                    <View className="w-2 h-2 rounded-full" style={{ backgroundColor: colors.primary }} />
-                  )}
-                </View>
+        <>
+          <SectionHeader title={`Workouts per week (last ${historicalWeeks.length})`} />
+          <View style={styles.weeks}>
+            {historicalWeeks.map((week) => (
+              <View key={week.week} style={styles.week}>
+                <Text style={[styles.count, { color: colors.textPrimary }]}>{week.workouts > 0 ? week.workouts : ''}</Text>
+                <View
+                  style={[
+                    styles.column,
+                    {
+                      height: Math.max((week.workouts / mostInAWeek) * WEEK_BAR_MAX_HEIGHT, 4),
+                      backgroundColor: week.workouts > 0 ? colors.primary : colors.border,
+                    },
+                  ]}
+                />
+                <Text style={[styles.weekLabel, { color: colors.textSecondary }]}>{formatIsoWeekLabel(week.week)}</Text>
               </View>
             ))}
           </View>
-        </InfoBlock>
+        </>
       )}
 
-      {/* Comparison */}
-      <InfoBlock>
-        <Text className="text-sm font-bold mb-3" style={{ color: colors.textPrimary }}>
-          Comparison
+      <SectionHeader title="Comparison" />
+      <Bars
+        bars={[
+          { name: 'Last Week', value: volume(currentWeekVolume), percent: (currentWeekVolume / mostOfTwo) * 100 },
+          { name: 'The Week Before', value: volume(previousWeekVolume), percent: (previousWeekVolume / mostOfTwo) * 100 },
+        ]}
+      />
+      <View style={styles.difference}>
+        <Text style={[styles.differenceName, { color: colors.textPrimary }]}>Difference</Text>
+        <Text style={[styles.differenceValue, { color: volumeDifference < 0 ? colors.error : colors.textPrimary }]}>
+          {`${signPrefix(volumeDifference)}${volume(volumeDifference)} (${signPrefix(volumeDifferencePercent)}${Math.round(volumeDifferencePercent)}%)`}
         </Text>
-        <View className="gap-3">
-          <View className="flex-row items-center justify-between">
-            <Text className="text-sm" style={{ color: colors.textSecondary }}>
-              Last Week
-            </Text>
-            <Text className="text-sm font-bold" style={{ color: colors.textPrimary }}>
-              {formatVolumeFull(currentWeekVolume)} {weightUnit}
-            </Text>
-          </View>
-          <View className="flex-row items-center justify-between">
-            <Text className="text-sm" style={{ color: colors.textSecondary }}>
-              The Week Before
-            </Text>
-            <Text className="text-sm font-bold" style={{ color: colors.textMuted }}>
-              {formatVolumeFull(previousWeekVolume)} {weightUnit}
-            </Text>
-          </View>
-          <View style={{ height: 1, backgroundColor: colors.border }} />
-          <View className="flex-row items-center justify-between">
-            <Text className="text-sm" style={{ color: colors.textSecondary }}>
-              Difference
-            </Text>
-            <Text
-              className="text-sm font-bold"
-              style={{ color: volumeDifference >= 0 ? colors.success : colors.error }}
-            >
-              {signPrefix(volumeDifference)}
-              {formatVolumeFull(volumeDifference)} {weightUnit} ({volumeDifferencePercent >= 0 ? '+' : ''}
-              {Math.round(volumeDifferencePercent)}%)
-            </Text>
-          </View>
-        </View>
-      </InfoBlock>
+      </View>
     </ProgressDetailModal>
   )
 }
+
+const styles = StyleSheet.create({
+  goal: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 18 },
+  goalText: { ...TYPE.name, flexShrink: 1 },
+  weeks: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
+  week: { flex: 1, alignItems: 'center', gap: 8 },
+  count: { ...TYPE.second, fontWeight: '700' },
+  column: { width: '60%', maxWidth: 22, borderRadius: 4 },
+  weekLabel: { fontSize: 12, lineHeight: 16 },
+  difference: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, marginTop: 18 },
+  differenceName: TYPE.body,
+  differenceValue: { ...TYPE.name, fontWeight: '700', textAlign: 'right', flexShrink: 1, fontVariant: ['tabular-nums'] },
+})

@@ -27,7 +27,7 @@ export function Figure({ value, unit, label, size = 'big', color, children, styl
         {value}
         {!!unit && <Text style={[styles.unit, { color: colors.textSecondary }]}>{` ${unit}`}</Text>}
       </Text>
-      <Text style={[styles.label, { color: colors.textSecondary }]}>{label}</Text>
+      <Text style={size === 'huge' ? [styles.title, { color: colors.textPrimary }] : [styles.label, { color: colors.textSecondary }]}>{label}</Text>
       {children}
     </View>
   )
@@ -40,4 +40,5 @@ const styles = StyleSheet.create({
   small: TYPE.figureSmall,
   unit: { fontSize: 16, fontWeight: '600' },
   label: { ...TYPE.label, marginTop: 2 },
+  title: TYPE.mid,
 })

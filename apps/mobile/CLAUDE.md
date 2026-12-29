@@ -44,6 +44,7 @@ spellings of the same caption.
 | A big number with its name under it | `ui/Figure` (`huge`, `big`, `small`) |
 | A row of words with a hairline (what was done, a program, a record) | `ui/LineRow` |
 | The page's main button, always on the screen | `ui/PageFooter` under the ScrollView |
+| Numbers to compare, as thin lines | `progress/Bars` |
 | The week's workouts as dots | `ui/WeekDots` |
 | Something that fades into the page: a photo, a list under a button | `ui/PageFade`, the only gradient in the app |
 | A load that failed | `ui/ErrorState` (`onRetry`) |
