@@ -2,6 +2,7 @@ import React from 'react'
 import { View, Text, TouchableOpacity } from 'react-native'
 import { AlertTriangle } from 'lucide-react-native'
 import * as Updates from 'expo-updates'
+import { darkColors } from '../../constants/theme'
 
 interface State {
   hasError: boolean
@@ -36,7 +37,7 @@ export class ErrorBoundary extends React.Component<React.PropsWithChildren, Stat
           flex: 1,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: '#0A0A0A',
+          backgroundColor: darkColors.bgBase,
           paddingHorizontal: 32,
         }}
       >

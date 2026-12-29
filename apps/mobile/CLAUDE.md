@@ -84,7 +84,8 @@ app has a dark theme, so a literal colour is wrong in both directions. `done` an
 
 | Need | Token |
 |---|---|
-| Text/icon on a brand-filled surface (button, selected chip) | `colors.textButton` — never `'#fff'` or `text-white` |
+| Text/icon on a brand-filled surface (card, selected chip) | `colors.textButton` — never `'#fff'` or `text-white` |
+| Text/icon on a solid button | `useButtonContentColor(variant)` — white, or `textButtonDark` where the brand colour is too bright for it (`readableOn`) |
 | Text/icon over a cover photo | `colors.textOnImage` |
 | Darkening over a cover photo | `colors.imageScrim` |
 | Backdrop behind a sheet / dialog / modal | `colors.scrim` |
@@ -102,7 +103,7 @@ mark); `PlanGeneratingOverlay.tsx` (a deliberate dark scene with its own palette
 
 | Variant | Look | For |
 |---|---|---|
-| `primary` | brand gradient, `textButton` | the screen's main action: Start Workout, Save, Continue |
+| `primary` | solid `primary` | the screen's main action: Start Workout, Save, Continue |
 | `accent` | solid `secondary` | a main action that resumes something in progress: Continue Workout |
 | `secondary` | `bgSurface` + hairline border, `textPrimary` | Regenerate, Repeat this session, dialog Cancel |
 | `ghost` | text only | Skip, a Cancel under a primary |

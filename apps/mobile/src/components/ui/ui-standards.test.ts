@@ -70,7 +70,6 @@ describe('ui standards', () => {
     ]);
     const gradientOwners = new Set<string>([
       ...allow,
-      'components/ui/Button.tsx',
       // Brand-gradient surfaces (cards, the tab strip's active pill, the timer ring), not buttons.
       'components/ui/GradientText.tsx',
       // The start chat's reply bubble and progress line.

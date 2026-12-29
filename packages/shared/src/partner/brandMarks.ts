@@ -42,6 +42,18 @@ export function brandMarks({ primary, secondary, background, success, warning, e
   return { done: readable[0] ?? success, success: distinct[0] ?? success };
 }
 
+/** WCAG's floor for large text. A button's label is 16 points and bold. */
+const MIN_LABEL_CONTRAST = 3;
+
+/**
+ * The colour of a label on a solid brand fill: `light`, or `dark` where the
+ * fill is too bright for it. White on a teal is 2.5 and on a yellow 1.3.
+ */
+export function readableOn(fill: string, light: string, dark: string): string {
+  const read = contrast(light, fill);
+  return read > 0 && read < MIN_LABEL_CONTRAST ? dark : light;
+}
+
 type Rgb = [number, number, number];
 
 /** Channels from 0 to 1. A Partner's colours are stored as #RRGGBB; anything else is no colour. */

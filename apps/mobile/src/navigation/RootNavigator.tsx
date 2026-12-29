@@ -1,5 +1,5 @@
 import { NavigationContainer, DarkTheme, DefaultTheme, useNavigationContainerRef } from '@react-navigation/native'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { StyleSheet, View, useColorScheme } from 'react-native'
 import Animated, {
   Easing,
@@ -39,6 +39,12 @@ export function RootNavigator() {
   const scheme = useColorScheme()
   const isDarkScene = useDarkScene()
   const navRef = useNavigationContainerRef<AppStackParamList>()
+
+  // What shows behind a page while the next one slides over it. The library's own dark is black.
+  const navTheme = useMemo(() => {
+    const base = scheme === 'dark' ? DarkTheme : DefaultTheme
+    return { ...base, colors: { ...base.colors, background: colors.bgBase } }
+  }, [scheme, colors.bgBase])
 
   const [showOverlay, setShowOverlay] = useState(true)
   const [animationDone, setAnimationDone] = useState(false)
@@ -94,7 +100,7 @@ export function RootNavigator() {
       {/* Mounted only once auth resolves — rendering it earlier would flash the
           auth stack at users who turn out to be logged in. */}
       {!isLoading && (
-        <NavigationContainer ref={navRef} linking={linking} theme={scheme === 'dark' ? DarkTheme : DefaultTheme}>
+        <NavigationContainer ref={navRef} linking={linking} theme={navTheme}>
           {user ? (
             <>
               <AppNavigator launchReady={!showOverlay} />
