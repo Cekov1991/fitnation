@@ -2,7 +2,6 @@ import { useState, useCallback, useMemo, useEffect, useRef } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Keyboard, ScrollView, StyleSheet, View } from 'react-native'
 import { useReducedMotion } from 'react-native-reanimated'
-import * as Haptics from 'expo-haptics'
 import { ArrowRight, ArrowUpDown, Info, Plus } from 'lucide-react-native'
 import {
   useLogSet,
@@ -280,9 +279,8 @@ export function ExercisePage({
 
     // useLogSet puts the row on screen in onMutate, so everything that belongs
     // to "the set is logged" fires here rather than after the round trip —
-    // waiting would leave the haptic and the rest timer trailing the row the
-    // user is already looking at. Undone below if the log fails.
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+    // waiting would leave the rest timer trailing the row the user is already
+    // looking at. Undone below if the log fails.
     // The set card stays the same view for the next set, so it would keep the keyboard too.
     Keyboard.dismiss()
     // The set first and the rest right after it: that way the page is drawn

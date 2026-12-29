@@ -5,7 +5,6 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useSharedValue, useFrameCallback } from 'react-native-reanimated'
 import { useKeepAwake } from 'expo-keep-awake'
-import * as Haptics from 'expo-haptics'
 import { usePreventRemove } from '@react-navigation/native'
 import { Check, X } from 'lucide-react-native'
 import {
@@ -213,8 +212,8 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
     cancelRestAlert()
   }, [])
 
-  // Zero: the ring has hit zero and the haptic fires, so in the foreground the
-  // OS alert would be a duplicate. In the background the JS clock can still
+  // Zero: the ring is seen reaching it, so in the foreground the OS alert
+  // would be a duplicate. In the background the JS clock can still
   // reach zero (Android keeps the process alive for the service) — there the
   // alert is the whole point, so leave it to the OS side; the service posts it.
   const handleRestCompleted = useCallback(() => {
@@ -343,7 +342,6 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
   const performFinish = async () => {
     try {
       const result: CompleteSessionResponse = await completeSession.mutateAsync({ sessionId: numericSessionId })
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
       isCleanExitRef.current = true
       cancelRestAlert()
       navigation.replace('WorkoutSummary', {

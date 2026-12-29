@@ -1,6 +1,5 @@
 import { useState, useMemo, useEffect, useRef } from 'react'
 import { StyleSheet, View } from 'react-native'
-import * as Haptics from 'expo-haptics'
 import { Plus } from 'lucide-react-native'
 import {
   useTemplate,
@@ -131,7 +130,6 @@ export function ManageExercisesScreen({ route, navigation }: Props) {
   async function swipeRemove(item: ExerciseItem) {
     try {
       await removeExercise.mutateAsync({ templateId, pivotId: item.pivotId })
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning)
     } catch (e: any) {
       showToast(e?.message || 'Failed to remove exercise', 'error')
     }

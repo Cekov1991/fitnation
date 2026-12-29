@@ -139,7 +139,7 @@ export async function adjustRestAlert(seconds: number): Promise<void> {
     if (scheduledId === null && !serviceArmed) return
     await cancelScheduled()
     // At zero the in-app timer completes on its own next frame; an alert "now"
-    // would only double up the haptic.
+    // would only repeat it.
     if (seconds <= 0) return
     await armCurrent(gen, 'update')
   } catch (e) {

@@ -123,7 +123,7 @@ Start a workout, log a set, tap the stopwatch button to start a rest. Then:
 | Press Home, wait for zero | One "Rest over / Next: <the next set>" notification with sound. Log lines `rest over: … appVisible=false` then `alert posted`. |
 | Start a rest, press the power button to lock, wait for zero | Same alert on the lock screen. (Set a screen lock first if the emulator has none: `adb shell locksettings set-disabled false`.) |
 | Start a rest, tap the **X** (skip) | "Resting" disappears. No alert. Log `stop requested`, `destroyed`. |
-| Start a rest and stay in the app until zero | Phone vibrates from the app. **No** OS notification. Log `rest over: … appVisible=true`. |
+| Start a rest and stay in the app until zero | The ring reaches zero in the app. **No** OS notification, no vibration. Log `rest over: … appVisible=true`. |
 | Start a new rest while the old "Rest over" is still in the shade | The old "Rest over" disappears. |
 
 If the app says "Cannot find native module 'RestTimer'", the emulator is
@@ -236,8 +236,8 @@ internal-testing build:
 
 - **Do not remove** `android.permission.WAKE_LOCK` from the plugin. Without it
   the countdown stops when the phone sleeps and the alert arrives late.
-- The service cancels its own alert if the app is on screen at zero (the app
-  vibrates instead). That is intended.
+- The service cancels its own alert if the app is on screen at zero (the
+  ring is seen reaching it). That is intended.
 - If the OS refuses to start the service (rare, Android 12+ from the
   background), JavaScript schedules a normal notification instead. You will
   see `[rest-timer]` warnings in Metro when that happens.

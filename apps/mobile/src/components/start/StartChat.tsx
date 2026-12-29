@@ -5,7 +5,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Image } from 'expo-image'
 import { useFocusEffect } from '@react-navigation/native'
 import { SCREEN } from '../../constants/layout'
-import { tick } from '../../lib/haptics'
 import { getPermissionStatus, grantPushPermission } from '../../lib/notifications'
 import { markPushPromptShown } from '../../lib/pushPrompt'
 import type { StartAnswers } from '../../screens/Onboarding/startAnswers'
@@ -73,7 +72,6 @@ export function StartChat({ initial, opensAt = 'goal', asksHeardFrom, onAnswered
   const isAsking = useRef(false)
   async function choose(value: string | number | boolean, spot: Spot | null) {
     if (step === 'save' || isAsking.current) return
-    tick()
     let said = value
     if (step === 'ping') {
       isAsking.current = true
@@ -122,11 +120,9 @@ export function StartChat({ initial, opensAt = 'goal', asksHeardFrom, onAnswered
               weight={answers.weight}
               unit={answers.unit_system}
               onNext={(weight, unit_system, spot) => {
-                tick()
                 answered({ ...answers, weight, unit_system }, spot)
               }}
               onSkip={(unit_system, spot) => {
-                tick()
                 answered({ ...answers, weight: undefined, unit_system }, spot)
               }}
             />

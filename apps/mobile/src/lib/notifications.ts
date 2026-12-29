@@ -119,7 +119,7 @@ export async function ensureAndroidChannels(): Promise<void> {
 // banner. It still lands in the tray/list. Call once at module load.
 //
 // 0013 R9: a rest-timer alert arriving in the foreground is dropped entirely —
-// the session screen is showing the ring hit zero and fired the haptic.
+// the session screen is showing the ring reach zero.
 export function configureForegroundHandler(): void {
   Notifications.setNotificationHandler({
     handleNotification: async (notification) => {

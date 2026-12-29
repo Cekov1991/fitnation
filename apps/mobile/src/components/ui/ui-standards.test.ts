@@ -100,6 +100,10 @@ describe('ui standards', () => {
     expect([...offenders(screens(), retry), ...offenders(screens(), empty)]).toEqual([]);
   });
 
+  it('a touch never makes the phone vibrate; only the "Rest over" notification does', () => {
+    expect(offenders(everything(), /expo-haptics|\bhapticsEnabled\b|\bVibration\b/g)).toEqual([]);
+  });
+
   it('a load that failed is said in the words of <ErrorState what="…">', () => {
     expect(offenders(everything(), /(?:message|title)=\{?["'`](?:Failed to|Unable to|Couldn't load|Could not load)/g)).toEqual([]);
   });

@@ -186,6 +186,7 @@ to ask for someone's weight.
   title. Dashboard's partner-logo block is a brand header, not a `PageTitle`.
 - Loading and error branches render the same `ScreenHeader` as the loaded screen.
   When the name is not loaded yet, title it with the noun ("Workout", "Session").
+- A touch never makes the phone vibrate. Only the "Rest over" notification does.
 - Errors: `ErrorState` fills the area under the header; `onRetry` only when a refetch
   exists, otherwise a `secondary` sm "Go Back". A list that failed is never shown as
   an empty one: check `isLoadingError` before "No …". A page without a back button

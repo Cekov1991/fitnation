@@ -70,7 +70,7 @@ export function ExerciseSwipeRow({ id, rows, name, image, meta, onOpenMenu, onOp
           onPress={onOpenMenu}
           onPressImage={onOpenExercise}
           right={
-            /* Hold to lift the row; the list adds the haptics */
+            /* Hold to lift the row */
             <SortableHandle style={styles.grip}>
               <GripVertical size={20} color={colors.textMuted} />
             </SortableHandle>

@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
-import * as Haptics from 'expo-haptics'
 import { Plus, RefreshCw, X } from 'lucide-react-native'
 import {
   useSession,
@@ -156,7 +155,6 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
         sessionId: numericSessionId,
         exerciseId: exerciseDetail.session_exercise.id,
       })
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning)
     } catch (error) {
       console.error('Failed to remove exercise:', error)
       showToast("Couldn't remove that exercise.", 'error')
