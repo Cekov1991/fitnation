@@ -1,16 +1,7 @@
 import { useState, useMemo } from 'react'
-import {
-  ScrollView,
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-} from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { ScrollView, StyleSheet, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
-import { Plus, Dumbbell, MoreVertical, ChevronRight, Calendar, CheckCircle, Edit, PlusCircle, Trash2, Play, Settings, XCircle } from 'lucide-react-native'
-import { LinearGradient } from 'expo-linear-gradient'
-import { Image } from 'expo-image'
+import { CheckCircle, Edit, Play, Plus, PlusCircle, Settings, Trash2, XCircle } from 'lucide-react-native'
 import {
   usePlans,
   usePrograms,
@@ -22,33 +13,38 @@ import {
   useUpdateProgram,
   useDeleteProgram,
   useStartSession,
-  withAlpha,
 } from '@fit-nation/shared'
 import type {
   PlanResource,
   WorkoutTemplateResource,
-  RoutinePlanResource,
   ProgramResource,
 } from '@fit-nation/shared'
-import { useTheme } from '../../context/ThemeContext'
-import { SCREEN, RADIUS } from '../../constants/layout'
-import { SkeletonBox } from '../../components/ui/SkeletonBox'
-import { Button, BUTTON, useButtonContentColor } from '../../components/ui/Button'
+import { SCREEN } from '../../constants/layout'
+import { PlanHead } from '../../components/plans/PlanHead'
+import { PLAN_TABS, type PlanType } from '../../components/plans/planTabs'
+import { RoutineTiles } from '../../components/plans/RoutineTiles'
+import { WeekBar } from '../../components/plans/WeekBar'
+import { WorkoutLine } from '../../components/plans/WorkoutLine'
+import { EXERCISE_ROW } from '../../components/exercises/ExerciseRow'
+import { ActionSheet } from '../../components/ui/ActionSheet'
+import { Button } from '../../components/ui/Button'
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
+import { DotsButton } from '../../components/ui/DotsButton'
 import { EmptyState } from '../../components/ui/EmptyState'
+import { Page } from '../../components/ui/Page'
+import { RoundButton } from '../../components/ui/RoundButton'
 import { PageTitle } from '../../components/ui/ScreenHeader'
 import { SectionLabel } from '../../components/ui/SectionLabel'
-import { PLAN_TABS, type PlanType } from '../../components/plans/planTabs'
+import { SkeletonBox } from '../../components/ui/SkeletonBox'
 import { WordTabs } from '../../components/ui/WordTabs'
-import { ActionSheet } from '../../components/ui/ActionSheet'
-import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
+import { byDayOfWeek } from '../../lib/customPlans'
+import { groupProgramWeeks, programMetaLine } from '../../lib/programOverview'
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
 import type { AppStackParamList } from '../../navigation/types'
 
 type Nav = NativeStackNavigationProp<AppStackParamList>
 
 export function PlansScreen() {
-  const { colors } = useTheme()
-  const primaryButtonContent = useButtonContentColor('primary')
   const navigation = useNavigation<Nav>()
   const [activeTab, setActiveTab] = useState<PlanType>('programs')
   const [planSheet, setPlanSheet] = useState<PlanResource | null>(null)
@@ -101,17 +97,6 @@ export function PlansScreen() {
     () => visiblePrograms.filter((p: ProgramResource) => !p.is_active),
     [visiblePrograms],
   )
-
-  // ── Helpers ──
-  const sortedWorkouts = (templates: WorkoutTemplateResource[] | null | undefined) => {
-    if (!templates) return []
-    return [...templates].sort((a, b) => {
-      if (a.day_of_week === null && b.day_of_week === null) return 0
-      if (a.day_of_week === null) return 1
-      if (b.day_of_week === null) return -1
-      return a.day_of_week - b.day_of_week
-    })
-  }
 
   // ── Handlers ──
   const handleStartWorkout = async (templateId: number) => {
@@ -191,7 +176,6 @@ export function PlansScreen() {
         label: planSheet.is_active ? 'Deactivate' : 'Set as Active',
         description: planSheet.is_active ? 'Remove from active rotation' : 'Make this your current plan',
         icon: planSheet.is_active ? XCircle : CheckCircle,
-        iconColor: planSheet.is_active ? colors.warning : colors.done,
         onPress: () => handleTogglePlanActive(planSheet),
       },
       {
@@ -212,7 +196,6 @@ export function PlansScreen() {
         label: 'Start Workout',
         description: 'Begin a live session now',
         icon: Play,
-        iconColor: colors.done,
         onPress: () => handleStartWorkout(workoutSheet.id),
       },
       {
@@ -247,7 +230,6 @@ export function PlansScreen() {
         label: programSheet.is_active ? 'Deactivate' : 'Set as Active',
         description: programSheet.is_active ? 'Remove from active rotation' : 'Make this your current program',
         icon: programSheet.is_active ? XCircle : CheckCircle,
-        iconColor: programSheet.is_active ? colors.warning : colors.done,
         onPress: () => handleToggleProgramActive(programSheet),
       },
       {
@@ -261,658 +243,186 @@ export function PlansScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [programSheet])
 
-  // ── Render: workout row ──
-  const renderWorkoutRow = (template: WorkoutTemplateResource) => (
-    <TouchableOpacity
-      key={template.id}
-      onPress={() => navigation.navigate('ManageExercises', { templateId: template.id })}
-      style={[styles.workoutRow, { backgroundColor: colors.bgElevated }]}
-    >
-      <View style={styles.workoutRowLeft}>
-        <View style={[styles.workoutIcon, { backgroundColor: withAlpha(colors.primary, 0.094) }]}>
-          <Dumbbell size={15} color={colors.primary} />
-        </View>
-        <Text
-          style={[styles.workoutName, { color: colors.textPrimary }]}
-          numberOfLines={1}
-        >
-          {template.name}
-        </Text>
-      </View>
-      <TouchableOpacity
-        onPress={() => setWorkoutSheet(template)}
-        style={[styles.moreBtn, { backgroundColor: colors.bgSurface }]}
-        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+  const renderPlan = (plan: PlanResource) => {
+    const workouts = byDayOfWeek(plan.workout_templates)
+    return (
+      <PlanHead
+        key={plan.id}
+        name={plan.name}
+        meta={`${workouts.length} ${workouts.length === 1 ? 'workout' : 'workouts'}`}
+        description={plan.description}
+        onMenu={() => setPlanSheet(plan)}
       >
-        <MoreVertical size={16} color={colors.textMuted} />
-      </TouchableOpacity>
-    </TouchableOpacity>
-  )
-
-  // ── Render: program card ──
-  const renderProgramCard = (program: ProgramResource, isActive: boolean) => (
-    <View
-      key={program.id}
-      style={[styles.programCard, { borderColor: colors.bgElevated }]}
-    >
-      <LinearGradient
-        colors={[colors.bgElevated, colors.bgSurface]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.programCardGradient}
-      >
-        {/* Cover image */}
-        {program.cover_image ? (
-          <View style={styles.coverImageContainer}>
-            <Image
-              source={{ uri: program.cover_image }}
-              style={StyleSheet.absoluteFill}
-              contentFit="cover"
-            />
-            <View style={[styles.coverImageOverlay, { backgroundColor: colors.imageScrim }]} />
-          </View>
-        ) : null}
-
-        <View style={styles.programCardBody}>
-          {/* Header row */}
-          <View style={styles.cardHeaderRow}>
-            <View style={styles.cardHeaderText}>
-              <Text style={[styles.programName, { color: colors.textPrimary }]}>
-                {program.name}
-              </Text>
-              <Text style={[styles.programDescription, { color: colors.textSecondary }]}>
-                {program.description || 'Structured program from your library'}
-              </Text>
-            </View>
-            <TouchableOpacity
-              onPress={() => setProgramSheet(program)}
-              style={[styles.moreBtn, { backgroundColor: colors.bgBase }]}
-            >
-              <MoreVertical size={18} color={colors.textSecondary} />
-            </TouchableOpacity>
-          </View>
-
-          {/* Meta row */}
-          <View style={styles.metaRow}>
-            {program.duration_weeks ? (
-              <View style={styles.metaItem}>
-                <Calendar size={12} color={colors.textMuted} />
-                <Text style={[styles.metaText, { color: colors.textMuted }]}>
-                  {program.duration_weeks} WEEKS
-                </Text>
-              </View>
-            ) : null}
-            {isActive && (
-              <View style={[styles.activeBadge, { backgroundColor: withAlpha(colors.done, 0.125) }]}>
-                <Text style={[styles.activeBadgeText, { color: colors.done }]}>ACTIVE</Text>
-              </View>
-            )}
-          </View>
-
-          {/* View details button */}
-          <TouchableOpacity
-            onPress={() => navigation.navigate('ProgramDetail', { programId: program.id })}
-            style={[styles.viewDetailsBtn, { backgroundColor: colors.bgBase }]}
-          >
-            <Text style={[styles.viewDetailsBtnText, { color: colors.primary }]}>
-              View Program Details
-            </Text>
-            <ChevronRight size={18} color={colors.primary} />
-          </TouchableOpacity>
+        <View style={styles.workouts}>
+          {workouts.length === 0 ? (
+            <EmptyState variant="inline" title="This plan has no workouts yet" />
+          ) : (
+            workouts.map((workout) => (
+              <WorkoutLine
+                key={workout.id}
+                workout={workout}
+                onPress={() => navigation.navigate('ManageExercises', { templateId: workout.id })}
+                right={<DotsButton label={`${workout.name}, options`} onPress={() => setWorkoutSheet(workout)} />}
+              />
+            ))
+          )}
         </View>
-      </LinearGradient>
-    </View>
-  )
+      </PlanHead>
+    )
+  }
+
+  const renderProgram = (program: ProgramResource) => {
+    const weeks = groupProgramWeeks(program)
+    return (
+      <PlanHead
+        key={program.id}
+        name={program.name}
+        meta={weeks.length > 0 ? programMetaLine(program, weeks) : program.duration_weeks ? `${program.duration_weeks} weeks` : undefined}
+        description={program.description || 'Structured program from your library'}
+        cover={program.cover_image}
+        onPress={() => navigation.navigate('ProgramDetail', { programId: program.id })}
+        onMenu={() => setProgramSheet(program)}
+      >
+        {program.is_active && weeks.length > 0 && (
+          <View style={styles.weekBar}>
+            <WeekBar weeks={weeks} />
+          </View>
+        )}
+      </PlanHead>
+    )
+  }
 
   // ── Main render ──
   return (
-    <SafeAreaView edges={['top']} style={[styles.safeArea, { backgroundColor: colors.bgBase }]}>
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
+    <Page inTabs>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <PageTitle
           title="Plans"
           right={
             effectiveTab === 'customPlans' ? (
-              <TouchableOpacity
-                onPress={() => navigation.navigate('CreatePlan')}
-                accessibilityRole="button"
-                accessibilityLabel="Create plan"
-                style={[styles.addBtn, { backgroundColor: withAlpha(colors.primary, 0.133) }]}
-              >
-                <Plus size={22} color={colors.primary} />
-              </TouchableOpacity>
+              <RoundButton icon={Plus} iconSize={22} label="Create plan" onPress={() => navigation.navigate('CreatePlan')} />
             ) : undefined
           }
         />
 
-        {/* Plan Type Switcher — only rendered when Programs tab is relevant */}
-        {showProgramsTab && (
-          <WordTabs tabs={PLAN_TABS} active={effectiveTab} onChange={setActiveTab} style={{ marginBottom: 20 }} />
-        )}
+        {/* Only where there are programs to switch to */}
+        {showProgramsTab && <WordTabs tabs={PLAN_TABS} active={effectiveTab} onChange={setActiveTab} style={styles.tabs} />}
 
-        {/* ── Custom Plans Tab ── */}
-        {effectiveTab === 'customPlans' && (
-          <>
-            {isPlansLoading ? (
-              <>
-                <SkeletonBox height={200} style={styles.skeleton} />
-                <SkeletonBox height={120} style={styles.skeleton} />
-                <SkeletonBox height={120} style={styles.skeleton} />
-              </>
-            ) : (
-              <>
-                {/* Active Plan — only shown when one exists */}
-                {activePlan && (
-                  <View style={styles.sectionContainer}>
-                    <SectionLabel style={{ color: colors.primary }}>Active Plan</SectionLabel>
-                    <LinearGradient
-                      colors={[colors.bgElevated, colors.bgSurface]}
-                      start={{ x: 0, y: 0 }}
-                      end={{ x: 1, y: 1 }}
-                      style={styles.activePlanCard}
-                    >
-                      {/* Card header */}
-                      <View style={styles.cardHeaderRow}>
-                        <View style={styles.cardHeaderText}>
-                          <Text style={[styles.activePlanName, { color: colors.textPrimary }]}>
-                            {activePlan.name}
-                          </Text>
-                          {activePlan.description ? (
-                            <Text
-                              style={[styles.activePlanDesc, { color: colors.textSecondary }]}
-                            >
-                              {activePlan.description}
-                            </Text>
-                          ) : null}
-                        </View>
-                        <TouchableOpacity
-                          onPress={() => setPlanSheet(activePlan)}
-                          style={[styles.moreBtn, { backgroundColor: colors.bgBase }]}
-                        >
-                          <MoreVertical size={18} color={colors.textSecondary} />
-                        </TouchableOpacity>
-                      </View>
+        {effectiveTab === 'customPlans' &&
+          (isPlansLoading ? (
+            <View style={styles.loading}>
+              <SkeletonBox height={200} />
+              <SkeletonBox height={120} />
+              <SkeletonBox height={120} />
+            </View>
+          ) : (
+            <>
+              {activePlan && (
+                <>
+                  <SectionLabel>Active Plan</SectionLabel>
+                  {renderPlan(activePlan)}
+                </>
+              )}
+              <SectionLabel>All Plans</SectionLabel>
+              {allOtherPlans.length === 0 ? <EmptyState variant="inline" title="No other plans" /> : allOtherPlans.map(renderPlan)}
+              <RoutineTiles
+                routines={browsableRoutines}
+                onOpen={(routineId) => navigation.navigate('RoutineDetail', { routineId })}
+              />
+            </>
+          ))}
 
-                      {/* Meta row */}
-                      <View style={styles.metaRow}>
-                        <Text style={[styles.metaText, { color: colors.textMuted }]}>
-                          {sortedWorkouts(activePlan.workout_templates).length} WORKOUT
-                          {sortedWorkouts(activePlan.workout_templates).length !== 1 ? 'S' : ''}
-                        </Text>
-                        <View
-                          style={[
-                            styles.activeBadge,
-                            { backgroundColor: withAlpha(colors.done, 0.125) },
-                          ]}
-                        >
-                          <Text style={[styles.activeBadgeText, { color: colors.done }]}>
-                            ACTIVE
-                          </Text>
-                        </View>
-                      </View>
-
-                      {/* Divider */}
-                      <View
-                        style={[styles.divider, { backgroundColor: colors.bgBase }]}
-                      />
-
-                      {/* Workout list */}
-                      {sortedWorkouts(activePlan.workout_templates).length === 0 ? (
-                        <EmptyState variant="inline" title="This plan has no workouts yet" />
-                      ) : (
-                        sortedWorkouts(activePlan.workout_templates).map(renderWorkoutRow)
-                      )}
-                    </LinearGradient>
-                  </View>
-                )}
-
-                {/* All Plans */}
-                <SectionLabel>All Plans</SectionLabel>
-
-                {allOtherPlans.length === 0 ? (
-                  <EmptyState variant="inline" title="No other plans" />
-                ) : (
-                  allOtherPlans.map((plan: PlanResource) => {
-                    const workouts = sortedWorkouts(plan.workout_templates)
-                    return (
-                      <View
-                        key={plan.id}
-                        style={[styles.planCard, { backgroundColor: colors.bgSurface }]}
-                      >
-                        <View style={styles.cardHeaderRow}>
-                          <Text
-                            style={[styles.planCardName, { color: colors.textPrimary }]}
-                            numberOfLines={1}
-                          >
-                            {plan.name}
-                          </Text>
-                          <TouchableOpacity
-                            onPress={() => setPlanSheet(plan)}
-                            style={[styles.moreBtn, { backgroundColor: colors.bgElevated }]}
-                          >
-                            <MoreVertical size={18} color={colors.textSecondary} />
-                          </TouchableOpacity>
-                        </View>
-
-                        <View style={[styles.divider, { backgroundColor: colors.bgElevated }]} />
-
-                        {workouts.length === 0 ? (
-                          <EmptyState variant="inline" title="This plan has no workouts yet" />
-                        ) : (
-                          workouts.map(renderWorkoutRow)
-                        )}
-                      </View>
-                    )
-                  })
-                )}
-
-                {/* Recommended Workouts carousel */}
-                {browsableRoutines.length > 0 && (
-                  <View style={styles.carouselSection}>
-                    <Text style={[styles.carouselTitle, { color: colors.primary }]}>
-                      Recommended Workouts
-                    </Text>
-                    <ScrollView
-                      horizontal
-                      showsHorizontalScrollIndicator={false}
-                      contentContainerStyle={styles.carouselContent}
-                    >
-                      {browsableRoutines.map((routine: RoutinePlanResource) => (
-                        <TouchableOpacity
-                          key={routine.id}
-                          onPress={() =>
-                            navigation.navigate('RoutineDetail', { routineId: routine.id })
-                          }
-                          style={[styles.routineCard, { backgroundColor: colors.bgSurface }]}
-                        >
-                          {/* Cover image */}
-                          <View style={styles.routineCover}>
-                            {routine.cover_image ? (
-                              <>
-                                <Image
-                                  source={{ uri: routine.cover_image }}
-                                  style={StyleSheet.absoluteFill}
-                                  contentFit="cover"
-                                />
-                                <LinearGradient
-                                  colors={['transparent', withAlpha(colors.mediaBackdrop, 0.5)]}
-                                  style={StyleSheet.absoluteFill}
-                                />
-                              </>
-                            ) : (
-                              <LinearGradient
-                                colors={[colors.bgElevated, colors.bgSurface]}
-                                start={{ x: 0.3, y: 0 }}
-                                end={{ x: 0.7, y: 1 }}
-                                style={styles.routineCoverPlaceholder}
-                              >
-                                <Dumbbell size={40} color={colors.textMuted} />
-                              </LinearGradient>
-                            )}
-                          </View>
-                          {/* Info */}
-                          <View style={styles.routineInfo}>
-                            <Text
-                              style={[styles.routineName, { color: colors.textPrimary }]}
-                              numberOfLines={1}
-                            >
-                              {routine.name}
-                            </Text>
-                            <Text style={[styles.routineCount, { color: colors.textSecondary }]}>
-                              {routine.workout_templates?.length ?? 0}{' '}
-                              {(routine.workout_templates?.length ?? 0) === 1
-                                ? 'workout'
-                                : 'workouts'}
-                            </Text>
-                          </View>
-                        </TouchableOpacity>
-                      ))}
-                    </ScrollView>
-                  </View>
-                )}
-              </>
-            )}
-          </>
-        )}
-
-        {/* Plan action sheet */}
-        <ActionSheet
-          visible={!!planSheet}
-          onClose={() => setPlanSheet(null)}
-          title={planSheet?.name}
-          actions={planSheetActions}
-        />
-
-        {/* Workout action sheet */}
-        <ActionSheet
-          visible={!!workoutSheet}
-          onClose={() => setWorkoutSheet(null)}
-          title={workoutSheet?.name}
-          actions={workoutSheetActions}
-        />
-
-        {/* Program action sheet */}
-        <ActionSheet
-          visible={!!programSheet}
-          onClose={() => setProgramSheet(null)}
-          title={programSheet?.name}
-          actions={programSheetActions}
-        />
-
-        {/* Delete plan confirmation */}
-        <ConfirmDialog
-          visible={!!planToDelete}
-          onClose={() => setPlanToDelete(null)}
-          title="Delete Plan"
-          message={
-            planToDelete
-              ? `Are you sure you want to delete "${planToDelete.name}"? This will also delete all workouts in this plan. This action cannot be undone.`
-              : ''
-          }
-          confirmLabel="Delete"
-          destructive
-          onConfirm={() => planToDelete && handleDeletePlan(planToDelete)}
-        />
-
-        {/* Delete workout confirmation */}
-        <ConfirmDialog
-          visible={!!workoutToDelete}
-          onClose={() => setWorkoutToDelete(null)}
-          title="Delete Workout"
-          message={
-            workoutToDelete
-              ? `Are you sure you want to delete "${workoutToDelete.name}"? This action cannot be undone.`
-              : ''
-          }
-          confirmLabel="Delete"
-          destructive
-          onConfirm={() => workoutToDelete && handleDeleteWorkout(workoutToDelete)}
-        />
-
-        {/* Delete program confirmation */}
-        <ConfirmDialog
-          visible={!!programToDelete}
-          onClose={() => setProgramToDelete(null)}
-          title="Delete Program"
-          message={
-            programToDelete
-              ? `Are you sure you want to delete "${programToDelete.name}"? This action cannot be undone.`
-              : ''
-          }
-          confirmLabel="Delete"
-          destructive
-          onConfirm={() => programToDelete && handleDeleteProgram(programToDelete)}
-        />
-
-        {/* ── Programs Tab ── */}
-        {effectiveTab === 'programs' && (
-          <>
-            {isProgramsLoading ? (
-              <>
-                <SkeletonBox height={260} style={styles.skeleton} />
-                <SkeletonBox height={200} style={styles.skeleton} />
-              </>
-            ) : (
-              <>
-                {/* Active Program — only shown when one exists */}
-                {activeProgram && (
-                  <View style={styles.sectionContainer}>
-                    <SectionLabel style={{ color: colors.primary }}>Active Program</SectionLabel>
-                    {renderProgramCard(activeProgram, true)}
-                  </View>
-                )}
-
-                {/* All Programs */}
-                <SectionLabel>All Programs</SectionLabel>
-
-                {inactivePrograms.length === 0 ? (
-                  <EmptyState variant="inline" title="No other programs" />
-                ) : (
-                  inactivePrograms.map((prog: ProgramResource) =>
-                    renderProgramCard(prog, false),
-                  )
-                )}
-
-                <Button
-                  label="Browse Library"
-                  icon={<Plus size={BUTTON.md.icon} color={primaryButtonContent} />}
-                  onPress={() => navigation.navigate('ProgramLibrary')}
-                  style={styles.browseLibraryBtn}
-                />
-              </>
-            )}
-          </>
-        )}
+        {effectiveTab === 'programs' &&
+          (isProgramsLoading ? (
+            <View style={styles.loading}>
+              <SkeletonBox height={200} />
+              <SkeletonBox height={200} />
+            </View>
+          ) : (
+            <>
+              {activeProgram && (
+                <>
+                  <SectionLabel>Active Program</SectionLabel>
+                  {renderProgram(activeProgram)}
+                </>
+              )}
+              <SectionLabel>All Programs</SectionLabel>
+              {inactivePrograms.length === 0 ? (
+                <EmptyState variant="inline" title="No other programs" />
+              ) : (
+                inactivePrograms.map(renderProgram)
+              )}
+              <Button label="Browse Library" onPress={() => navigation.navigate('ProgramLibrary')} style={styles.library} />
+            </>
+          ))}
       </ScrollView>
-    </SafeAreaView>
+
+      <ActionSheet
+        visible={!!planSheet}
+        onClose={() => setPlanSheet(null)}
+        title={planSheet?.name}
+        actions={planSheetActions}
+      />
+      <ActionSheet
+        visible={!!workoutSheet}
+        onClose={() => setWorkoutSheet(null)}
+        title={workoutSheet?.name}
+        actions={workoutSheetActions}
+      />
+      <ActionSheet
+        visible={!!programSheet}
+        onClose={() => setProgramSheet(null)}
+        title={programSheet?.name}
+        actions={programSheetActions}
+      />
+      <ConfirmDialog
+        visible={!!planToDelete}
+        onClose={() => setPlanToDelete(null)}
+        title="Delete Plan"
+        message={
+          planToDelete
+            ? `Are you sure you want to delete "${planToDelete.name}"? This will also delete all workouts in this plan. This action cannot be undone.`
+            : ''
+        }
+        confirmLabel="Delete"
+        destructive
+        onConfirm={() => planToDelete && handleDeletePlan(planToDelete)}
+      />
+      <ConfirmDialog
+        visible={!!workoutToDelete}
+        onClose={() => setWorkoutToDelete(null)}
+        title="Delete Workout"
+        message={
+          workoutToDelete
+            ? `Are you sure you want to delete "${workoutToDelete.name}"? This action cannot be undone.`
+            : ''
+        }
+        confirmLabel="Delete"
+        destructive
+        onConfirm={() => workoutToDelete && handleDeleteWorkout(workoutToDelete)}
+      />
+      <ConfirmDialog
+        visible={!!programToDelete}
+        onClose={() => setProgramToDelete(null)}
+        title="Delete Program"
+        message={
+          programToDelete
+            ? `Are you sure you want to delete "${programToDelete.name}"? This action cannot be undone.`
+            : ''
+        }
+        confirmLabel="Delete"
+        destructive
+        onConfirm={() => programToDelete && handleDeleteProgram(programToDelete)}
+      />
+    </Page>
   )
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    paddingHorizontal: SCREEN.paddingX,
-    paddingBottom: SCREEN.paddingBottom,
-  },
-
-  // Header
-  addBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  // Sections
-  sectionContainer: {
-    marginBottom: 32,
-  },
-
-  // Skeleton
-  skeleton: {
-    marginBottom: 16,
-  },
-
-  // Shared card elements
-  cardHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    marginBottom: 16,
-  },
-  cardHeaderText: {
-    flex: 1,
-    marginRight: 12,
-  },
-  moreBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    marginBottom: 16,
-  },
-  metaItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  metaText: {
-    fontSize: 10,
-    fontWeight: '500',
-  },
-  activeBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 999,
-  },
-  activeBadgeText: {
-    fontSize: 10,
-    fontWeight: '600',
-  },
-  divider: {
-    height: 1,
-    marginBottom: 16,
-  },
-
-  // Active plan card
-  activePlanCard: {
-    borderRadius: RADIUS.card,
-    padding: 24,
-    shadowColor: '#000',
-    shadowOpacity: 0.2,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 4,
-  },
-  activePlanName: {
-    fontSize: 20,
-    fontWeight: '700',
-    marginBottom: 8,
-  },
-  activePlanDesc: {
-    fontSize: 14,
-    lineHeight: 20,
-  },
-
-  // All Plans cards
-  planCard: {
-    borderRadius: 16,
-    padding: 24,
-    marginBottom: 16,
-  },
-  planCardName: {
-    fontSize: 18,
-    fontWeight: '700',
-    flex: 1,
-    marginRight: 8,
-  },
-
-  // Workout row
-  workoutRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: 16,
-    borderRadius: 12,
-    marginBottom: 8,
-  },
-  workoutRowLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    flex: 1,
-  },
-  workoutIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  workoutName: {
-    fontSize: 14,
-    fontWeight: '500',
-    flex: 1,
-  },
-
-  // Recommended Workouts carousel
-  carouselSection: {
-    marginTop: 32,
-  },
-  carouselTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    marginBottom: 16,
-  },
-  carouselContent: {
-    gap: 12,
-    paddingBottom: 8,
-  },
-  routineCard: {
-    width: 200,
-    borderRadius: 16,
-    overflow: 'hidden',
-  },
-  routineCover: {
-    height: 112,
-    overflow: 'hidden',
-  },
-  routineCoverPlaceholder: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  routineInfo: {
-    padding: 12,
-  },
-  routineName: {
-    fontSize: 14,
-    fontWeight: '700',
-    marginBottom: 4,
-  },
-  routineCount: {
-    fontSize: 12,
-  },
-
-  // Program cards
-  programCard: {
-    borderRadius: RADIUS.card,
-    overflow: 'hidden',
-    borderWidth: 1,
-    marginBottom: 16,
-  },
-  programCardGradient: {
-    borderRadius: RADIUS.card,
-  },
-  coverImageContainer: {
-    height: 140,
-    overflow: 'hidden',
-  },
-  coverImageOverlay: {
-    ...StyleSheet.absoluteFillObject,
-  },
-  programCardBody: {
-    padding: 24,
-  },
-  programName: {
-    fontSize: 20,
-    fontWeight: '700',
-    marginBottom: 8,
-  },
-  programDescription: {
-    fontSize: 14,
-    lineHeight: 20,
-  },
-  viewDetailsBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderRadius: 12,
-  },
-  viewDetailsBtnText: {
-    fontSize: 14,
-    fontWeight: '600',
-  },
-
-  // Browse Library button
-  browseLibraryBtn: {
-    marginTop: 8,
-  },
+  content: { paddingHorizontal: SCREEN.paddingX, paddingBottom: SCREEN.paddingBottom },
+  tabs: { marginBottom: 20 },
+  loading: { gap: 16 },
+  workouts: { gap: EXERCISE_ROW.rowGap, marginTop: 14 },
+  weekBar: { marginTop: 14 },
+  library: { marginTop: 20 },
 })

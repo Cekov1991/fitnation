@@ -1,8 +1,7 @@
 import { useState, useMemo } from 'react'
 import { useDebounce } from '../../hooks/useDebounce'
-import { View, TextInput, FlatList, TouchableOpacity } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
-import { Search, X } from 'lucide-react-native'
+import { FlatList, StyleSheet, View } from 'react-native'
+import { X } from 'lucide-react-native'
 import {
   useExercises,
   useMuscleGroups,
@@ -10,13 +9,15 @@ import {
   useAddSessionExercise,
   useSwapSessionExercise,
 } from '@fit-nation/shared'
-import { useTheme } from '../../context/ThemeContext'
 import { ExerciseFilters } from '../../components/exercises/ExerciseFilters'
 import { ExerciseRow, EXERCISE_ROW } from '../../components/exercises/ExerciseRow'
 import { PickExerciseButton } from '../../components/exercises/PickExerciseButton'
-import { SkeletonBox } from '../../components/ui/SkeletonBox'
+import { SearchField } from '../../components/exercises/SearchField'
 import { EmptyState } from '../../components/ui/EmptyState'
+import { Page } from '../../components/ui/Page'
+import { RoundButton } from '../../components/ui/RoundButton'
 import { ScreenHeader } from '../../components/ui/ScreenHeader'
+import { SkeletonBox } from '../../components/ui/SkeletonBox'
 import { SCREEN } from '../../constants/layout'
 import { NO_FILTERS, filterExercises, hasActiveFilter, type ExerciseFilterState } from '../../lib/exerciseFilters'
 import { swapCandidates } from '../../lib/swapCandidates'
@@ -28,7 +29,6 @@ type Props = AppScreenProps<'WorkoutPreviewExercisePicker'>
 export function WorkoutPreviewExercisePickerScreen({ route, navigation }: Props) {
   const { sessionId, swapExerciseId, swapMuscleGroupId, swapping } = route.params
   const numericSessionId = Number(sessionId)
-  const { colors } = useTheme()
   const isSwap = !!swapExerciseId
 
   const [search, setSearch] = useState('')
@@ -79,52 +79,17 @@ export function WorkoutPreviewExercisePickerScreen({ route, navigation }: Props)
   }
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1" style={{ backgroundColor: colors.bgBase }}>
-      {/* Header */}
-      <View style={{ paddingHorizontal: SCREEN.paddingX }}>
+    <Page>
+      <View style={styles.head}>
+        {/* A picker closes with an X rather than a back arrow */}
         <ScreenHeader
           title={isSwap ? 'Swap Exercise' : 'Add Exercise'}
           subtitle={outgoing ? `Closest to ${outgoing.name} first` : undefined}
-          right={
-            <TouchableOpacity
-              onPress={() => navigation.goBack()}
-              className="p-2 rounded-full"
-              style={{ backgroundColor: colors.bgSurface }}
-              activeOpacity={0.7}
-              accessibilityRole="button"
-              accessibilityLabel="Close"
-            >
-              <X size={20} color={colors.textSecondary} />
-            </TouchableOpacity>
-          }
+          right={<RoundButton icon={X} label="Close" onPress={() => navigation.goBack()} />}
         />
+        <SearchField value={search} onChange={setSearch} />
       </View>
 
-      {/* Search */}
-      <View className="px-4 pb-3">
-        <View
-          className="flex-row items-center gap-3 px-4 rounded-xl"
-          style={{ backgroundColor: colors.bgSurface }}
-        >
-          <Search size={18} color={colors.textMuted} />
-          <TextInput
-            className="flex-1 py-3 text-base"
-            style={{ color: colors.textPrimary }}
-            placeholder="Search exercises..."
-            placeholderTextColor={colors.textMuted}
-            value={search}
-            onChangeText={setSearch}
-            returnKeyType="search"
-          />
-          {search.length > 0 && (
-            <TouchableOpacity onPress={() => setSearch('')}>
-              <X size={16} color={colors.textMuted} />
-            </TouchableOpacity>
-          )}
-        </View>
-      </View>
-
-      {/* Muscle / Equipment dropdowns + result count */}
       <ExerciseFilters
         muscleGroups={muscleGroups}
         equipmentTypes={equipmentTypes}
@@ -134,16 +99,17 @@ export function WorkoutPreviewExercisePickerScreen({ route, navigation }: Props)
       />
 
       {isLoading ? (
-        <View className="px-4 gap-3">
+        <View style={styles.loading}>
           {Array.from({ length: 6 }).map((_, i) => (
-            <SkeletonBox key={i} height={70} />
+            <SkeletonBox key={i} height={EXERCISE_ROW.thumb} />
           ))}
         </View>
       ) : (
         <FlatList
           data={filtered}
           keyExtractor={item => item.id.toString()}
-          contentContainerStyle={{ paddingHorizontal: SCREEN.paddingX, paddingBottom: SCREEN.paddingBottom }}
+          contentContainerStyle={styles.list}
+          showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           renderItem={({ item }) => {
             const isAdding = addingId === item.id
@@ -201,6 +167,12 @@ export function WorkoutPreviewExercisePickerScreen({ route, navigation }: Props)
           }
         />
       )}
-    </SafeAreaView>
+    </Page>
   )
 }
+
+const styles = StyleSheet.create({
+  head: { paddingHorizontal: SCREEN.paddingX },
+  loading: { paddingHorizontal: SCREEN.paddingX, gap: EXERCISE_ROW.rowGap },
+  list: { paddingHorizontal: SCREEN.paddingX, paddingBottom: SCREEN.paddingBottom },
+})

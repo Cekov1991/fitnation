@@ -1,25 +1,22 @@
 import { useState } from 'react'
-import { View, Text, ScrollView, TouchableOpacity } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
-import { useProgramLibrary, useCloneProgram, useUpdateProgram, useDeleteProgram, startLibraryProgram, withAlpha } from '@fit-nation/shared'
+import { ScrollView, StyleSheet, View } from 'react-native'
+import { useProgramLibrary, useCloneProgram, useUpdateProgram, useDeleteProgram, startLibraryProgram } from '@fit-nation/shared'
 import type { LibraryProgramResource } from '@fit-nation/shared'
-import { useTheme } from '../../context/ThemeContext'
 import { SCREEN } from '../../constants/layout'
-import { SkeletonBox } from '../../components/ui/SkeletonBox'
-import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
-import { ScreenHeader } from '../../components/ui/ScreenHeader'
+import { PlanHead } from '../../components/plans/PlanHead'
 import { Button } from '../../components/ui/Button'
-import { ErrorState } from '../../components/ui/ErrorState'
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { EmptyState } from '../../components/ui/EmptyState'
-import { Calendar, Info, Dumbbell } from 'lucide-react-native'
-import { Image } from 'expo-image'
+import { ErrorState } from '../../components/ui/ErrorState'
+import { Page } from '../../components/ui/Page'
+import { PageTitle, ScreenBar } from '../../components/ui/ScreenHeader'
+import { SkeletonBox } from '../../components/ui/SkeletonBox'
 import { showToast } from '../../lib/toast'
 import type { AppScreenProps } from '../../navigation/types'
 
 type Props = AppScreenProps<'ProgramLibrary'>
 
 export function ProgramLibraryScreen({ navigation }: Props) {
-  const { colors } = useTheme()
   const { data: libraryPrograms = [], isLoading, isError, refetch } = useProgramLibrary()
   const cloneProgram = useCloneProgram()
   const updateProgram = useUpdateProgram()
@@ -57,31 +54,21 @@ export function ProgramLibraryScreen({ navigation }: Props) {
   }
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1" style={{ backgroundColor: colors.bgBase }}>
-      <ScrollView
-        className="flex-1"
-        contentContainerStyle={{ paddingHorizontal: SCREEN.paddingX, paddingBottom: SCREEN.paddingBottom }}
-        showsVerticalScrollIndicator={false}
-      >
-        <ScreenHeader title="Program Library" onBack={() => navigation.goBack()} />
-
-        {/* Info Banner */}
-        <View
-          className="flex-row gap-3 p-4 rounded-xl mb-6"
-          style={{ backgroundColor: colors.bgElevated }}
-        >
-          <Info size={18} color={colors.primary} style={{ marginTop: 2, flexShrink: 0 }} />
-          <Text className="flex-1 text-sm leading-relaxed" style={{ color: colors.textSecondary }}>
-            Browse professionally designed programs from your gym. Start a program to add it to your
-            collection and set it as your active program.
-          </Text>
-        </View>
+    <Page>
+      <View style={styles.bar}>
+        <ScreenBar onBack={() => navigation.goBack()} />
+      </View>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <PageTitle
+          title="Program Library"
+          subtitle="Browse professionally designed programs from your gym. Start a program to add it to your collection and set it as your active program."
+        />
 
         {isLoading ? (
-          <>
-            <SkeletonBox height={200} className="mb-4" />
-            <SkeletonBox height={200} className="mb-4" />
-          </>
+          <View style={styles.loading}>
+            <SkeletonBox height={240} />
+            <SkeletonBox height={240} />
+          </View>
         ) : isError ? (
           <ErrorState message="Failed to load programs" onRetry={() => refetch()} />
         ) : libraryPrograms.length === 0 ? (
@@ -91,88 +78,22 @@ export function ProgramLibraryScreen({ navigation }: Props) {
             description="Your gym hasn't published any programs yet."
           />
         ) : (
-          <View style={{ gap: 16 }}>
+          <View style={styles.programs}>
             {(libraryPrograms as LibraryProgramResource[]).map((program) => (
-              <TouchableOpacity
+              <PlanHead
                 key={program.id}
-                onPress={() => setConfirmProgram(program)}
-                className="rounded-2xl overflow-hidden"
-                style={{ minHeight: 200 }}
-                activeOpacity={0.85}
+                name={program.name}
+                meta={[
+                  `${program.duration_weeks} weeks`,
+                  program.workout_templates && `${program.workout_templates.length} workouts`,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+                description={program.description || 'No description.'}
+                cover={program.cover_image}
               >
-                {/* Background image */}
-                {program.cover_image ? (
-                  <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
-                    <Image
-                      source={{ uri: program.cover_image }}
-                      style={{ width: '100%', height: '100%' }}
-                      contentFit="cover"
-                    />
-                    <View
-                      style={{
-                        position: 'absolute',
-                        top: 0,
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        backgroundColor: colors.imageScrim,
-                      }}
-                    />
-                  </View>
-                ) : null}
-
-                <View
-                  className="p-6"
-                  style={{
-                    backgroundColor: program.cover_image ? 'transparent' : colors.bgSurface,
-                    minHeight: 200,
-                    justifyContent: 'space-between',
-                  }}
-                >
-                  {/* Title & description */}
-                  <View className="mb-4">
-                    <Text
-                      className="text-xl font-bold mb-2"
-                      style={{ color: program.cover_image ? colors.textOnImage : colors.textPrimary }}
-                    >
-                      {program.name}
-                    </Text>
-                    <Text
-                      className="text-sm leading-relaxed"
-                      style={{ color: program.cover_image ? withAlpha(colors.textOnImage, 0.9) : colors.textSecondary }}
-                    >
-                      {program.description || 'No description.'}
-                    </Text>
-                  </View>
-
-                  {/* Tags */}
-                  <View className="flex-row gap-2 mb-4 flex-wrap">
-                    <View
-                      className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-full"
-                      style={{ backgroundColor: withAlpha(colors.primary, 0.2) }}
-                    >
-                      <Calendar size={14} color={colors.textButton} />
-                      <Text className="text-xs font-bold" style={{ color: colors.textButton }}>
-                        {program.duration_weeks} WEEKS
-                      </Text>
-                    </View>
-                    {program.workout_templates && (
-                      <View
-                        className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-full"
-                        style={{ backgroundColor: withAlpha(colors.primary, 0.2) }}
-                      >
-                        <Dumbbell size={14} color={colors.textButton} />
-                        <Text className="text-xs font-bold" style={{ color: colors.textButton }}>
-                          {program.workout_templates.length} WORKOUTS
-                        </Text>
-                      </View>
-                    )}
-                  </View>
-
-                  {/* CTA */}
-                  <Button label="View Program" onPress={() => setConfirmProgram(program)} />
-                </View>
-              </TouchableOpacity>
+                <Button label="View Program" variant="secondary" onPress={() => setConfirmProgram(program)} style={styles.view} />
+              </PlanHead>
             ))}
           </View>
         )}
@@ -186,6 +107,14 @@ export function ProgramLibraryScreen({ navigation }: Props) {
         confirmLabel={isCloning ? 'Starting...' : 'Start'}
         onConfirm={handleStartProgram}
       />
-    </SafeAreaView>
+    </Page>
   )
 }
+
+const styles = StyleSheet.create({
+  bar: { paddingHorizontal: SCREEN.paddingX },
+  content: { flexGrow: 1, paddingHorizontal: SCREEN.paddingX, paddingBottom: SCREEN.paddingBottom },
+  loading: { gap: 24 },
+  programs: { marginTop: 4 },
+  view: { marginTop: 14 },
+})

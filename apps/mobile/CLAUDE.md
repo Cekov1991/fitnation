@@ -44,6 +44,13 @@ spellings of the same caption.
 | A big number with its name under it | `ui/Figure` (`huge`, `big`, `small`) |
 | A row of words with a hairline (what was done, a program, a record) | `ui/LineRow` |
 | The page's main button, always on the screen | `ui/PageFooter` under the ScrollView |
+| A page to fill something in, with the button that saves it always in sight | `ui/FormPage` |
+| On or off | `ui/Toggle` |
+| The three dots at the end of a row or a title | `ui/DotsButton` |
+| The picture of a program or routine | `ui/Cover` |
+| A plan or program on a page with several; a workout in it; how far someone is | `plans/PlanHead`, `plans/WorkoutLine`, `plans/WeekBar` |
+| An exercise in a workout being put together (drag, tap for its menu, swipe) | `exercises/ExerciseSwipeRow` in a `SortableList`, `exercises/exerciseActions`, `exercises/EditTargetsSheet` |
+| The search over a list of exercises | `exercises/SearchField` |
 | Numbers to compare, as thin lines | `progress/Bars` |
 | The week's workouts as dots | `ui/WeekDots` |
 | Something that fades into the page: a photo, a list under a button | `ui/PageFade`, the only gradient in the app |

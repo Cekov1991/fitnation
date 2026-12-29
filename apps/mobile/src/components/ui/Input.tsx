@@ -11,11 +11,13 @@ interface InputProps extends TextInputProps {
   readOnly?: boolean
   /** In a menu, whose surface is a field's own colour. */
   onSurface?: boolean
+  /** No room under it: it stands in a line, or right over a list. */
+  flush?: boolean
   inputRef?: React.RefObject<TextInput | null>
   onFocusScroll?: () => void
 }
 
-export function Input({ label, error, leftIcon, rightElement, readOnly, onSurface, inputRef, onFocusScroll, ...props }: InputProps) {
+export function Input({ label, error, leftIcon, rightElement, readOnly, onSurface, flush, inputRef, onFocusScroll, ...props }: InputProps) {
   const { colors } = useTheme()
   const [isFocused, setIsFocused] = useState(false)
   const internalRef = useRef<TextInput>(null)
@@ -28,7 +30,7 @@ export function Input({ label, error, leftIcon, rightElement, readOnly, onSurfac
     : colors.border
 
   return (
-    <View style={styles.wrap}>
+    <View style={!flush && styles.wrap}>
       {label && <Text style={[styles.label, { color: colors.textSecondary }]}>{label}</Text>}
       <View
         style={[

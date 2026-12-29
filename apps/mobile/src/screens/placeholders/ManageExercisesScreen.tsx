@@ -1,9 +1,7 @@
 import { useState, useMemo, useEffect, useRef } from 'react'
-import { View, Text, Modal, TextInput, Keyboard, TouchableWithoutFeedback } from 'react-native'
-import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
-import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable'
+import { StyleSheet, View } from 'react-native'
 import * as Haptics from 'expo-haptics'
+import { Plus } from 'lucide-react-native'
 import {
   useTemplate,
   useRemoveTemplateExercise,
@@ -13,25 +11,27 @@ import {
   useWeightUnit,
   formatRepRange,
   planRowWeight,
-  sanitizeDecimalText,
-  withAlpha,
   formatWeight,
+  estimateWorkoutDuration,
 } from '@fit-nation/shared'
 import type { TemplateExercise } from '@fit-nation/shared'
 import { useTheme } from '../../context/ThemeContext'
-import { SkeletonBox } from '../../components/ui/SkeletonBox'
-import { Button, BUTTON, useButtonContentColor } from '../../components/ui/Button'
-import { ScreenHeader } from '../../components/ui/ScreenHeader'
-import { SectionLabel } from '../../components/ui/SectionLabel'
-import { ErrorState } from '../../components/ui/ErrorState'
-import { EmptyState } from '../../components/ui/EmptyState'
-import { RADIUS, SCREEN, STACK_GAP } from '../../constants/layout'
+import { SCREEN, STACK_GAP } from '../../constants/layout'
+import { EditTargetsSheet, type ExerciseTargets } from '../../components/exercises/EditTargetsSheet'
+import { exerciseActions } from '../../components/exercises/exerciseActions'
+import { EXERCISE_ROW } from '../../components/exercises/ExerciseRow'
+import { ExerciseSwipeRow, SWIPE_ROW_GAP, type OpenRows } from '../../components/exercises/ExerciseSwipeRow'
+import { ActionSheet } from '../../components/ui/ActionSheet'
+import { Button, BUTTON } from '../../components/ui/Button'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
-import { SortableHandle, SortableItemSurface, SortableList } from '../../components/ui/SortableList'
-import type { SortableListRenderItemInfo } from '../../components/ui/SortableList'
-import { SwipeAction, SwipeHint } from '../../components/ui/SwipeAction'
-import { ExerciseRow, EXERCISE_ROW } from '../../components/exercises/ExerciseRow'
-import { ArrowUpDown, Edit2, GripVertical, Play, Plus, Trash2 } from 'lucide-react-native'
+import { EmptyState } from '../../components/ui/EmptyState'
+import { ErrorState } from '../../components/ui/ErrorState'
+import { Page } from '../../components/ui/Page'
+import { PageFooter } from '../../components/ui/PageFooter'
+import { PageTitle, ScreenBar } from '../../components/ui/ScreenHeader'
+import { SkeletonBox } from '../../components/ui/SkeletonBox'
+import { SortableList } from '../../components/ui/SortableList'
+import { workoutMetaLine } from '../../lib/programOverview'
 import { showToast } from '../../lib/toast'
 import type { AppScreenProps } from '../../navigation/types'
 
@@ -55,8 +55,6 @@ type Props = AppScreenProps<'ManageExercises'>
 export function ManageExercisesScreen({ route, navigation }: Props) {
   const { templateId } = route.params
   const { colors } = useTheme()
-  const primaryColor = useButtonContentColor('primary')
-  const secondaryColor = useButtonContentColor('secondary')
   const { data: template, isLoading, isError, refetch } = useTemplate(templateId)
   const removeExercise = useRemoveTemplateExercise()
   const reorderExercises = useReorderTemplateExercises()
@@ -64,18 +62,14 @@ export function ManageExercisesScreen({ route, navigation }: Props) {
   const startSession = useStartSession()
   const isDraggingRef = useRef(false)
   const pendingOrderRef = useRef<ExerciseItem[] | null>(null)
-  const swipeableRefs = useRef<Map<string, { close: () => void }>>(new Map())
+  const openRows = useRef<OpenRows>(new Map())
 
-  const insets = useSafeAreaInsets()
   const weightUnit = useWeightUnit()
   // A plan the app made has no weights to edit: the workout works them out from what they lift.
   const hasOwnWeights = !template?.plan?.is_auto_generated
+  const [menuItem, setMenuItem] = useState<ExerciseItem | null>(null)
   const [editingItem, setEditingItem] = useState<ExerciseItem | null>(null)
-  const [showEditModal, setShowEditModal] = useState(false)
-  const [editSets, setEditSets] = useState('3')
-  const [editMinReps, setEditMinReps] = useState('8')
-  const [editMaxReps, setEditMaxReps] = useState('12')
-  const [editWeight, setEditWeight] = useState('0')
+  const [editError, setEditError] = useState<string | null>(null)
   const [removeItem, setRemoveItem] = useState<ExerciseItem | null>(null)
 
   const exercisesFromTemplate = useMemo<ExerciseItem[]>(() => {
@@ -125,10 +119,6 @@ export function ManageExercisesScreen({ route, navigation }: Props) {
     }
   }
 
-  function confirmRemove(item: ExerciseItem) {
-    setRemoveItem(item)
-  }
-
   async function performRemove() {
     if (!removeItem) return
     try {
@@ -147,32 +137,28 @@ export function ManageExercisesScreen({ route, navigation }: Props) {
     }
   }
 
-  function openEditModal(item: ExerciseItem) {
+  function openEdit(item: ExerciseItem) {
+    setEditError(null)
     setEditingItem(item)
-    setEditSets(String(item.sets))
-    setEditMinReps(String(item.minReps))
-    setEditMaxReps(String(item.maxReps))
-    // Raw, not formatWeight: it rounds, and this text is written back on save.
-    setEditWeight(item.weight != null ? String(item.weight) : '')
-    setShowEditModal(true)
   }
 
-  async function handleSaveEdit() {
+  async function handleSaveEdit({ sets, minReps, maxReps, weight }: ExerciseTargets) {
     if (!editingItem) return
+    setEditError(null)
     try {
       await updateExercise.mutateAsync({
         templateId,
         pivotId: editingItem.pivotId,
         data: {
-          target_sets: parseInt(editSets) || 0,
-          min_target_reps: parseInt(editMinReps) || 0,
-          max_target_reps: parseInt(editMaxReps) || 0,
-          ...(hasOwnWeights && { target_weight: parseFloat(editWeight) || 0 }),
+          target_sets: sets,
+          min_target_reps: minReps,
+          max_target_reps: maxReps,
+          ...(hasOwnWeights && { target_weight: weight ?? 0 }),
         },
       })
-      setShowEditModal(false)
+      setEditingItem(null)
     } catch (e: any) {
-      showToast(e?.message || 'Failed to update exercise', 'error')
+      setEditError(e?.message || 'Failed to update exercise')
     }
   }
 
@@ -192,252 +178,127 @@ export function ManageExercisesScreen({ route, navigation }: Props) {
     }
   }
 
-  function renderItem({ item }: SortableListRenderItemInfo<ExerciseItem>) {
-    return (
-      <ReanimatedSwipeable
-        ref={(ref) => {
-          if (ref) swipeableRefs.current.set(item.id, ref)
-          else swipeableRefs.current.delete(item.id)
-        }}
-        onSwipeableOpen={() => {
-          swipeableRefs.current.forEach((ref, k) => {
-            if (k !== item.id) ref.close()
-          })
-        }}
-        renderRightActions={() => (
-          <View style={{ flexDirection: 'row', marginLeft: 8, gap: 8 }}>
-            <SwipeAction
-              icon={ArrowUpDown}
-              label="Swap"
-              onPress={() => {
-                swipeableRefs.current.get(item.id)?.close()
-                handleSwapExercise(item)
-              }}
-            />
-            <SwipeAction
-              icon={Edit2}
-              label="Edit"
-              onPress={() => {
-                swipeableRefs.current.get(item.id)?.close()
-                openEditModal(item)
-              }}
-            />
-            <SwipeAction
-              icon={Trash2}
-              label="Remove"
-              tone="destructive"
-              onPress={() => {
-                swipeableRefs.current.get(item.id)?.close()
-                swipeRemove(item)
-              }}
-            />
-          </View>
-        )}
-        overshootRight={false}
-      >
-        <SortableItemSurface
-          style={{ borderRadius: RADIUS.row, borderWidth: 1 }}
-          backgroundColor={colors.bgSurface}
-          activeBackgroundColor={colors.bgElevated}
-          borderColor={withAlpha(colors.primary, 0)}
-          activeBorderColor={withAlpha(colors.primary, 0.251)}
-        >
-          <ExerciseRow
-            name={item.name}
-            image={item.imageUrl}
-            onPressImage={() => navigation.navigate('ExerciseDetail', { exerciseName: item.name })}
-            meta={
-              <>
-                <Text style={{ color: colors.primary }}>{item.sets} sets</Text>
-                <Text style={{ color: colors.textMuted }}> × </Text>
-                <Text style={{ color: colors.primary }}>{item.reps} reps</Text>
-                {item.weight != null && (
-                  <>
-                    <Text style={{ color: colors.textMuted }}> × </Text>
-                    <Text style={{ color: colors.primary }}>{formatWeight(item.weight)} {weightUnit}</Text>
-                  </>
-                )}
-              </>
-            }
-            right={
-              /* Drag handle — hold to lift the row; the list adds the haptics */
-              <SortableHandle style={{ padding: 8 }}>
-                <GripVertical size={20} color={colors.textMuted} />
-              </SortableHandle>
-            }
-          />
-        </SortableItemSurface>
-      </ReanimatedSwipeable>
-    )
-  }
+  const openExercise = (item: ExerciseItem) => navigation.navigate('ExerciseDetail', { exerciseName: item.name })
+  const templateExercises = template?.exercises ?? []
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1" style={{ backgroundColor: colors.bgBase }}>
-      <View style={{ paddingHorizontal: SCREEN.paddingX }}>
-        <ScreenHeader
-          title={template?.name || 'Manage Exercises'}
-          titleLines={1}
-          onBack={() => navigation.goBack()}
-        />
+    <Page>
+      <View style={styles.bar}>
+        <ScreenBar onBack={() => navigation.goBack()} />
       </View>
 
       {isLoading ? (
-        <View className="pt-2" style={{ paddingHorizontal: SCREEN.paddingX }}>
+        <View style={[styles.content, styles.loading]}>
+          <SkeletonBox height={60} />
           {Array.from({ length: 4 }).map((_, i) => (
-            <SkeletonBox key={i} height={80} className="mb-3" />
+            <SkeletonBox key={i} height={EXERCISE_ROW.thumb} />
           ))}
         </View>
       ) : isError ? (
         <ErrorState message="Failed to load exercises" onRetry={() => refetch()} />
       ) : (
-        <View className="flex-1">
-          <SortableList
-            style={{ flex: 1 }}
-            data={exercises}
-            keyExtractor={(item) => item.id}
-            renderItem={renderItem}
-            rowGap={12}
-            onDragStart={() => {
-              isDraggingRef.current = true
-              swipeableRefs.current.forEach(ref => ref.close())
-            }}
-            onDragEnd={handleDragEnd}
-            contentContainerStyle={{ paddingHorizontal: SCREEN.paddingX, paddingTop: 8, paddingBottom: SCREEN.paddingBottom }}
-            ListHeaderComponent={
-              <>
-                <SectionLabel>Exercises</SectionLabel>
-                {exercises.length > 0 && <SwipeHint />}
-              </>
-            }
-            ListEmptyComponent={
-              <EmptyState
-                variant="inline"
-                title="This workout has no exercises"
-                description="Tap the button below to add some."
-              />
-            }
-          />
-        </View>
+        <SortableList
+          style={styles.fill}
+          data={exercises}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => (
+            <ExerciseSwipeRow
+              id={item.id}
+              rows={openRows.current}
+              name={item.name}
+              image={item.imageUrl}
+              meta={`${item.sets} sets × ${item.reps} reps${item.weight != null ? ` × ${formatWeight(item.weight)} ${weightUnit}` : ''}`}
+              onOpenMenu={() => setMenuItem(item)}
+              onOpenExercise={() => openExercise(item)}
+              onSwap={() => handleSwapExercise(item)}
+              onEdit={() => openEdit(item)}
+              onRemove={() => swipeRemove(item)}
+            />
+          )}
+          rowGap={SWIPE_ROW_GAP}
+          onDragStart={() => {
+            isDraggingRef.current = true
+            openRows.current.forEach((row) => row.close())
+          }}
+          onDragEnd={handleDragEnd}
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
+          ListHeaderComponent={
+            <PageTitle
+              title={template?.name || 'Manage Exercises'}
+              subtitle={exercises.length > 0 ? workoutMetaLine(templateExercises.length, estimateWorkoutDuration(templateExercises)) : undefined}
+            />
+          }
+          ListFooterComponent={
+            <Button
+              variant="plain"
+              label="Add Exercise"
+              icon={<Plus size={BUTTON.md.icon} color={colors.primary} />}
+              onPress={() => navigation.navigate('ExercisePicker', { templateId })}
+              style={styles.add}
+            />
+          }
+          ListEmptyComponent={
+            <EmptyState variant="inline" title="This workout has no exercises" description="Tap the button below to add some." />
+          }
+        />
       )}
 
-      {/* Bottom CTA buttons — part of the layout flow, not absolutely positioned */}
-      <View
-        className="pt-3"
-        style={{ gap: STACK_GAP, paddingHorizontal: SCREEN.paddingX, paddingBottom: insets.bottom + 16 }}
-      >
-        <Button
-          label="Add Exercise"
-          variant="secondary"
-          icon={<Plus size={BUTTON.md.icon} color={secondaryColor} />}
-          onPress={() => navigation.navigate('ExercisePicker', { templateId })}
-        />
+      <PageFooter>
         <Button
           label={startSession.isPending ? 'Starting...' : 'Start Workout'}
-          icon={<Play size={BUTTON.md.icon} color={primaryColor} fill={primaryColor} />}
           loading={startSession.isPending}
           disabled={startSession.isPending}
           onPress={handleStartWorkout}
         />
-      </View>
+      </PageFooter>
 
-      {/* Edit Sets/Reps Modal */}
-      <Modal
-        visible={showEditModal}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setShowEditModal(false)}
-        statusBarTranslucent
-      >
-        <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
-        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-          <View style={{ flex: 1, justifyContent: 'center', backgroundColor: colors.scrim }}>
-            <TouchableWithoutFeedback onPress={() => {}}>
-              <View style={{ backgroundColor: colors.bgSurface, borderRadius: RADIUS.card, width: '90%', alignSelf: 'center' }}>
-                  <SafeAreaView edges={['bottom']} style={{ padding: 24 }}>
-                    <Text className="text-lg font-bold mb-1" style={{ color: colors.textPrimary }}>
-                      Edit Exercise
-                    </Text>
-                    <Text className="text-sm mb-6" style={{ color: colors.textSecondary }}>
-                      {editingItem?.name}
-                    </Text>
-                    <View className={`flex-row gap-3 ${hasOwnWeights ? 'mb-4' : 'mb-6'}`}>
-                      <View style={{ flex: 1 }}>
-                        <SectionLabel tone="muted" style={{ marginBottom: 6 }}>Sets</SectionLabel>
-                        <TextInput
-                          value={editSets}
-                          onChangeText={setEditSets}
-                          keyboardType="number-pad"
-                          style={{ backgroundColor: colors.bgElevated, borderRadius: RADIUS.control, padding: 12, fontSize: 18, fontWeight: '700', color: colors.textPrimary, textAlign: 'center' }}
-                        />
-                      </View>
-                      <View style={{ flex: 1 }}>
-                        <SectionLabel tone="muted" style={{ marginBottom: 6 }}>Min Reps</SectionLabel>
-                        <TextInput
-                          value={editMinReps}
-                          onChangeText={setEditMinReps}
-                          keyboardType="number-pad"
-                          style={{ backgroundColor: colors.bgElevated, borderRadius: RADIUS.control, padding: 12, fontSize: 18, fontWeight: '700', color: colors.textPrimary, textAlign: 'center' }}
-                        />
-                      </View>
-                      <View style={{ flex: 1 }}>
-                        <SectionLabel tone="muted" style={{ marginBottom: 6 }}>Max Reps</SectionLabel>
-                        <TextInput
-                          value={editMaxReps}
-                          onChangeText={setEditMaxReps}
-                          keyboardType="number-pad"
-                          style={{ backgroundColor: colors.bgElevated, borderRadius: RADIUS.control, padding: 12, fontSize: 18, fontWeight: '700', color: colors.textPrimary, textAlign: 'center' }}
-                        />
-                      </View>
-                    </View>
-                    {hasOwnWeights && (
-                      <View className="mb-6">
-                        <SectionLabel tone="muted" style={{ marginBottom: 6 }}>{`Weight (${weightUnit})`}</SectionLabel>
-                        <TextInput
-                          value={editWeight}
-                          onChangeText={(t) => setEditWeight(sanitizeDecimalText(t))}
-                          keyboardType="decimal-pad"
-                          style={{ backgroundColor: colors.bgElevated, borderRadius: RADIUS.control, padding: 12, fontSize: 18, fontWeight: '700', color: colors.textPrimary, textAlign: 'center' }}
-                        />
-                      </View>
-                    )}
-                    <View className="flex-row gap-3">
-                      <Button
-                        label="Cancel"
-                        variant="secondary"
-                        size="sm"
-                        style={{ flex: 1 }}
-                        onPress={() => setShowEditModal(false)}
-                      />
-                      <Button
-                        label={updateExercise.isPending ? 'Saving...' : 'Save'}
-                        size="sm"
-                        style={{ flex: 1 }}
-                        loading={updateExercise.isPending}
-                        disabled={updateExercise.isPending}
-                        onPress={handleSaveEdit}
-                      />
-                    </View>
-                  </SafeAreaView>
-                </View>
-            </TouchableWithoutFeedback>
-          </View>
-        </TouchableWithoutFeedback>
-        </KeyboardAvoidingView>
-      </Modal>
+      <ActionSheet
+        visible={!!menuItem}
+        onClose={() => setMenuItem(null)}
+        title={menuItem?.name}
+        actions={
+          menuItem
+            ? exerciseActions({
+                onView: () => openExercise(menuItem),
+                onEdit: () => openEdit(menuItem),
+                onSwap: () => handleSwapExercise(menuItem),
+                onRemove: () => setRemoveItem(menuItem),
+              })
+            : []
+        }
+      />
+
+      <EditTargetsSheet
+        visible={!!editingItem}
+        name={editingItem?.name ?? ''}
+        targets={editingItem ?? NO_TARGETS}
+        weightUnit={hasOwnWeights ? weightUnit : undefined}
+        saving={updateExercise.isPending}
+        error={editError}
+        onSave={handleSaveEdit}
+        onClose={() => setEditingItem(null)}
+      />
 
       <ConfirmDialog
         visible={!!removeItem}
         onClose={() => setRemoveItem(null)}
         title="Remove Exercise"
-        message={
-          removeItem
-            ? `Remove "${removeItem.name}" from this workout?`
-            : ''
-        }
+        message={removeItem ? `Remove "${removeItem.name}" from this workout?` : ''}
         confirmLabel="Remove"
         destructive
         onConfirm={performRemove}
       />
-    </SafeAreaView>
+    </Page>
   )
 }
+
+const NO_TARGETS: ExerciseTargets = { sets: 0, minReps: 0, maxReps: 0 }
+
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  bar: { paddingHorizontal: SCREEN.paddingX },
+  content: { paddingHorizontal: SCREEN.paddingX, paddingBottom: SCREEN.paddingBottom },
+  loading: { gap: STACK_GAP, paddingTop: 16 },
+  add: { marginTop: 6 },
+})
