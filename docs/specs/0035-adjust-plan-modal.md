@@ -78,3 +78,10 @@ next touched.
   capture: the footer sits at its final position from the first frame of the
   slide-in, which takes 0.42 s. Refresh Plan itself was not exercised, it
   rebuilds the real plan.
+
+## Since the new look (December 2026)
+
+A setting opens in place, one at a time, instead of in a second menu on top of
+the sheet (`OptionSheet` is still the picker elsewhere). Goal, Experience and
+Split Focus show what each option means under its name; days, duration and
+equipment are pills. What is saved, and when, did not change.

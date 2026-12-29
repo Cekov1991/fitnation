@@ -1,8 +1,8 @@
 import { StyleSheet, Text, View } from 'react-native'
-import { formatDate, formatWeight, withAlpha } from '@fit-nation/shared'
+import { formatDate, formatWeight } from '@fit-nation/shared'
 import type { SetLogResource, WeightUnit } from '@fit-nation/shared'
+import { TYPE } from '../../constants/type'
 import { useTheme } from '../../context/ThemeContext'
-import { Card } from '../ui/Card'
 import { SectionLabel } from '../ui/SectionLabel'
 import { lastSessionSummary, type LastSessionTargets, type SetVerdict } from './lastSession'
 
@@ -11,8 +11,6 @@ import { lastSessionSummary, type LastSessionTargets, type SetVerdict } from './
  * its verdict against the rep range, then the target, the rep total and the
  * volume. The numbers are lastSessionSummary(); this only draws them.
  */
-export const LAST_SESSION = { label: 13, value: 15, caption: 13, chip: 12, chipRadius: 8, paddingX: 16 } as const
-
 interface LastSessionCardProps extends LastSessionTargets {
   sets: SetLogResource[]
   weightUnit: WeightUnit
@@ -26,7 +24,7 @@ export function LastSessionCard({ sets, weightUnit, ...targets }: LastSessionCar
   const footerLeft = [summary.targetLabel, `${summary.totalReps} reps total`].filter(Boolean).join(' · ')
 
   return (
-    <Card style={styles.card}>
+    <View>
       <View style={styles.header}>
         <SectionLabel style={styles.headerLabel}>Last session</SectionLabel>
         {summary.date && (
@@ -34,10 +32,10 @@ export function LastSessionCard({ sets, weightUnit, ...targets }: LastSessionCar
         )}
       </View>
 
-      {summary.rows.map((row, index) => (
+      {summary.rows.map((row) => (
         <View
           key={row.setNumber}
-          style={[styles.row, index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }]}
+          style={[styles.row, { borderBottomColor: colors.border }]}
         >
           <Text style={[styles.setLabel, { color: colors.textSecondary }]}>Set {row.setNumber}</Text>
           <View style={styles.values}>
@@ -52,14 +50,12 @@ export function LastSessionCard({ sets, weightUnit, ...targets }: LastSessionCar
             {!targets.weighted && <Text style={[styles.unit, { color: colors.textMuted }]}>reps</Text>}
           </View>
           {row.verdict && (
-            <View style={[styles.chip, { backgroundColor: withAlpha(toneOf(row.verdict), 0.12) }]}>
-              <Text style={[styles.chipText, { color: toneOf(row.verdict) }]}>{row.verdict.label}</Text>
-            </View>
+            <Text style={[styles.verdict, { color: toneOf(row.verdict) }]}>{row.verdict.label}</Text>
           )}
         </View>
       ))}
 
-      <View style={[styles.footer, { borderTopColor: colors.border }]}>
+      <View style={styles.footer}>
         <Text style={[styles.caption, styles.footerLeft, { color: colors.textSecondary }]}>{footerLeft}</Text>
         {summary.volume != null && (
           <Text style={[styles.total, { color: colors.textPrimary }]}>
@@ -67,38 +63,21 @@ export function LastSessionCard({ sets, weightUnit, ...targets }: LastSessionCar
           </Text>
         )}
       </View>
-    </Card>
+    </View>
   )
 }
 
 const styles = StyleSheet.create({
-  card: { padding: 0, marginBottom: 0, overflow: 'hidden' },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: LAST_SESSION.paddingX,
-    paddingTop: 14,
-    paddingBottom: 6,
-  },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   headerLabel: { marginBottom: 0 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: LAST_SESSION.paddingX, paddingVertical: 11 },
-  setLabel: { fontSize: LAST_SESSION.label, fontWeight: '600', width: 48 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44, borderBottomWidth: 1 },
+  setLabel: { ...TYPE.second, minWidth: 46 },
   values: { flex: 1, flexDirection: 'row', alignItems: 'baseline', gap: 4 },
-  value: { fontSize: LAST_SESSION.value, fontWeight: '700' },
-  unit: { fontSize: LAST_SESSION.caption },
-  chip: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: LAST_SESSION.chipRadius },
-  chipText: { fontSize: LAST_SESSION.chip, fontWeight: '700' },
-  footer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-    paddingHorizontal: LAST_SESSION.paddingX,
-    paddingVertical: 12,
-    borderTopWidth: StyleSheet.hairlineWidth,
-  },
+  value: { ...TYPE.name, fontWeight: '700' },
+  unit: TYPE.second,
+  verdict: { fontSize: 14, fontWeight: '600' },
+  footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingTop: 12 },
   footerLeft: { flex: 1, minWidth: 0 },
-  caption: { fontSize: LAST_SESSION.caption },
-  total: { fontSize: LAST_SESSION.value, fontWeight: '800' },
+  caption: TYPE.second,
+  total: { ...TYPE.name, fontWeight: '700' },
 })

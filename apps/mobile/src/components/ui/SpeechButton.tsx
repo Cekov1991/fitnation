@@ -1,16 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { withAlpha } from '@fit-nation/shared'
-import { TouchableOpacity } from 'react-native'
+import { StyleSheet, TouchableOpacity } from 'react-native'
 import * as Speech from 'expo-speech'
 import { Volume2, VolumeX } from 'lucide-react-native'
 import { useTheme } from '../../context/ThemeContext'
 
 interface SpeechButtonProps {
   text: string | undefined | null
-  size?: number
 }
 
-export function SpeechButton({ text, size = 20 }: SpeechButtonProps) {
+/** Reads a text aloud, and stops. */
+export function SpeechButton({ text }: SpeechButtonProps) {
   const { colors } = useTheme()
   const [isSpeaking, setIsSpeaking] = useState(false)
   const speakingRef = useRef(false)
@@ -57,19 +56,17 @@ export function SpeechButton({ text, size = 20 }: SpeechButtonProps) {
       onPress={handlePress}
       disabled={!text}
       activeOpacity={0.7}
-      style={{
-        padding: 6,
-        borderRadius: 999,
-        backgroundColor: isSpeaking
-          ? withAlpha(colors.primary, 0.125)
-          : withAlpha(colors.textPrimary, 0.051),
-        opacity: text ? 1 : 0.3,
-      }}
+      accessibilityRole="button"
+      accessibilityLabel={isSpeaking ? 'Stop Reading' : 'Read Aloud'}
+      accessibilityState={{ disabled: !text }}
+      style={[styles.button, !text && styles.nothing]}
     >
-      <Icon
-        size={size}
-        color={isSpeaking ? colors.primary : colors.textSecondary}
-      />
+      <Icon size={22} color={isSpeaking ? colors.primary : colors.textSecondary} />
     </TouchableOpacity>
   )
 }
+
+const styles = StyleSheet.create({
+  button: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: -11 },
+  nothing: { opacity: 0.3 },
+})

@@ -90,8 +90,8 @@ class RestTimerService : Service() {
   private fun finishRest() {
     val visible = isAppVisible()
     Log.i(TAG, "rest over: late=${System.currentTimeMillis() - endAt}ms appVisible=$visible")
-    // R9: with the session screen visible the ring hits zero and the haptic
-    // fires; an OS alert on top would be noise.
+    // R9: with the session screen visible the ring is seen
+    // reaching zero; an OS alert on top would be noise.
     if (!visible) postAlert()
     stopForeground(STOP_FOREGROUND_REMOVE)
     stopSelf()

@@ -39,17 +39,13 @@ type Phase =
  * history or login carries over from an earlier open.
  */
 export function NutritionScreen({ navigation }: AppScreenProps<'Nutrition'>) {
-  const { colors, scheme } = useTheme()
+  const { colors } = useTheme()
   const { mutate: openNutrition } = useOpenNutrition()
   const webView = useRef<WebView>(null)
   const [phase, setPhase] = useState<Phase>({ kind: 'linking' })
   // The spinner stays over the WebView until Deficit's first page has loaded.
   const [loaded, setLoaded] = useState(false)
   const [canGoBack, setCanGoBack] = useState(false)
-  // The look goes on each new link. Deficit keeps it for that login, so a
-  // change while Nutrition is open shows from the next link on.
-  const schemeRef = useRef(scheme)
-  schemeRef.current = scheme
 
   const requestLink = useCallback(() => {
     setPhase({ kind: 'linking' })
@@ -62,7 +58,7 @@ export function NutritionScreen({ navigation }: AppScreenProps<'Nutrition'>) {
           setPhase({ kind: 'failed' })
           return
         }
-        setPhase({ kind: 'open', uri: nutritionLink(url, schemeRef.current), origin, openedAt: Date.now() })
+        setPhase({ kind: 'open', uri: nutritionLink(url), origin, openedAt: Date.now() })
       },
       // 503, no answer, a 403 (the hook refreshes the user, so the Profile row
       // goes), a 429: one message for all of them.

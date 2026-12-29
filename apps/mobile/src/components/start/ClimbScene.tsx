@@ -8,7 +8,6 @@ import { formatWeight, weightUnitLabel, withAlpha } from '@fit-nation/shared'
 import type { FitnessGoal, UnitSystem } from '@fit-nation/shared'
 import { RADIUS, SCREEN, SECTION_GAP } from '../../constants/layout'
 import { useTheme } from '../../context/ThemeContext'
-import { bump, tick } from '../../lib/haptics'
 import { EXAMPLE, climb, climbLine, type ClimbWeek } from '../../screens/Onboarding/climb'
 import { EASE, POP } from './motion'
 import { Rise } from './Rise'
@@ -45,8 +44,6 @@ export function ClimbScene({ goal, unit, notice, onEnd }: ClimbSceneProps) {
     const timers = weeks.map((week) =>
       setTimeout(() => {
         setReached(week.week)
-        if (week.goesUp) bump()
-        else tick()
       }, week.at),
     )
     timers.push(setTimeout(() => end.current(), duration))

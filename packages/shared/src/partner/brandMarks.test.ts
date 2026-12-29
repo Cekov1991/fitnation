@@ -4,7 +4,7 @@ import { brandMarks, readableOn } from './brandMarks';
 const GREEN = '#22C55E';
 const status = { success: GREEN, warning: '#F59E0B', error: '#EF4444' };
 const light = (primary: string, secondary: string) => brandMarks({ primary, secondary, background: '#F2F2F2', ...status });
-const dark = (primary: string, secondary: string) => brandMarks({ primary, secondary, background: '#091B30', ...status });
+const dark = (primary: string, secondary: string) => brandMarks({ primary, secondary, background: '#0A0A0A', ...status });
 
 const TEAL = '#50ACB6';
 const ORANGE = '#EC8B37';
@@ -43,19 +43,19 @@ describe('brandMarks', () => {
 });
 
 describe('readableOn', () => {
-  const label = (fill: string) => readableOn(fill, 'white', 'navy');
-  const on = (fill: string) => (readableOn(fill, '#FFFFFF', '#091B30') === '#FFFFFF' ? 'white' : 'navy');
+  const label = (fill: string) => readableOn(fill, 'white', 'black');
+  const on = (fill: string) => (readableOn(fill, '#FFFFFF', '#0A0A0A') === '#FFFFFF' ? 'white' : 'black');
 
   it('keeps white wherever it can be read', () => {
     expect(['#995B25', '#E50261', '#053A7B', '#3B82F6', '#000000'].map(on)).toEqual(Array(5).fill('white'));
   });
 
   it('takes the dark label on a bright fill', () => {
-    expect([TEAL, ORANGE, '#00B4C5', '#F97316', '#F7E008', '#FFFFFF'].map(on)).toEqual(Array(6).fill('navy'));
+    expect([TEAL, ORANGE, '#00B4C5', '#F97316', '#F7E008', '#FFFFFF'].map(on)).toEqual(Array(6).fill('black'));
   });
 
   it('keeps the light label when something is no colour', () => {
     expect(label(TEAL)).toBe('white');
-    expect(readableOn('teal', '#FFFFFF', '#091B30')).toBe('#FFFFFF');
+    expect(readableOn('teal', '#FFFFFF', '#0A0A0A')).toBe('#FFFFFF');
   });
 });

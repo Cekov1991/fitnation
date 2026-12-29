@@ -1,5 +1,3 @@
-import type { ColorScheme } from '@fit-nation/shared'
-
 /**
  * Nutrition is Deficit, Fit Nation's nutrition tracker, opened inside the app
  * (app #113; the server's part is backend #160, Deficit's is deficit #75 and
@@ -20,15 +18,15 @@ export function showsNutrition(user: { nutrition?: boolean } | null | undefined)
 }
 
 /**
- * Deficit's one-time link with the phone's look added, so Deficit opens in
- * Light or Navy to match: `…/fitnation/login?code=…&theme=dark`.
+ * Deficit's one-time link with the app's look added, so Deficit opens in its
+ * dark look too: `…/fitnation/login?code=…&theme=dark`.
  */
-export function nutritionLink(url: string, scheme: ColorScheme): string {
+export function nutritionLink(url: string): string {
   const hashAt = url.indexOf('#')
   const base = hashAt === -1 ? url : url.slice(0, hashAt)
   const hash = hashAt === -1 ? '' : url.slice(hashAt)
   const separator = base.includes('?') ? '&' : '?'
-  return `${base}${separator}theme=${scheme}${hash}`
+  return `${base}${separator}theme=dark${hash}`
 }
 
 /** `https://deficit.fitnation.mk` from any address on it; null for anything that isn't http(s). */

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import { BackHandler, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Easing } from 'react-native-reanimated'
@@ -10,7 +11,7 @@ import {
   useBottomSheetTimingConfigs,
 } from '@gorhom/bottom-sheet'
 import type { BottomSheetBackdropProps, BottomSheetFooterProps } from '@gorhom/bottom-sheet'
-import { ChevronRight } from 'lucide-react-native'
+import { ChevronDown, ChevronUp } from 'lucide-react-native'
 import {
   DEFAULT_SPLIT_FOCUS,
   DEFAULT_TRAINING_STYLES,
@@ -23,7 +24,6 @@ import {
   labelFor,
   selectableEquipment,
   useEquipmentTypes,
-  withAlpha,
 } from '@fit-nation/shared'
 import type {
   FitnessGoal,
@@ -33,10 +33,14 @@ import type {
   TrainingExperience,
   UserProfileResource,
 } from '@fit-nation/shared'
+import { SCREEN } from '../../constants/layout'
+import { TYPE } from '../../constants/type'
 import { useTheme } from '../../context/ThemeContext'
+import { Big } from './Big'
 import { Button } from './Button'
-import { OptionSheet } from './OptionSheet'
-import { SectionLabel } from './SectionLabel'
+import { Choice } from './Choice'
+import { PILL } from './Pill'
+import { PillRow } from './PillRow'
 
 /** The five profile fields the server builds a plan from. All are required. */
 export interface PlanProfileSettings {
@@ -70,12 +74,15 @@ interface AdjustPlanSheetProps {
   error?: string | null
 }
 
-type Picker = 'goal' | 'experience' | 'duration' | 'focus' | 'equipment'
+type Setting = 'goal' | 'experience' | 'days' | 'duration' | 'focus' | 'equipment'
+
+const DAYS = TRAINING_DAYS_OPTIONS.map(({ value, label }) => ({ value, label: String(value), spoken: label }))
 
 /**
  * Everything that shapes the personalised plan, in one full-height sheet that
  * slides up from the bottom and swipes down to close: the five profile
- * settings the plan is generated from, including the Equipment Selection (several). Each row opens a picker; days per week is picked inline.
+ * settings the plan is generated from and the Equipment Selection (several).
+ * A setting opens in place, one at a time.
  * Nothing is saved until "Refresh Plan"; closing discards the changes.
  */
 export function AdjustPlanSheet({
@@ -107,7 +114,7 @@ export function AdjustPlanSheet({
   const [duration, setDuration] = useState<number | null>(null)
   const [focus, setFocus] = useState<SplitFocus>(DEFAULT_SPLIT_FOCUS)
   const [selectedEquipment, setSelectedEquipment] = useState<string[]>([])
-  const [picker, setPicker] = useState<Picker | null>(null)
+  const [open, setOpen] = useState<Setting | null>(null)
   // Measured so the rows can scroll clear of the footer that floats over them.
   const [footerHeight, setFooterHeight] = useState(0)
 
@@ -123,7 +130,7 @@ export function AdjustPlanSheet({
       setFocus(profile?.split_focus ?? DEFAULT_SPLIT_FOCUS)
       equipmentSeededRef.current = false
       setSelectedEquipment([])
-      setPicker(null)
+      setOpen(null)
       isPresentedRef.current = true
       sheetRef.current?.present()
     } else if (!visible && isPresentedRef.current) {
@@ -147,16 +154,15 @@ export function AdjustPlanSheet({
     onClose()
   }, [onClose])
 
-  // The Android back button closes the sheet (or the open picker first).
+  // The Android back button closes the sheet.
   useEffect(() => {
     if (!visible) return
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (picker) setPicker(null)
-      else onClose()
+      onClose()
       return true
     })
     return () => sub.remove()
-  }, [visible, picker, onClose])
+  }, [visible, onClose])
 
   const toggleIn = (list: string[], code: string) =>
     list.includes(code) ? list.filter((c) => c !== code) : [...list, code]
@@ -187,9 +193,9 @@ export function AdjustPlanSheet({
   // a page-sized sheet that closed from anywhere felt like it could slip away.
   const renderHandle = useCallback(
     () => (
-      <View style={[styles.header, { borderBottomColor: colors.border }]}>
+      <View style={styles.header}>
         <View style={[styles.grabber, { backgroundColor: colors.border }]} />
-        <Text style={[styles.title, { color: colors.textPrimary }]}>Customize Your Plan</Text>
+        <Big>Customize Your Plan</Big>
         <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
           Your plan is rebuilt from these settings.
         </Text>
@@ -215,10 +221,6 @@ export function AdjustPlanSheet({
       : equipmentNames.length <= 3
         ? equipmentNames.join(', ')
         : `${equipmentNames.slice(0, 2).join(', ')} +${equipmentNames.length - 2} more`
-  const equipmentDetail =
-    equipmentNames.length === 0
-      ? 'Tap to limit the plan to what you have'
-      : `+ ${equipmentTypes.length - equipmentNames.length} more available`
 
   const workoutCount = program?.workout_templates?.length ?? 0
   const note = program
@@ -226,14 +228,12 @@ export function AdjustPlanSheet({
       ((program.progress_percentage ?? 0) > 0 ? ' Your progress in it starts over.' : '')
     : 'A new plan is generated from these settings.'
 
-  const hairline = { borderBottomColor: colors.border }
-
   const renderFooter = useCallback(
     (props: BottomSheetFooterProps) => (
       <BottomSheetFooter {...props} bottomInset={insets.bottom}>
         <View
           onLayout={(e) => setFooterHeight(e.nativeEvent.layout.height)}
-          style={[styles.footer, { backgroundColor: colors.bgSurface, borderTopColor: colors.border }]}
+          style={[styles.footer, { backgroundColor: colors.bgSurface }]}
         >
           {error ? (
             <Text style={[styles.note, { color: colors.error }]}>{error}</Text>
@@ -242,20 +242,21 @@ export function AdjustPlanSheet({
           )}
           <Button
             label="Refresh Plan"
-            variant="primary"
-            size="md"
             loading={isLoading}
             disabled={!canConfirm}
             onPress={handleConfirm}
           />
-          <Button label="Cancel" variant="ghost" size="sm" disabled={isLoading} onPress={onClose} />
+          <Button label="Cancel" variant="secondary" disabled={isLoading} onPress={onClose} />
         </View>
       </BottomSheetFooter>
     ),
     [insets.bottom, colors, error, note, canConfirm, isLoading, handleConfirm, onClose],
   )
 
-  const chipRest = withAlpha(colors.textPrimary, 0.06)
+  const row = (setting: Setting) => ({
+    open: open === setting,
+    onToggle: () => setOpen((now) => (now === setting ? null : setting)),
+  })
 
   return (
     <>
@@ -278,111 +279,42 @@ export function AdjustPlanSheet({
             style={styles.rows}
             contentContainerStyle={[styles.rowsContent, { paddingBottom: footerHeight + 16 }]}
           >
-            <SettingRow
-              label="Goal"
-              value={labelFor(FITNESS_GOAL_OPTIONS, goal) || 'Select'}
-              muted={goal == null}
-              onPress={() => setPicker('goal')}
-            />
-            <SettingRow
-              label="Experience"
-              value={experienceOption?.label ?? 'Select'}
-              detail={experienceOption?.detail}
-              muted={experience == null}
-              onPress={() => setPicker('experience')}
-            />
-
-            <View style={[styles.row, styles.daysRow, hairline]}>
-              <View style={styles.daysHeader}>
-                <SectionLabel tone="muted" style={{ marginBottom: 0 }}>Days per week</SectionLabel>
-                <Text style={[styles.daysValue, { color: colors.primary }]}>{days ?? ''}</Text>
-              </View>
-              <View style={styles.daysChips}>
-                {TRAINING_DAYS_OPTIONS.map((option) => {
-                  const selected = days === option.value
-                  return (
-                    <TouchableOpacity
-                      key={option.value}
-                      onPress={() => setDays(option.value)}
-                      activeOpacity={0.7}
-                      accessibilityRole="radio"
-                      accessibilityState={{ checked: selected }}
-                      accessibilityLabel={option.label}
-                      style={[styles.dayChip, { backgroundColor: selected ? colors.primary : chipRest }]}
-                    >
-                      <Text style={[styles.dayChipText, { color: selected ? colors.textButton : colors.textSecondary }]}>
-                        {option.value}
-                      </Text>
-                    </TouchableOpacity>
-                  )
-                })}
-              </View>
-            </View>
-
-            <SettingRow
-              label="Workout duration"
-              value={labelFor(WORKOUT_DURATION_OPTIONS, duration) || 'Select'}
-              muted={duration == null}
-              onPress={() => setPicker('duration')}
-            />
-            <SettingRow
-              label="Split Focus"
-              value={focusOption.label}
-              detail={focusOption.description}
-              onPress={() => setPicker('focus')}
-            />
-            <SettingRow
-              label="Equipment"
-              value={equipmentValue}
-              detail={equipmentDetail}
-              onPress={() => setPicker('equipment')}
-            />
+            <SettingRow label="Goal" value={labelFor(FITNESS_GOAL_OPTIONS, goal) || 'Select'} {...row('goal')}>
+              {FITNESS_GOAL_OPTIONS.map((o) => (
+                <Choice key={o.value} onSurface label={o.label} detail={o.description} selected={goal === o.value} onPress={() => setGoal(o.value)} />
+              ))}
+            </SettingRow>
+            <SettingRow label="Experience" value={experienceOption?.label ?? 'Select'} {...row('experience')}>
+              {TRAINING_EXPERIENCE_OPTIONS.map((o) => (
+                <Choice key={o.value} onSurface label={o.label} detail={o.detail} selected={experience === o.value} onPress={() => setExperience(o.value)} />
+              ))}
+            </SettingRow>
+            <SettingRow label="Days per week" value={days == null ? 'Select' : String(days)} {...row('days')}>
+              <PillRow round onSurface options={DAYS} selected={days} onSelect={setDays} />
+            </SettingRow>
+            <SettingRow label="Workout duration" value={labelFor(WORKOUT_DURATION_OPTIONS, duration) || 'Select'} {...row('duration')}>
+              <PillRow onSurface options={WORKOUT_DURATION_OPTIONS} selected={duration} onSelect={setDuration} />
+            </SettingRow>
+            <SettingRow label="Split Focus" value={focusOption.label} {...row('focus')}>
+              {SPLIT_FOCUS_OPTIONS.map((o) => (
+                <Choice key={o.value} onSurface label={o.label} detail={o.description} selected={focus === o.value} onPress={() => setFocus(o.value)} />
+              ))}
+            </SettingRow>
+            <SettingRow label="Equipment" value={equipmentValue} {...row('equipment')}>
+              {equipmentNames.length === 0 && (
+                <Text style={[styles.hint, { color: colors.textSecondary }]}>Choose what you have to limit the plan to it.</Text>
+              )}
+              <PillRow
+                multi
+                onSurface
+                options={equipmentTypes.map((eq) => ({ value: eq.code, label: eq.name }))}
+                selected={selectedEquipment}
+                onSelect={(code) => setSelectedEquipment((prev) => toggleIn(prev, code))}
+              />
+            </SettingRow>
           </BottomSheetScrollView>
-
         </View>
       </BottomSheetModal>
-
-      <OptionSheet
-        visible={picker === 'goal'}
-        onClose={() => setPicker(null)}
-        title="Goal"
-        options={FITNESS_GOAL_OPTIONS.map((o) => ({ value: o.value, label: o.label, detail: o.description }))}
-        selected={goal}
-        onSelect={setGoal}
-      />
-      <OptionSheet
-        visible={picker === 'experience'}
-        onClose={() => setPicker(null)}
-        title="Experience"
-        options={TRAINING_EXPERIENCE_OPTIONS.map((o) => ({ value: o.value, label: o.label, detail: o.detail }))}
-        selected={experience}
-        onSelect={setExperience}
-      />
-      <OptionSheet
-        visible={picker === 'duration'}
-        onClose={() => setPicker(null)}
-        title="Workout duration"
-        options={WORKOUT_DURATION_OPTIONS}
-        selected={duration}
-        onSelect={setDuration}
-      />
-      <OptionSheet
-        visible={picker === 'focus'}
-        onClose={() => setPicker(null)}
-        title="Split Focus"
-        options={SPLIT_FOCUS_OPTIONS.map((o) => ({ value: o.value, label: o.label, detail: o.description }))}
-        selected={focus}
-        onSelect={setFocus}
-      />
-      <OptionSheet
-        visible={picker === 'equipment'}
-        onClose={() => setPicker(null)}
-        title="Equipment"
-        options={equipmentTypes.map((eq) => ({ value: eq.code, label: eq.name }))}
-        selected={selectedEquipment}
-        onSelect={(code) => setSelectedEquipment((prev) => toggleIn(prev, code))}
-        multi
-      />
     </>
   )
 }
@@ -390,52 +322,47 @@ export function AdjustPlanSheet({
 interface SettingRowProps {
   label: string
   value: string
-  detail?: string
-  muted?: boolean
-  onPress: () => void
+  open: boolean
+  onToggle: () => void
+  children: ReactNode
 }
 
-/** One setting: small label, the current value, a chevron. Tapping opens its picker. */
-function SettingRow({ label, value, detail, muted, onPress }: SettingRowProps) {
+/** One setting: its name, the current value, and what it can be when it is open. */
+function SettingRow({ label, value, open, onToggle, children }: SettingRowProps) {
   const { colors } = useTheme()
+  const Chevron = open ? ChevronUp : ChevronDown
   return (
-    <TouchableOpacity
-      onPress={onPress}
-      activeOpacity={0.7}
-      accessibilityRole="button"
-      style={[styles.row, { borderBottomColor: colors.border }]}
-    >
-      <View style={styles.rowText}>
-        <SectionLabel tone="muted" style={styles.rowLabel}>{label}</SectionLabel>
-        <Text style={[styles.rowValue, { color: muted ? colors.textMuted : colors.textPrimary }]}>{value}</Text>
-        {!!detail && <Text style={[styles.rowDetail, { color: colors.textMuted }]}>{detail}</Text>}
-      </View>
-      <ChevronRight size={18} color={colors.textMuted} />
-    </TouchableOpacity>
+    <View style={[styles.row, { borderBottomColor: colors.border }]}>
+      <TouchableOpacity
+        onPress={onToggle}
+        activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel={`${label}: ${value}`}
+        accessibilityState={{ expanded: open }}
+        style={styles.head}
+      >
+        <Text style={[styles.label, { color: colors.textPrimary }]}>{label}</Text>
+        <Text style={[styles.value, { color: colors.textSecondary }]}>{value}</Text>
+        <Chevron size={20} color={colors.textSecondary} />
+      </TouchableOpacity>
+      {open && <View style={styles.options}>{children}</View>}
+    </View>
   )
 }
 
-// Sizes follow the app's scale (page title 24, headings 18, values 16,
-// labels 12/11) rather than the mock's, which renders one step larger.
 const styles = StyleSheet.create({
   sheet: { flex: 1 },
-  header: { paddingHorizontal: 24, paddingTop: 10, paddingBottom: 18, borderBottomWidth: 1 },
-  grabber: { alignSelf: 'center', width: 48, height: 5, borderRadius: 3, marginBottom: 14 },
-  title: { fontSize: 22, fontWeight: '700', marginBottom: 4 },
-  subtitle: { fontSize: 13 },
+  header: { paddingHorizontal: SCREEN.paddingX, paddingTop: 10, paddingBottom: 8 },
+  grabber: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, marginBottom: 16 },
+  subtitle: { ...TYPE.body, marginTop: 4 },
   rows: { flex: 1 },
-  rowsContent: { paddingHorizontal: 24, paddingBottom: 16 },
-  row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 16, borderBottomWidth: 1 },
-  rowText: { flex: 1, marginRight: 12 },
-  rowLabel: { marginBottom: 5 },
-  rowValue: { fontSize: 16, fontWeight: '600' },
-  rowDetail: { fontSize: 12, marginTop: 3 },
-  daysRow: { flexDirection: 'column', alignItems: 'stretch' },
-  daysHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  daysValue: { fontSize: 16, fontWeight: '700' },
-  daysChips: { flexDirection: 'row', gap: 8, marginTop: 12 },
-  dayChip: { flex: 1, height: 48, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  dayChipText: { fontSize: 15, fontWeight: '600' },
-  footer: { paddingHorizontal: 24, paddingTop: 14, paddingBottom: 12, borderTopWidth: 1 },
-  note: { fontSize: 13, lineHeight: 18, marginBottom: 12 },
+  rowsContent: { paddingHorizontal: SCREEN.paddingX },
+  row: { borderBottomWidth: StyleSheet.hairlineWidth },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 58, paddingVertical: 8 },
+  label: TYPE.name,
+  value: { ...TYPE.second, flex: 1, textAlign: 'right' },
+  options: { gap: PILL.gap, paddingTop: 4, paddingBottom: 16 },
+  hint: TYPE.second,
+  footer: { paddingHorizontal: SCREEN.paddingX, paddingTop: 12, paddingBottom: 12, gap: 8 },
+  note: { ...TYPE.second, marginBottom: 4 },
 })

@@ -1,17 +1,20 @@
 import { useMemo, useState } from 'react'
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
-import { Image } from 'expo-image'
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { Check, ChevronDown, ChevronRight, ChevronUp } from 'lucide-react-native'
-import { estimateWorkoutDuration, useProgram, useStartSession, withAlpha } from '@fit-nation/shared'
+import { estimateWorkoutDuration, useProgram } from '@fit-nation/shared'
+import { useProgramAlreadyHere } from '../../hooks/useAlreadyHere'
+import { useStartWorkout } from '../../hooks/useStartWorkout'
 import type { ProgramResource, WorkoutTemplateResource } from '@fit-nation/shared'
 import { useTheme } from '../../context/ThemeContext'
 import { SCREEN } from '../../constants/layout'
+import { TYPE } from '../../constants/type'
+import { WeekBar } from '../../components/plans/WeekBar'
 import { Button } from '../../components/ui/Button'
+import { Cover } from '../../components/ui/Cover'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { ErrorState } from '../../components/ui/ErrorState'
-import { ScreenHeader } from '../../components/ui/ScreenHeader'
-import { SectionLabel } from '../../components/ui/SectionLabel'
+import { Page } from '../../components/ui/Page'
+import { PageTitle, ScreenBar } from '../../components/ui/ScreenHeader'
 import { SkeletonBox } from '../../components/ui/SkeletonBox'
 import { showToast } from '../../lib/toast'
 import {
@@ -26,155 +29,53 @@ import type { AppScreenProps } from '../../navigation/types'
 
 type Props = AppScreenProps<'ProgramDetail'>
 
-const CARD_RADIUS = 20
-/** Side of the square day marker; the rail column is this wide too. */
-const MARKER = 22
-
-/** A small uppercase pill: ACTIVE on the summary, CURRENT / DONE on a week. */
-function StatusChip({ label, color }: { label: string; color: string }) {
-  return (
-    <View
-      style={{
-        paddingHorizontal: 10,
-        paddingVertical: 4,
-        borderRadius: 999,
-        backgroundColor: withAlpha(color, 0.125),
-      }}
-    >
-      <SectionLabel style={{ marginBottom: 0, color }}>{label}</SectionLabel>
-    </View>
-  )
-}
-
-/**
- * One segment per week, filled up to and including the week the user is in.
- * Past a dozen weeks the segments would be slivers, so a long program gets one
- * continuous bar instead.
- */
-function WeekProgressBar({ total, reached }: { total: number; reached: number }) {
-  const { colors } = useTheme()
-  const track = withAlpha(colors.textPrimary, 0.08)
-
-  if (total > 12) {
-    const pct = Math.min(100, Math.max(0, (reached / total) * 100))
-    return (
-      <View style={{ height: 5, borderRadius: 3, overflow: 'hidden', backgroundColor: track }}>
-        <View style={{ width: `${pct}%`, height: '100%', backgroundColor: colors.primary }} />
-      </View>
-    )
-  }
-
-  return (
-    <View style={{ flexDirection: 'row', gap: 6 }}>
-      {Array.from({ length: total }, (_, i) => (
-        <View
-          key={i}
-          style={{ flex: 1, height: 5, borderRadius: 3, backgroundColor: i < reached ? colors.primary : track }}
-        />
-      ))}
-    </View>
-  )
-}
-
 interface DayRowProps {
   workout: WorkoutTemplateResource
   dayNumber: number
-  /** The program's next workout: outlined marker, "Next up" label, and the Start button. */
+  /** The program's next workout: "Next up", and the Start button under it. */
   isNext: boolean
-  /** The last day of the week has no rail below its marker. */
-  isLast: boolean
   starting: boolean
   onPress: () => void
   onStart?: () => void
 }
 
-/** One day on a week's timeline: marker on the rail, label, name, and the exercise count and duration. */
-function DayRow({ workout, dayNumber, isNext, isLast, starting, onPress, onStart }: DayRowProps) {
+/** One day of a week: done, next, or still to come. */
+function DayRow({ workout, dayNumber, isNext, starting, onPress, onStart }: DayRowProps) {
   const { colors } = useTheme()
   const completed = isWorkoutCompleted(workout)
   const exercises = workout.exercises ?? []
   const meta = workoutMetaLine(exercises.length, estimateWorkoutDuration(exercises))
-
   const label = isNext ? `Day ${dayNumber} · Next up` : completed ? `Day ${dayNumber} · Done` : `Day ${dayNumber}`
-  const labelColor = isNext ? colors.primary : completed ? colors.done : colors.textMuted
+  const tone = isNext ? colors.primary : completed ? colors.done : colors.textSecondary
 
   return (
-    <TouchableOpacity
-      onPress={onPress}
-      activeOpacity={0.7}
-      accessibilityRole="button"
-      accessibilityLabel={`${label}, ${workout.name}, ${meta}`}
-      style={{ flexDirection: 'row' }}
-    >
-      {/* The rail: this day's marker, then the line down to the next day. */}
-      <View style={{ width: MARKER, alignItems: 'center', marginRight: 14 }}>
-        {isNext ? (
-          <View
-            style={{
-              width: MARKER,
-              height: MARKER,
-              marginTop: 6,
-              borderRadius: 7,
-              borderWidth: 2,
-              borderColor: colors.primary,
-            }}
-          />
-        ) : completed ? (
-          <View
-            style={{
-              width: MARKER,
-              height: MARKER,
-              marginTop: 6,
-              borderRadius: 7,
-              alignItems: 'center',
-              justifyContent: 'center',
-              backgroundColor: colors.primary,
-            }}
-          >
-            <Check size={14} color={colors.textButton} strokeWidth={3} />
-          </View>
-        ) : (
-          <View style={{ width: MARKER, height: MARKER, marginTop: 6, alignItems: 'center', justifyContent: 'center' }}>
-            <View
-              style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: withAlpha(colors.textPrimary, 0.18) }}
-            />
-          </View>
-        )}
-        {!isLast && (
-          <View style={{ flex: 1, width: 2, marginTop: 6, backgroundColor: withAlpha(colors.textPrimary, 0.1) }} />
-        )}
-      </View>
-
-      <View style={{ flex: 1, minWidth: 0, paddingBottom: isLast ? 0 : 20 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <SectionLabel style={{ marginBottom: 0, color: labelColor }}>{label}</SectionLabel>
-            <Text numberOfLines={1} style={{ fontSize: 17, fontWeight: '700', marginTop: 2, color: colors.textPrimary }}>
-              {workout.name}
-            </Text>
-            <Text style={{ fontSize: 13, marginTop: 2, color: colors.textSecondary }}>{meta}</Text>
-          </View>
-          {!isNext && <ChevronRight size={18} color={colors.textMuted} />}
+    <View>
+      <TouchableOpacity
+        onPress={onPress}
+        activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel={`${label}, ${workout.name}, ${meta}`}
+        style={styles.day}
+      >
+        <View style={[styles.mark, { borderColor: isNext || completed ? tone : colors.border }]}>
+          {completed && !isNext && <Check size={15} color={colors.done} />}
         </View>
-
-        {isNext && onStart && (
-          <Button
-            label="Start Workout"
-            size="sm"
-            loading={starting}
-            onPress={onStart}
-            style={{ alignSelf: 'flex-start', minWidth: 150, marginTop: 12 }}
-          />
-        )}
-      </View>
-    </TouchableOpacity>
+        <View style={styles.words}>
+          <Text style={[styles.second, { color: tone }]}>{label}</Text>
+          <Text style={[styles.dayName, { color: colors.textPrimary }]}>{workout.name}</Text>
+          <Text style={[styles.second, { color: colors.textSecondary }]}>{meta}</Text>
+        </View>
+        <ChevronRight size={20} color={colors.textMuted} />
+      </TouchableOpacity>
+      {isNext && onStart && <Button label="Start Workout" loading={starting} onPress={onStart} style={styles.start} />}
+    </View>
   )
 }
 
-interface WeekCardProps {
+interface WeekRowProps {
   week: ProgramWeek
   expanded: boolean
-  /** The current week is always open; every other week folds down to a one-line summary. */
+  /** The current week is always open; every other week folds down to one line. */
   collapsible: boolean
   onToggle: () => void
   nextWorkoutId: number | null
@@ -183,45 +84,33 @@ interface WeekCardProps {
   onStart: (workout: WorkoutTemplateResource) => void
 }
 
-function WeekCard({
-  week,
-  expanded,
-  collapsible,
-  onToggle,
-  nextWorkoutId,
-  starting,
-  onWorkoutPress,
-  onStart,
-}: WeekCardProps) {
+function WeekRow({ week, expanded, collapsible, onToggle, nextWorkoutId, starting, onWorkoutPress, onStart }: WeekRowProps) {
   const { colors } = useTheme()
   const Chevron = expanded ? ChevronUp : ChevronDown
 
   return (
-    <View style={{ borderRadius: CARD_RADIUS, padding: 20, marginBottom: 12, backgroundColor: colors.bgSurface }}>
+    <View style={[styles.week, { borderBottomColor: colors.borderSubtle }]}>
       <TouchableOpacity
         onPress={onToggle}
         disabled={!collapsible}
         activeOpacity={0.7}
         accessibilityRole={collapsible ? 'button' : undefined}
         accessibilityState={collapsible ? { expanded } : undefined}
+        style={styles.weekHead}
       >
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={{ fontSize: 18, fontWeight: '700', color: colors.textPrimary }}>Week {week.weekNumber}</Text>
-            {!expanded && (
-              <Text numberOfLines={2} style={{ fontSize: 13, marginTop: 4, color: colors.textSecondary }}>
-                {weekSummary(week)}
-              </Text>
-            )}
-          </View>
-          {week.status === 'current' && <StatusChip label="Current" color={colors.primary} />}
-          {week.status === 'done' && <StatusChip label="Done" color={colors.done} />}
-          {collapsible && <Chevron size={20} color={colors.textMuted} />}
+        <View style={styles.words}>
+          <Text style={[styles.weekName, { color: colors.textPrimary }]}>Week {week.weekNumber}</Text>
+          <Text numberOfLines={2} style={[styles.second, { color: colors.textSecondary }]}>
+            {weekSummary(week)}
+          </Text>
         </View>
+        {week.status === 'current' && <Text style={[styles.status, { color: colors.primary }]}>Current</Text>}
+        {week.status === 'done' && <Text style={[styles.status, { color: colors.done }]}>Done</Text>}
+        {collapsible && <Chevron size={20} color={colors.textMuted} />}
       </TouchableOpacity>
 
       {expanded && (
-        <View style={{ marginTop: 18 }}>
+        <View style={styles.days}>
           {week.workouts.map((workout, index) => {
             const isNext = workout.id === nextWorkoutId
             return (
@@ -230,7 +119,6 @@ function WeekCard({
                 workout={workout}
                 dayNumber={index + 1}
                 isNext={isNext}
-                isLast={index === week.workouts.length - 1}
                 starting={isNext && starting}
                 onPress={() => onWorkoutPress(workout)}
                 onStart={isNext ? () => onStart(workout) : undefined}
@@ -246,12 +134,13 @@ function WeekCard({
 export function ProgramDetailScreen({ route, navigation }: Props) {
   const { programId } = route.params
   const { colors } = useTheme()
-  const { data: program, isLoading, isError, refetch } = useProgram(programId)
-  const startSession = useStartSession()
+  const { data: program, isError, refetch } = useProgram(programId)
+  const known = useProgramAlreadyHere(programId)
+  const startSession = useStartWorkout()
   /** Weeks the user has opened or closed by hand; anything else falls back to the default. */
   const [toggled, setToggled] = useState<Record<number, boolean>>({})
 
-  const prog = (program ?? null) as ProgramResource | null
+  const prog = (program ?? known ?? null) as ProgramResource | null
   const weeks = useMemo(() => (prog ? groupProgramWeeks(prog) : []), [prog])
   const hasCurrentWeek = weeks.some((week) => week.status === 'current')
   const nextWorkoutId = prog?.is_active ? prog.next_workout?.id ?? null : null
@@ -290,71 +179,43 @@ export function ProgramDetailScreen({ route, navigation }: Props) {
     }
   }
 
-  const header = <ScreenHeader title="Program Details" onBack={() => navigation.goBack()} />
+  const bar = (
+    <View style={styles.bar}>
+      <ScreenBar closes onBack={() => navigation.goBack()} />
+    </View>
+  )
 
-  if (isLoading) {
+  if (!prog && !isError) {
     return (
-      <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.bgBase }}>
-        <View style={{ paddingHorizontal: SCREEN.paddingX }}>
-          {header}
-          <SkeletonBox height={150} style={{ marginBottom: 16 }} />
-          <SkeletonBox height={280} style={{ marginBottom: 12 }} />
-          <SkeletonBox height={72} style={{ marginBottom: 12 }} />
-          <SkeletonBox height={72} style={{ marginBottom: 12 }} />
+      <Page>
+        {bar}
+        <View style={[styles.content, styles.loading]}>
+          <SkeletonBox height={110} />
+          <SkeletonBox height={280} />
+          <SkeletonBox height={62} />
+          <SkeletonBox height={62} />
         </View>
-      </SafeAreaView>
+      </Page>
     )
   }
 
-  if (isError || !prog) {
+  if (!prog) {
     return (
-      <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.bgBase }}>
-        <View style={{ paddingHorizontal: SCREEN.paddingX }}>{header}</View>
-        <ErrorState message="Failed to load program" onRetry={() => refetch()} />
-      </SafeAreaView>
+      <Page>
+        {bar}
+        <ErrorState what="this program" onRetry={() => refetch()} />
+      </Page>
     )
   }
-
-  const totalWeeks = prog.duration_weeks ?? weeks.length
 
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.bgBase }}>
-      <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={{ paddingHorizontal: SCREEN.paddingX, paddingBottom: SCREEN.paddingBottom }}
-        showsVerticalScrollIndicator={false}
-      >
-        {header}
-
-        {/* Summary: name and status, the blurb, where the user is in the program */}
-        <View style={{ borderRadius: CARD_RADIUS, marginBottom: 16, overflow: 'hidden', backgroundColor: colors.bgSurface }}>
-          {prog.cover_image && (
-            <Image source={{ uri: prog.cover_image }} style={{ width: '100%', height: 140 }} contentFit="cover" />
-          )}
-          <View style={{ padding: 20 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
-              <Text style={{ flex: 1, fontSize: 22, fontWeight: '800', color: colors.textPrimary }}>{prog.name}</Text>
-              {prog.is_active && (
-                <View style={{ marginTop: 4 }}>
-                  <StatusChip label="Active" color={colors.done} />
-                </View>
-              )}
-            </View>
-            {prog.description && (
-              <Text style={{ fontSize: 14, lineHeight: 20, marginTop: 4, color: colors.textSecondary }}>
-                {prog.description}
-              </Text>
-            )}
-            {prog.is_active && totalWeeks > 0 && (
-              <View style={{ marginTop: 16 }}>
-                <WeekProgressBar total={totalWeeks} reached={prog.current_active_week ?? 1} />
-              </View>
-            )}
-            <Text style={{ fontSize: 13, marginTop: prog.is_active ? 10 : 12, color: colors.textSecondary }}>
-              {programMetaLine(prog, weeks)}
-            </Text>
-          </View>
-        </View>
+    <Page>
+      {bar}
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <PageTitle title={prog.name} subtitle={prog.description} titleLines={3} />
+        <Cover uri={prog.cover_image} />
+        {prog.is_active && weeks.length > 0 && <WeekBar weeks={weeks} />}
+        <Text style={[styles.meta, { color: colors.textSecondary }]}>{programMetaLine(prog, weeks)}</Text>
 
         {weeks.length === 0 ? (
           <EmptyState title="No workouts scheduled" description="This program doesn't have any workouts yet." />
@@ -362,7 +223,7 @@ export function ProgramDetailScreen({ route, navigation }: Props) {
           weeks.map((week, index) => {
             const expanded = isExpanded(week, index)
             return (
-              <WeekCard
+              <WeekRow
                 key={week.weekNumber}
                 week={week}
                 expanded={expanded}
@@ -377,6 +238,25 @@ export function ProgramDetailScreen({ route, navigation }: Props) {
           })
         )}
       </ScrollView>
-    </SafeAreaView>
+    </Page>
   )
 }
+
+const styles = StyleSheet.create({
+  bar: { paddingHorizontal: SCREEN.paddingX },
+  content: { paddingHorizontal: SCREEN.paddingX, paddingBottom: SCREEN.paddingBottom },
+  loading: { gap: 14, paddingTop: 16 },
+  meta: { ...TYPE.label, marginTop: 12, marginBottom: 6 },
+  second: TYPE.second,
+  words: { flex: 1, minWidth: 0 },
+
+  week: { borderBottomWidth: 1 },
+  weekHead: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 66, paddingVertical: 10 },
+  weekName: TYPE.mid,
+  status: { fontSize: 14, fontWeight: '600' },
+  days: { paddingBottom: 12 },
+  day: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9 },
+  mark: { width: 26, height: 26, borderRadius: 13, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  dayName: { ...TYPE.name, marginTop: 1 },
+  start: { marginTop: 6, marginBottom: 12 },
+})

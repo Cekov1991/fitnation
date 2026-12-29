@@ -1,20 +1,7 @@
 import { useState, useMemo, useCallback } from 'react'
-import {
-  ScrollView,
-  View,
-  Text,
-  TouchableOpacity,
-} from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
-import {
-  ChevronLeft,
-  ChevronRight,
-  CheckCircle2,
-  Clock,
-  Dumbbell,
-  TrendingUp,
-} from 'lucide-react-native'
+import { Check, ChevronLeft, ChevronRight, Clock } from 'lucide-react-native'
 import {
   useFitnessMetrics,
   useProfile,
@@ -23,75 +10,60 @@ import {
   getWeekStartMonday,
   formatWeekRangeLabel,
   addDaysToCalendarDateKey,
-  withAlpha,
   formatDate,
   formatDuration,
   signPrefix,
 } from '@fit-nation/shared'
 import type { WorkoutSessionCalendarResource } from '@fit-nation/shared'
 import { useTheme } from '../../context/ThemeContext'
-import { Card } from '../../components/ui/Card'
 import { SCREEN } from '../../constants/layout'
+import { TYPE } from '../../constants/type'
+import { Figure } from '../../components/ui/Figure'
+import { LineRow } from '../../components/ui/LineRow'
+import { Page } from '../../components/ui/Page'
 import { SkeletonBox } from '../../components/ui/SkeletonBox'
 import { ErrorState } from '../../components/ui/ErrorState'
 import { PageTitle } from '../../components/ui/ScreenHeader'
+import { SectionHeader } from '../../components/ui/SectionHeader'
+import { WordTabs } from '../../components/ui/WordTabs'
 import { StrengthScoreModal, needsBodyWeight } from '../../components/progress/StrengthScoreModal'
 import { BalanceModal } from '../../components/progress/BalanceModal'
 import { WeeklyProgressModal } from '../../components/progress/WeeklyProgressModal'
-import { TREND_ICONS } from '../../components/progress/trendIcons'
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
 import type { AppStackParamList } from '../../navigation/types'
 
 type Nav = NativeStackNavigationProp<AppStackParamList>
 
-type ProgressTab = 'calendar' | 'metrics'
+const PROGRESS_TABS = [
+  { id: 'calendar', label: 'Calendar' },
+  { id: 'metrics', label: 'Metrics' },
+] as const
+
+type ProgressTab = (typeof PROGRESS_TABS)[number]['id']
 
 const WEEKDAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
-interface MetricCardItemProps {
+interface MetricRowProps {
   title: string
   value: string
   subtitle?: string
-  icon: React.ComponentType<{ size?: number; color?: string }>
-  onPress?: () => void
+  onPress: () => void
 }
 
-function MetricCardItem({ title, value, subtitle, icon: Icon, onPress }: MetricCardItemProps) {
+/** One of the three numbers, the way to the page behind it. */
+function MetricRow({ title, value, subtitle, onPress }: MetricRowProps) {
   const { colors } = useTheme()
   return (
     <TouchableOpacity
       onPress={onPress}
-      activeOpacity={0.85}
-      className="rounded-2xl p-5 mb-4"
-      style={{
-        backgroundColor: colors.bgSurface,
-        borderWidth: 1,
-        borderColor: colors.borderSubtle,
-      }}
+      activeOpacity={0.7}
+      accessibilityRole="button"
+      style={[styles.metric, { borderBottomColor: colors.borderSubtle }]}
     >
-      <View className="flex-row items-start justify-between mb-4">
-        <View
-          className="p-2 rounded-xl"
-          style={{ backgroundColor: withAlpha(colors.primary, 0.102) }}
-        >
-          <Icon size={20} color={colors.primary} />
-        </View>
-        <ChevronRight size={16} color={colors.textMuted} />
-      </View>
-      <Text
-        className="text-3xl font-bold tracking-tight mb-1"
-        style={{ color: colors.textPrimary }}
-      >
-        {value}
-      </Text>
-      <Text className="text-sm font-medium" style={{ color: colors.textSecondary }}>
-        {title}
-      </Text>
-      {subtitle && (
-        <Text className="text-xs mt-1" style={{ color: colors.textMuted }}>
-          {subtitle}
-        </Text>
-      )}
+      <Figure size="huge" value={value} label={title} style={styles.fill}>
+        {!!subtitle && <Text style={[styles.metricSub, { color: colors.textSecondary }]}>{subtitle}</Text>}
+      </Figure>
+      <ChevronRight size={20} color={colors.textMuted} />
     </TouchableOpacity>
   )
 }
@@ -219,228 +191,129 @@ export function ProgressScreen() {
 
   if (isMetricsError) {
     return (
-      <SafeAreaView edges={['top']} className="flex-1" style={{ backgroundColor: colors.bgBase }}>
-        <ErrorState message="Failed to load progress data" onRetry={refetchMetrics} />
-      </SafeAreaView>
+      <Page inTabs>
+        <ErrorState what="your progress" onRetry={refetchMetrics} />
+      </Page>
     )
   }
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1" style={{ backgroundColor: colors.bgBase }}>
-      <ScrollView
-        className="flex-1"
-        contentContainerStyle={{ paddingHorizontal: SCREEN.paddingX, paddingBottom: SCREEN.paddingBottom }}
-        showsVerticalScrollIndicator={false}
-      >
+    <Page inTabs>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <PageTitle title="Progress" subtitle="Track your fitness journey" />
 
-        {/* Segment Switcher */}
-        <View
-          className="flex-row rounded-full p-1 mb-6"
-          style={{ backgroundColor: colors.segmentTrack }}
-        >
-          {(['calendar', 'metrics'] as ProgressTab[]).map((tab) => (
-            <TouchableOpacity
-              key={tab}
-              onPress={() => setProgressTab(tab)}
-              className="flex-1 rounded-full py-3 items-center"
-              style={{
-                backgroundColor: progressTab === tab ? colors.segmentActive : 'transparent',
-              }}
-            >
-              <Text
-                className="text-sm font-semibold"
-                style={{ color: progressTab === tab ? colors.textPrimary : colors.textSecondary }}
-              >
-                {tab === 'calendar' ? 'Calendar' : 'Metrics'}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
+        <WordTabs tabs={PROGRESS_TABS} active={progressTab} onChange={setProgressTab} style={styles.tabs} />
 
-        {/* ── Calendar Tab ── */}
         {progressTab === 'calendar' && (
-          <Card variant="summary" style={{ marginBottom: 24 }}>
-            {/* Week navigation */}
-            <View className="flex-row items-center gap-2 mb-6">
+          <>
+            <View style={styles.weekPicker}>
               <TouchableOpacity
                 onPress={() => handleWeekShift('prev')}
-                className="w-10 h-10 rounded-full items-center justify-center"
-                style={{ backgroundColor: colors.bgElevated }}
+                accessibilityRole="button"
+                accessibilityLabel="Week before"
+                style={styles.arrow}
               >
-                <ChevronLeft size={22} color={colors.textSecondary} />
+                <ChevronLeft size={22} color={colors.textPrimary} />
               </TouchableOpacity>
-              <Text
-                className="flex-1 text-center text-base font-semibold"
-                style={{ color: colors.textPrimary }}
-              >
+              <Text style={[styles.weekLabel, { color: colors.textPrimary }]}>
                 {isCurrentWeek ? 'This week' : formatWeekRangeLabel(weekStartMonday)}
               </Text>
               <TouchableOpacity
                 onPress={() => handleWeekShift('next')}
-                className="w-10 h-10 rounded-full items-center justify-center"
-                style={{ backgroundColor: colors.bgElevated }}
+                accessibilityRole="button"
+                accessibilityLabel="Week after"
+                style={styles.arrow}
               >
-                <ChevronRight size={22} color={colors.textSecondary} />
+                <ChevronRight size={22} color={colors.textPrimary} />
               </TouchableOpacity>
             </View>
 
-            {/* Day Columns */}
-            {isCalendarLoading ? (
-              <View className="flex-row justify-around">
-                {Array.from({ length: 7 }).map((_, i) => (
-                  <SkeletonBox key={i} width={36} height={80} />
-                ))}
-              </View>
-            ) : (
-              <View className="flex-row justify-around">
-                {weekData.map((item, index) => {
-                  const isSelected = selectedDateKey === item.dateKey
-                  const hasSession = item.sessions.length > 0
-                  return (
-                    <TouchableOpacity
-                      key={index}
-                      onPress={() => setSelectedDateKey(item.dateKey)}
-                      className="items-center gap-2"
-                    >
-                      <Text className="text-xs font-medium" style={{ color: colors.textMuted }}>
-                        {item.day}
-                      </Text>
-                      <Text
-                        className="text-sm font-bold"
-                        style={{
-                          color: item.isToday ? colors.textPrimary : colors.textSecondary,
-                        }}
-                      >
+            <View style={styles.days}>
+              {weekData.map((item) => {
+                const isSelected = selectedDateKey === item.dateKey
+                const words = item.isCompleted ? ', completed' : item.progress > 0 ? ', in progress' : ''
+                return (
+                  <TouchableOpacity
+                    key={item.dateKey}
+                    onPress={() => setSelectedDateKey(item.dateKey)}
+                    activeOpacity={0.7}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: isSelected }}
+                    accessibilityLabel={`${formatDate(item.dateKey, 'weekday')}${words}`}
+                    style={styles.day}
+                  >
+                    <Text style={[styles.dayName, { color: colors.textSecondary }]}>{item.day}</Text>
+                    <View style={[styles.date, isSelected && { borderColor: colors.primary }]}>
+                      <Text style={[styles.dateText, { color: item.dateKey > todayKey ? colors.textMuted : colors.textPrimary }]}>
                         {item.date}
                       </Text>
-                      {/* Progress circle */}
-                      <View
-                        className="w-10 h-10 rounded-full items-center justify-center"
-                        style={{
-                          backgroundColor: isSelected
-                            ? withAlpha(colors.primary, 0.125)
-                            : hasSession
-                            ? item.isCompleted
-                              ? withAlpha(colors.primary, 0.082)
-                              : withAlpha(colors.warning, 0.08)
-                            : colors.bgElevated,
-                          borderWidth: isSelected ? 2 : 0,
-                          borderColor: colors.primary,
-                        }}
-                      >
-                        {item.isCompleted ? (
-                          <CheckCircle2 size={18} color={colors.primary} />
-                        ) : item.progress > 0 ? (
-                          <Clock size={16} color={colors.warning} />
-                        ) : item.isToday ? (
-                          <View
-                            className="w-2 h-2 rounded-full"
-                            style={{ backgroundColor: colors.primary }}
-                          />
-                        ) : null}
-                      </View>
-                    </TouchableOpacity>
-                  )
-                })}
-              </View>
-            )}
-
-            {/* Selected Day Sessions */}
-            <View
-              className="mt-6 pt-5"
-              style={{ borderTopWidth: 1, borderTopColor: `${colors.bgElevated}` }}
-            >
-              <Text className="text-sm font-bold mb-3" style={{ color: colors.textPrimary }}>
-                {formatDate(selectedDateKey, 'weekday')}
-              </Text>
-              {selectedSessions.length === 0 ? (
-                <Text className="text-sm" style={{ color: colors.textSecondary }}>
-                  No workouts logged on this day.
-                </Text>
-              ) : (
-                selectedSessions.map((session) => (
-                  <TouchableOpacity
-                    key={session.id}
-                    onPress={() =>
-                      navigation.navigate('SessionDetail', { sessionId: String(session.id) })
-                    }
-                    className="flex-row items-center gap-3 rounded-2xl p-4 mb-2"
-                    style={{ backgroundColor: colors.bgElevated }}
-                  >
-                    <View
-                      className="w-10 h-10 rounded-xl items-center justify-center"
-                      style={{
-                        backgroundColor: session.completed
-                          ? withAlpha(colors.primary, 0.133)
-                          : withAlpha(colors.warning, 0.13),
-                      }}
-                    >
-                      {session.completed ? (
-                        <CheckCircle2 size={20} color={colors.primary} />
-                      ) : (
-                        <Clock size={20} color={colors.warning} />
-                      )}
                     </View>
-                    <View className="flex-1 min-w-0">
-                      <Text className="font-bold" style={{ color: colors.textPrimary }}>
-                        {session.workout_name?.trim() || 'Workout'}
-                      </Text>
-                      <View className="flex-row items-center gap-3 mt-1">
-                        <Text className="text-xs" style={{ color: colors.textSecondary }}>
-                          {session.completed ? 'Completed' : 'In progress'}
-                        </Text>
-                        {formatDuration(session.duration_minutes) && (
-                          <Text className="text-xs" style={{ color: colors.textSecondary }}>
-                            {formatDuration(session.duration_minutes)}
-                          </Text>
-                        )}
-                      </View>
+                    {/* As high with a mark as without, so nothing moves when the week arrives. */}
+                    <View style={styles.mark}>
+                      {item.isCompleted ? (
+                        <Check size={16} color={colors.done} />
+                      ) : item.progress > 0 ? (
+                        <Clock size={14} color={colors.warning} />
+                      ) : item.isToday ? (
+                        <View style={[styles.today, { backgroundColor: colors.primary }]} />
+                      ) : null}
                     </View>
-                    <ChevronRight size={18} color={colors.textMuted} />
                   </TouchableOpacity>
-                ))
-              )}
+                )
+              })}
             </View>
-          </Card>
-        )}
 
-        {/* ── Metrics Tab ── */}
-        {progressTab === 'metrics' && (
-          <>
-            {isMetricsLoading ? (
-              <>
-                <SkeletonBox height={120} className="mb-4" />
-                <SkeletonBox height={120} className="mb-4" />
-                <SkeletonBox height={120} className="mb-4" />
-              </>
+            <SectionHeader title={formatDate(selectedDateKey, 'weekday')} style={styles.dayHeader} />
+            {isCalendarLoading ? (
+              <SkeletonBox height={64} />
+            ) : selectedSessions.length === 0 ? (
+              <Text style={[styles.nothing, { color: colors.textSecondary }]}>No workouts logged on this day.</Text>
             ) : (
-              <>
-                <MetricCardItem
-                  title="Strength Score"
-                  value={strengthScoreValue}
-                  subtitle={strengthScoreSubtitle}
-                  icon={Dumbbell}
-                  onPress={() => setStrengthModalOpen(true)}
+              selectedSessions.map((session, index) => (
+                <LineRow
+                  key={session.id}
+                  left={session.completed ? <Check size={20} color={colors.done} /> : <Clock size={20} color={colors.warning} />}
+                  title={session.workout_name?.trim() || 'Workout'}
+                  detail={[session.completed ? 'Completed' : 'In progress', formatDuration(session.duration_minutes)]
+                    .filter(Boolean)
+                    .join(' · ')}
+                  onPress={() => navigation.navigate('SessionDetail', { sessionId: String(session.id) })}
+                  last={index === selectedSessions.length - 1}
                 />
-                <MetricCardItem
-                  title="Balance"
-                  value={balanceValue}
-                  subtitle={balanceSubtitle}
-                  icon={TrendingUp}
-                  onPress={() => setBalanceModalOpen(true)}
-                />
-                <MetricCardItem
-                  title="Weekly Progress"
-                  value={weeklyValue}
-                  subtitle={weeklySubtitle}
-                  icon={TREND_ICONS[metrics?.weekly_progress?.trend ?? 'same']}
-                  onPress={() => setWeeklyModalOpen(true)}
-                />
-              </>
+              ))
             )}
           </>
         )}
+
+        {progressTab === 'metrics' &&
+          (isMetricsLoading ? (
+            <View style={styles.loading}>
+              <SkeletonBox height={112} />
+              <SkeletonBox height={112} />
+              <SkeletonBox height={112} />
+            </View>
+          ) : (
+            <>
+              <MetricRow
+                title="Strength Score"
+                value={strengthScoreValue}
+                subtitle={strengthScoreSubtitle}
+                onPress={() => setStrengthModalOpen(true)}
+              />
+              <MetricRow
+                title="Balance"
+                value={balanceValue}
+                subtitle={balanceSubtitle}
+                onPress={() => setBalanceModalOpen(true)}
+              />
+              <MetricRow
+                title="Weekly Progress"
+                value={weeklyValue}
+                subtitle={weeklySubtitle}
+                onPress={() => setWeeklyModalOpen(true)}
+              />
+            </>
+          ))}
       </ScrollView>
 
       <StrengthScoreModal
@@ -459,6 +332,28 @@ export function ProgressScreen() {
         visible={isWeeklyModalOpen}
         onClose={() => setWeeklyModalOpen(false)}
       />
-    </SafeAreaView>
+    </Page>
   )
 }
+
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  content: { paddingHorizontal: SCREEN.paddingX, paddingBottom: SCREEN.paddingBottom },
+  tabs: { marginBottom: 12 },
+  // The arrows' own room goes past the page's edge, so they stand in line with it.
+  weekPicker: { flexDirection: 'row', alignItems: 'center', marginHorizontal: -10, marginBottom: 8 },
+  arrow: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  weekLabel: { ...TYPE.name, flex: 1, textAlign: 'center' },
+  days: { flexDirection: 'row' },
+  day: { flex: 1, alignItems: 'center', gap: 6 },
+  dayName: { fontSize: 13, lineHeight: 18 },
+  date: { width: 42, height: 42, borderRadius: 21, borderWidth: 2, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
+  dateText: { ...TYPE.name, fontWeight: '700' },
+  mark: { height: 18, alignItems: 'center', justifyContent: 'center' },
+  today: { width: 6, height: 6, borderRadius: 3 },
+  dayHeader: { marginBottom: 4 },
+  nothing: TYPE.body,
+  loading: { gap: 16, paddingTop: 12 },
+  metric: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 18, borderBottomWidth: 1 },
+  metricSub: { ...TYPE.second, marginTop: 2 },
+})

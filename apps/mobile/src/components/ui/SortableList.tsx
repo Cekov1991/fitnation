@@ -86,8 +86,6 @@ export function SortableList<T>({
           overDrag="vertical"
           activeItemScale={1.02}
           inactiveItemOpacity={1}
-          // Medium tap on lift and drop, light tick each time the order changes.
-          hapticsEnabled
           onDragStart={onDragStart}
           onDragEnd={({ data: reordered }) => onDragEnd(reordered)}
         />

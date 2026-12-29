@@ -1,13 +1,12 @@
 // The permission explainer shown before the OS prompt, from the launch check at
 // most once every 7 days (0013 R10–R12); the start chat asks in its own words
 // and starts the same clock. Showing it stamps `pushPromptLastShownAt`,
-// whatever the user picks. Styled like ConfirmDialog.
+// whatever the user picks. Looks like ConfirmDialog.
 import { useEffect, useState } from 'react'
-import { withAlpha } from '@fit-nation/shared'
-import { Modal, View, Text, Pressable, StyleSheet, Linking } from 'react-native'
-import { Bell } from 'lucide-react-native'
-import { useTheme } from '../../context/ThemeContext'
+import { Linking, StyleSheet, View } from 'react-native'
+import { STACK_GAP } from '../../constants/layout'
 import { Button } from './Button'
+import { SlideUpSheet } from './SlideUpSheet'
 import { grantPushPermission } from '../../lib/notifications'
 import {
   NOTIFICATIONS_OFF_IN_SETTINGS_COPY,
@@ -32,7 +31,6 @@ export function NotificationPermissionSheet({
   variant = 'ask',
   onClose,
 }: NotificationPermissionSheetProps) {
-  const { colors } = useTheme()
   const [busy, setBusy] = useState(false)
 
   // R12: the 7-day clock starts the moment the sheet appears, from any caller.
@@ -60,86 +58,19 @@ export function NotificationPermissionSheet({
   }
 
   return (
-    <Modal
+    <SlideUpSheet
       visible={visible}
-      transparent
-      animationType="fade"
-      onRequestClose={handleNotNow}
-      statusBarTranslucent
+      onClose={handleNotNow}
+      title="Stay on track"
+      titleSize="big"
+      message={variant === 'settings' ? DENIED_BODY : BODY}
     >
-      <Pressable style={[styles.backdrop, { backgroundColor: colors.scrim }]} onPress={handleNotNow}>
-        <Pressable
-          onPress={() => {}}
-          style={[styles.card, { backgroundColor: colors.bgSurface, borderColor: colors.border }]}
-        >
-          <View style={styles.headerSection}>
-            <View style={[styles.iconWrap, { backgroundColor: withAlpha(colors.primary, 0.094) }]}>
-              <Bell size={22} color={colors.primary} />
-            </View>
-            <Text style={[styles.title, { color: colors.textPrimary }]}>Stay on track</Text>
-            <Text style={[styles.message, { color: colors.textSecondary }]}>
-              {variant === 'settings' ? DENIED_BODY : BODY}
-            </Text>
-          </View>
-
-          <View style={styles.buttonsContainer}>
-            <Button
-              label={variant === 'settings' ? 'Open Settings' : 'Turn On'}
-              variant="primary"
-              size="md"
-              loading={busy}
-              onPress={handlePrimary}
-            />
-            <Button label="Not Now" variant="ghost" size="sm" disabled={busy} onPress={handleNotNow} />
-          </View>
-        </Pressable>
-      </Pressable>
-    </Modal>
+      <View style={styles.buttons}>
+        <Button label={variant === 'settings' ? 'Open Settings' : 'Turn On'} loading={busy} onPress={handlePrimary} />
+        <Button label="Not Now" variant="secondary" disabled={busy} onPress={handleNotNow} />
+      </View>
+    </SlideUpSheet>
   )
 }
 
-const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 32,
-  },
-  card: {
-    width: '100%',
-    maxWidth: 320,
-    borderRadius: 20,
-    borderWidth: 1,
-    overflow: 'hidden',
-    paddingBottom: 16,
-  },
-  headerSection: {
-    paddingHorizontal: 24,
-    paddingTop: 28,
-    paddingBottom: 20,
-    alignItems: 'center',
-    gap: 10,
-  },
-  iconWrap: {
-    width: 48,
-    height: 48,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 4,
-  },
-  title: {
-    fontSize: 17,
-    fontWeight: '700',
-    textAlign: 'center',
-  },
-  message: {
-    fontSize: 13,
-    lineHeight: 19,
-    textAlign: 'center',
-  },
-  buttonsContainer: {
-    paddingHorizontal: 16,
-    gap: 8,
-  },
-})
+const styles = StyleSheet.create({ buttons: { marginTop: 24, gap: STACK_GAP } })

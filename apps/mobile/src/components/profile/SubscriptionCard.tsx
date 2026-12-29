@@ -1,21 +1,11 @@
-import { Linking, Platform, StyleSheet, Text, View } from 'react-native'
-import { CreditCard, ExternalLink, Sparkles } from 'lucide-react-native'
-import { withAlpha } from '@fit-nation/shared'
-import { useTheme } from '../../context/ThemeContext'
-import { Card } from '../ui/Card'
-import { Button, BUTTON, useButtonContentColor } from '../ui/Button'
-import { RADIUS } from '../../constants/layout'
+import { Linking, Platform, StyleSheet, View } from 'react-native'
+import { ExternalLink } from 'lucide-react-native'
+import { STACK_GAP } from '../../constants/layout'
 import { Entitlement, useEntitlements } from '../../hooks/useEntitlements'
+import { Button, BUTTON, useButtonContentColor } from '../ui/Button'
+import { LineRow } from '../ui/LineRow'
+import { Pill } from '../ui/Pill'
 import { subscriptionCopy } from './subscriptionCopy'
-
-/**
- * The subscription block: what grants access today (a plan, Free Access, the
- * gym), when it renews or ends, and the way to act on it — the plans when
- * there is no access or the Signup Trial runs, the store's subscription page
- * for a paid plan. Reads entitlements itself; the screen says where "See
- * Plans" goes and whether managing belongs here.
- */
-export const SUBSCRIPTION_CARD = { tile: 36, icon: 18 } as const
 
 const STORE_SUBSCRIPTIONS_URL =
   Platform.OS === 'ios'
@@ -36,55 +26,37 @@ interface SubscriptionCardProps {
   manage?: boolean
 }
 
+/**
+ * The subscription block: what grants access today (a plan, Free Access, the
+ * gym), when it renews or ends, and the way to act on it — the plans when
+ * there is no access or the Signup Trial runs, the store's subscription page
+ * for a paid plan. Reads entitlements itself; the screen says where "See
+ * Plans" goes and whether managing belongs here.
+ */
 export function SubscriptionCard({ onSeePlans, manage = true }: SubscriptionCardProps) {
-  const { colors } = useTheme()
   const secondaryContent = useButtonContentColor('secondary')
   const { subscription, has } = useEntitlements()
-  const hasAccess = has(Entitlement.AppAccess)
-  const copy = subscriptionCopy(subscription, hasAccess)
-  const Icon = copy.isSponsored ? Sparkles : CreditCard
+  const copy = subscriptionCopy(subscription, has(Entitlement.AppAccess))
 
   return (
-    <Card style={[styles.card, { borderColor: colors.border }]}>
-      <View style={styles.row}>
-        <View style={[styles.tile, { backgroundColor: withAlpha(colors.primary, 0.1) }]}>
-          <Icon size={SUBSCRIPTION_CARD.icon} color={colors.primary} />
-        </View>
-        <View style={styles.text}>
-          <Text style={[styles.title, { color: colors.textPrimary }]}>{copy.title}</Text>
-          <Text style={[styles.summary, { color: colors.textMuted }]}>{copy.summary}</Text>
-        </View>
-      </View>
-
+    <View>
+      <LineRow
+        title={copy.title}
+        detail={copy.summary}
+        right={copy.offersPlans && onSeePlans ? <Pill label="See Plans" onPress={onSeePlans} /> : null}
+        last
+      />
       {manage && copy.manageable && (
         <Button
           variant="secondary"
-          size="sm"
           label="Manage Subscription"
-          iconRight={<ExternalLink size={BUTTON.sm.icon} color={secondaryContent} />}
+          iconRight={<ExternalLink size={BUTTON.md.icon} color={secondaryContent} />}
           onPress={() => Linking.openURL(STORE_SUBSCRIPTIONS_URL)}
-          style={styles.action}
+          style={styles.manage}
         />
       )}
-      {copy.offersPlans && onSeePlans && (
-        <Button size="sm" label="See Plans" onPress={onSeePlans} style={styles.action} />
-      )}
-    </Card>
+    </View>
   )
 }
 
-const styles = StyleSheet.create({
-  card: { paddingHorizontal: 16, paddingVertical: 12, borderWidth: 1 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  tile: {
-    width: SUBSCRIPTION_CARD.tile,
-    height: SUBSCRIPTION_CARD.tile,
-    borderRadius: RADIUS.control,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  text: { flex: 1, minWidth: 0 },
-  title: { fontSize: 16, fontWeight: '500' },
-  summary: { fontSize: 12, marginTop: 2 },
-  action: { marginTop: 12 },
-})
+const styles = StyleSheet.create({ manage: { marginTop: STACK_GAP } })

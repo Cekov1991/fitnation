@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { SessionExerciseDetail } from '@fit-nation/shared'
-import { landingIndex, scrollToShow, sideOf } from './sessionMoves'
+import { AHEAD_MAX, aheadOf, landingIndex, scrollToShow, sideOf } from './sessionMoves'
 
 const rows = (...ids: number[]) => ids.map((id) => ({ session_exercise: { id } })) as SessionExerciseDetail[]
 
@@ -17,6 +17,21 @@ describe('the side an exercise comes in from', () => {
   it('after a removal the following one comes from the right, the last one gives way to the left', () => {
     expect(sideOf({ rowId: 2, index: 1 }, { rowId: 3, index: 1 })).toBe(1)
     expect(sideOf({ rowId: 5, index: 4 }, { rowId: 4, index: 3 })).toBe(-1)
+  })
+})
+
+describe('the exercises drawn ahead', () => {
+  it('are where Next Exercise leads, and the nearest one besides', () => {
+    expect(aheadOf(7, 3, 4)).toEqual([4, 2])
+    expect(aheadOf(7, 1, 5)).toEqual([5, 2])
+    expect(aheadOf(7, 0, 1)).toEqual([1, 2])
+    expect(aheadOf(7, 6, null)).toEqual([5, 4])
+  })
+
+  it('stay inside the workout, and few', () => {
+    expect(aheadOf(1, 0, null)).toEqual([])
+    expect(aheadOf(2, 1, null)).toEqual([0])
+    expect(aheadOf(20, 9, 10)).toHaveLength(AHEAD_MAX)
   })
 })
 

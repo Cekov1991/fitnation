@@ -1,10 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
-import { View, Text, TouchableOpacity, Modal, TextInput, Keyboard, TouchableWithoutFeedback } from 'react-native'
-import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
-import { SafeAreaView } from 'react-native-safe-area-context'
-import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable'
-import * as Haptics from 'expo-haptics'
-import { Check, RefreshCw, X, Edit2, ArrowUpDown, GripVertical, Plus, Trash2 } from 'lucide-react-native'
+import { StyleSheet, Text, View } from 'react-native'
+import { Plus, RefreshCw, X } from 'lucide-react-native'
 import {
   useSession,
   useConfirmDraftSession,
@@ -16,22 +12,25 @@ import {
   useWeightUnit,
   suggestedWeight,
   targetLabels,
-  withAlpha,
   formatWeight,
 } from '@fit-nation/shared'
 import { useTheme } from '../../context/ThemeContext'
 import { showToast } from '../../lib/toast'
-import { SkeletonBox } from '../../components/ui/SkeletonBox'
+import { SCREEN, STACK_GAP } from '../../constants/layout'
+import { TYPE } from '../../constants/type'
+import { EditTargetsSheet, type ExerciseTargets } from '../../components/exercises/EditTargetsSheet'
+import { exerciseActions } from '../../components/exercises/exerciseActions'
+import { ExerciseSwipeRow, SWIPE_ROW_GAP, type OpenRows } from '../../components/exercises/ExerciseSwipeRow'
+import { ActionSheet } from '../../components/ui/ActionSheet'
+import { Button, BUTTON, useButtonContentColor } from '../../components/ui/Button'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { ErrorState } from '../../components/ui/ErrorState'
+import { Page } from '../../components/ui/Page'
+import { PageFooter } from '../../components/ui/PageFooter'
 import { ScreenHeader } from '../../components/ui/ScreenHeader'
 import { SectionLabel } from '../../components/ui/SectionLabel'
-import { Button, BUTTON, useButtonContentColor } from '../../components/ui/Button'
-import { RADIUS, SCREEN } from '../../constants/layout'
-import { SortableHandle, SortableItemSurface, SortableList } from '../../components/ui/SortableList'
-import type { SortableListRenderItemInfo } from '../../components/ui/SortableList'
-import { SwipeAction, SwipeHint } from '../../components/ui/SwipeAction'
-import { ExerciseRow, EXERCISE_ROW } from '../../components/exercises/ExerciseRow'
+import { SkeletonBox } from '../../components/ui/SkeletonBox'
+import { SortableList } from '../../components/ui/SortableList'
 import type { AppScreenProps } from '../../navigation/types'
 import type { SessionExerciseDetail, RegenerateWorkoutInput } from '@fit-nation/shared'
 
@@ -42,11 +41,10 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
   const { colors } = useTheme()
   const numericSessionId = Number(sessionId)
   const weightUnit = useWeightUnit()
-  const primaryContent = useButtonContentColor('primary')
   const secondaryContent = useButtonContentColor('secondary')
   const destructiveContent = useButtonContentColor('destructive')
 
-  const { data: draftSession, isLoading, isError, refetch } = useSession(numericSessionId)
+  const { data: draftSession, isLoading, refetch } = useSession(numericSessionId)
   const confirmDraft = useConfirmDraftSession()
   const regenerateDraft = useRegenerateDraftSession()
   const cancelSession = useCancelSession()
@@ -55,10 +53,12 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
   const reorderExercises = useReorderSessionExercises()
 
   const isDraggingRef = useRef(false)
-  const swipeableRefs = useRef<Map<string, { close: () => void }>>(new Map())
-  const [orderedExercises, setOrderedExercises] = useState<SessionExerciseDetail[]>([])
+  const openRows = useRef<OpenRows>(new Map())
 
   const exercisesFromSession: SessionExerciseDetail[] = (draftSession as any)?.exercises ?? []
+  // Null until the first look at them: an empty list would say "no exercises" for a moment.
+  const [ordered, setOrderedExercises] = useState<SessionExerciseDetail[] | null>(null)
+  const orderedExercises = ordered ?? exercisesFromSession
 
   useEffect(() => {
     if (!isDraggingRef.current) {
@@ -83,12 +83,9 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
   }
 
   const [selectedExercise, setSelectedExercise] = useState<SessionExerciseDetail | null>(null)
-  const [showEditModal, setShowEditModal] = useState(false)
-  const [editSets, setEditSets] = useState('3')
-  const [editMinReps, setEditMinReps] = useState('8')
-  const [editMaxReps, setEditMaxReps] = useState('12')
+  const [menuExercise, setMenuExercise] = useState<SessionExerciseDetail | null>(null)
   const [cancelVisible, setCancelVisible] = useState(false)
-  // Shown inside the edit modal rather than as a toast: the modal is a native
+  // Shown inside the edit sheet rather than as a toast: the sheet is a native
   // Modal, and a toast raised underneath one is invisible.
   const [editError, setEditError] = useState<string | null>(null)
 
@@ -135,14 +132,24 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
     }
   }
 
-  const openEditModal = (exerciseDetail: SessionExerciseDetail) => {
-    setSelectedExercise(exerciseDetail)
+  const openEdit = (exerciseDetail: SessionExerciseDetail) => {
     setEditError(null)
-    setEditSets(String(exerciseDetail.session_exercise.target_sets ?? 3))
-    setEditMinReps(String(exerciseDetail.session_exercise.min_target_reps ?? 8))
-    setEditMaxReps(String(exerciseDetail.session_exercise.max_target_reps ?? 12))
-    setShowEditModal(true)
+    setSelectedExercise(exerciseDetail)
   }
+
+  const openSwap = ({ session_exercise: se }: SessionExerciseDetail) =>
+    navigation.navigate('WorkoutPreviewExercisePicker', {
+      sessionId,
+      swapExerciseId: se.id,
+      swapMuscleGroupId: se.exercise?.muscle_groups?.find(m => m.is_primary)?.id.toString(),
+      swapping: {
+        exerciseId: se.exercise_id,
+        inWorkout: orderedExercises.map(row => row.session_exercise.exercise_id),
+      },
+    })
+
+  const openExercise = ({ session_exercise: se }: SessionExerciseDetail) =>
+    se.exercise && navigation.navigate('ExerciseDetail', { exerciseName: se.exercise.name })
 
   const handleSwipeRemove = async (exerciseDetail: SessionExerciseDetail) => {
     try {
@@ -150,14 +157,13 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
         sessionId: numericSessionId,
         exerciseId: exerciseDetail.session_exercise.id,
       })
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning)
     } catch (error) {
       console.error('Failed to remove exercise:', error)
       showToast("Couldn't remove that exercise.", 'error')
     }
   }
 
-  const handleSaveEdit = async () => {
+  const handleSaveEdit = async ({ sets, minReps, maxReps }: ExerciseTargets) => {
     if (!selectedExercise) return
     setEditError(null)
     try {
@@ -165,314 +171,148 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
         sessionId: numericSessionId,
         exerciseId: selectedExercise.session_exercise.id,
         data: {
-          target_sets: parseInt(editSets) || 0,
-          min_target_reps: parseInt(editMinReps) || 0,
-          max_target_reps: parseInt(editMaxReps) || 0,
+          target_sets: sets,
+          min_target_reps: minReps,
+          max_target_reps: maxReps,
         },
       })
-      setShowEditModal(false)
+      setSelectedExercise(null)
     } catch (error) {
       console.error('Failed to update exercise:', error)
-      // Deliberately leaves the modal open: the targets the user just typed are
-      // only held in this modal's state, so closing on a network blip would
-      // make them retype the lot. The error goes in the modal beside them.
+      // Deliberately leaves the sheet open: the targets the user just typed are
+      // only held in the sheet's state, so closing on a network blip would
+      // make them retype the lot. The error goes in the sheet beside them.
       setEditError("Couldn't update the exercise.")
     }
   }
 
   if (isLoading) {
     return (
-      <SafeAreaView className="flex-1" style={{ backgroundColor: colors.bgBase }}>
-        <View className="pt-6" style={{ paddingHorizontal: SCREEN.paddingX }}>
-          <SkeletonBox height={40} style={{ marginBottom: 16 }} />
-          <SkeletonBox height={100} style={{ marginBottom: 12 }} />
-          <SkeletonBox height={100} style={{ marginBottom: 12 }} />
-          <SkeletonBox height={100} />
+      <Page>
+        <View style={[styles.content, styles.loading]}>
+          <SkeletonBox height={60} />
+          <SkeletonBox height={56} />
+          <SkeletonBox height={56} />
+          <SkeletonBox height={56} />
         </View>
-      </SafeAreaView>
+      </Page>
     )
   }
 
-  if (isError || !draftSession) {
+  if (!draftSession) {
     return (
-      <SafeAreaView className="flex-1" style={{ backgroundColor: colors.bgBase }}>
-        <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: SCREEN.paddingX }}>
-          <View>
-            <ErrorState message="Session not found" />
-          </View>
-          <Button
-            label="Go Back"
-            variant="secondary"
-            size="sm"
-            onPress={() => navigation.goBack()}
-            style={{ alignSelf: 'center', marginTop: 16, minWidth: 160 }}
-          />
-        </View>
-      </SafeAreaView>
+      <Page>
+        <ErrorState what="your workout" onRetry={() => refetch()} />
+        <PageFooter>
+          <Button label="Go Back" variant="secondary" onPress={() => navigation.goBack()} />
+        </PageFooter>
+      </Page>
     )
   }
 
-  const listHeader = (
-    <>
-      {/* Header */}
-      <ScreenHeader title="Preview Workout" subtitle="Review and adjust your Fit Nation's Engine workout" />
-
-      {/* Rationale */}
-      {(draftSession as any).rationale && (
-        <View
-          className="p-4 rounded-xl border mb-6"
-          style={{
-            backgroundColor: withAlpha(colors.primary, 0.031),
-            borderColor: withAlpha(colors.primary, 0.125),
-          }}
-        >
-          <Text className="text-sm" style={{ color: colors.textPrimary }}>
-            {(draftSession as any).rationale}
-          </Text>
-        </View>
-      )}
-
-      <SectionLabel>{`Exercises (${orderedExercises.length})`}</SectionLabel>
-      {orderedExercises.length > 0 && <SwipeHint />}
-    </>
-  )
-
-  const listFooter = (
-    <>
-      <Button
-        variant="dashed"
-        label="Add Exercise"
-        icon={<Plus size={BUTTON.md.icon} color={colors.primary} />}
-        onPress={() => navigation.navigate('WorkoutPreviewExercisePicker', { sessionId })}
-        style={{ marginTop: 20 }}
-      />
-
-      {/* Action Buttons */}
-      <View className="gap-3 mt-6">
-        <Button
-          label="Start Workout"
-          variant="primary"
-          icon={<Check size={BUTTON.md.icon} color={primaryContent} />}
-          loading={confirmDraft.isPending}
-          onPress={handleConfirm}
-        />
-
-        <Button
-          label="Regenerate"
-          variant="secondary"
-          icon={<RefreshCw size={BUTTON.md.icon} color={secondaryContent} />}
-          loading={regenerateDraft.isPending}
-          onPress={handleRegenerate}
-        />
-
-        <Button
-          label="Cancel Workout"
-          variant="destructive"
-          icon={<X size={BUTTON.md.icon} color={destructiveContent} />}
-          loading={cancelSession.isPending}
-          onPress={handleCancel}
-        />
-      </View>
-    </>
-  )
+  const editing = selectedExercise?.session_exercise
 
   return (
-    <SafeAreaView className="flex-1" style={{ backgroundColor: colors.bgBase }}>
-        <SortableList
-          data={orderedExercises}
-          keyExtractor={(item) => String(item.session_exercise.id)}
-          contentContainerStyle={{ paddingHorizontal: SCREEN.paddingX, paddingBottom: SCREEN.paddingBottom }}
-          showsVerticalScrollIndicator={false}
-          rowGap={12}
-          onDragStart={() => {
-            isDraggingRef.current = true
-            swipeableRefs.current.forEach(ref => ref.close())
-          }}
-          onDragEnd={handleDragEnd}
-          ListHeaderComponent={listHeader}
-          ListFooterComponent={listFooter}
-          renderItem={({ item: exerciseDetail }: SortableListRenderItemInfo<SessionExerciseDetail>) => {
-            const se = exerciseDetail.session_exercise
-            const ex = se.exercise
-            if (!ex) return null
-            const labels = targetLabels(exerciseDetail)
-            const weight = suggestedWeight(exerciseDetail)
-            return (
-              <ReanimatedSwipeable
-                ref={(ref) => {
-                  const key = String(se.id)
-                  if (ref) swipeableRefs.current.set(key, ref)
-                  else swipeableRefs.current.delete(key)
-                }}
-                onSwipeableOpen={() => {
-                  const key = String(se.id)
-                  swipeableRefs.current.forEach((ref, k) => {
-                    if (k !== key) ref.close()
-                  })
-                }}
-                renderRightActions={() => (
-                  <View style={{ flexDirection: 'row', marginLeft: 8, gap: 8 }}>
-                    <SwipeAction
-                      icon={ArrowUpDown}
-                      label="Swap"
-                      onPress={() => {
-                        swipeableRefs.current.get(String(se.id))?.close()
-                        navigation.navigate('WorkoutPreviewExercisePicker', {
-                          sessionId,
-                          swapExerciseId: se.id,
-                          swapMuscleGroupId: ex.muscle_groups?.find(m => m.is_primary)?.id.toString(),
-                          swapping: {
-                            exerciseId: se.exercise_id,
-                            inWorkout: orderedExercises.map(row => row.session_exercise.exercise_id),
-                          },
-                        })
-                      }}
-                    />
-                    <SwipeAction
-                      icon={Edit2}
-                      label="Edit"
-                      onPress={() => {
-                        swipeableRefs.current.get(String(se.id))?.close()
-                        openEditModal(exerciseDetail)
-                      }}
-                    />
-                    <SwipeAction
-                      icon={Trash2}
-                      label="Remove"
-                      tone="destructive"
-                      onPress={() => {
-                        swipeableRefs.current.get(String(se.id))?.close()
-                        handleSwipeRemove(exerciseDetail)
-                      }}
-                    />
-                  </View>
-                )}
-                overshootRight={false}
-              >
-                <SortableItemSurface
-                  style={{ borderRadius: EXERCISE_ROW.radius, borderWidth: 1 }}
-                  backgroundColor={colors.bgSurface}
-                  activeBackgroundColor={colors.bgElevated}
-                  borderColor={withAlpha(colors.primary, 0)}
-                  activeBorderColor={withAlpha(colors.primary, 0.251)}
-                >
-                  <ExerciseRow
-                    surface="plain"
-                    name={ex.name}
-                    image={ex.image}
-                    onPressImage={() => navigation.navigate('ExerciseDetail', { exerciseName: ex.name })}
-                    meta={
-                      <>
-                        <Text style={{ color: colors.primary }}>{labels.sets}</Text>
-                        <Text style={{ color: colors.textMuted }}>{labels.perSet ? ' × ' : ' · '}</Text>
-                        <Text style={{ color: colors.primary }}>{labels.reps}</Text>
-                        {weight ? (
-                          <>
-                            <Text style={{ color: colors.textMuted }}> × </Text>
-                            <Text style={{ color: colors.primary }}>{formatWeight(weight)} {weightUnit}</Text>
-                          </>
-                        ) : null}
-                      </>
-                    }
-                    right={
-                      /* Drag handle — hold to lift the row; the list adds the haptics */
-                      <SortableHandle style={{ padding: 8 }}>
-                        <GripVertical size={20} color={colors.textMuted} />
-                      </SortableHandle>
-                    }
-                  />
-                </SortableItemSurface>
-              </ReanimatedSwipeable>
-            )
-          }}
-        />
+    <Page>
+      <SortableList
+        style={styles.fill}
+        data={orderedExercises}
+        keyExtractor={(item) => String(item.session_exercise.id)}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+        rowGap={SWIPE_ROW_GAP}
+        onDragStart={() => {
+          isDraggingRef.current = true
+          openRows.current.forEach((row) => row.close())
+        }}
+        onDragEnd={handleDragEnd}
+        ListHeaderComponent={
+          <>
+            <ScreenHeader title="Preview Workout" subtitle="Review and adjust your Fit Nation's Engine workout" />
+            {(draftSession as any).rationale && (
+              <Text style={[styles.rationale, { color: colors.textPrimary }]}>{(draftSession as any).rationale}</Text>
+            )}
+            <SectionLabel>{`Exercises (${orderedExercises.length})`}</SectionLabel>
+          </>
+        }
+        ListFooterComponent={
+          <>
+            <Button
+              variant="plain"
+              label="Add Exercise"
+              icon={<Plus size={BUTTON.md.icon} color={colors.primary} />}
+              onPress={() => navigation.navigate('WorkoutPreviewExercisePicker', { sessionId })}
+              style={styles.add}
+            />
+            <View style={styles.others}>
+              <Button
+                label="Regenerate"
+                variant="secondary"
+                icon={<RefreshCw size={BUTTON.md.icon} color={secondaryContent} />}
+                loading={regenerateDraft.isPending}
+                onPress={handleRegenerate}
+              />
+              <Button
+                label="Cancel Workout"
+                variant="destructive"
+                icon={<X size={BUTTON.md.icon} color={destructiveContent} />}
+                loading={cancelSession.isPending}
+                onPress={handleCancel}
+              />
+            </View>
+          </>
+        }
+        renderItem={({ item: exerciseDetail }) => {
+          const se = exerciseDetail.session_exercise
+          if (!se.exercise) return null
+          const labels = targetLabels(exerciseDetail)
+          const weight = suggestedWeight(exerciseDetail)
+          return (
+            <ExerciseSwipeRow
+              id={String(se.id)}
+              rows={openRows.current}
+              name={se.exercise.name}
+              image={se.exercise.image}
+              meta={`${labels.sets}${labels.perSet ? ' × ' : ' · '}${labels.reps}${weight ? ` × ${formatWeight(weight)} ${weightUnit}` : ''}`}
+              onOpenMenu={() => setMenuExercise(exerciseDetail)}
+              onOpenExercise={() => openExercise(exerciseDetail)}
+              onSwap={() => openSwap(exerciseDetail)}
+              onEdit={() => openEdit(exerciseDetail)}
+              onRemove={() => handleSwipeRemove(exerciseDetail)}
+            />
+          )
+        }}
+      />
 
-      {/* Edit Sets/Reps Modal */}
-      <Modal
-        visible={showEditModal}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setShowEditModal(false)}
-        statusBarTranslucent
-      >
-        <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
-        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-          <View style={{ flex: 1, justifyContent: 'center', backgroundColor: colors.scrim }}>
-            <TouchableWithoutFeedback onPress={() => {}}>
-              <View style={{ backgroundColor: colors.bgSurface, borderRadius: RADIUS.card, width: '90%', alignSelf: 'center'}}>
-                  <SafeAreaView edges={['bottom']} style={{ padding: 24 }}>
-                    <Text className="text-lg font-bold mb-1" style={{ color: colors.textPrimary }}>
-                      Edit Exercise
-                    </Text>
-                    <Text className="text-sm mb-6" style={{ color: colors.textSecondary }}>
-                      {selectedExercise?.session_exercise.exercise?.name}
-                    </Text>
-                    <View className="flex-row gap-3 mb-6">
-                      <View style={{ flex: 1 }}>
-                        <SectionLabel tone="muted" style={{ marginBottom: 6 }}>Sets</SectionLabel>
-                        <TextInput
-                          value={editSets}
-                          onChangeText={setEditSets}
-                          keyboardType="number-pad"
-                          style={{ backgroundColor: colors.bgElevated, borderRadius: 12, padding: 12, fontSize: 18, fontWeight: '700', color: colors.textPrimary, textAlign: 'center' }}
-                        />
-                      </View>
-                      <View style={{ flex: 1 }}>
-                        <SectionLabel tone="muted" style={{ marginBottom: 6 }}>Min Reps</SectionLabel>
-                        <TextInput
-                          value={editMinReps}
-                          onChangeText={setEditMinReps}
-                          keyboardType="number-pad"
-                          style={{ backgroundColor: colors.bgElevated, borderRadius: 12, padding: 12, fontSize: 18, fontWeight: '700', color: colors.textPrimary, textAlign: 'center' }}
-                        />
-                      </View>
-                      <View style={{ flex: 1 }}>
-                        <SectionLabel tone="muted" style={{ marginBottom: 6 }}>Max Reps</SectionLabel>
-                        <TextInput
-                          value={editMaxReps}
-                          onChangeText={setEditMaxReps}
-                          keyboardType="number-pad"
-                          style={{ backgroundColor: colors.bgElevated, borderRadius: 12, padding: 12, fontSize: 18, fontWeight: '700', color: colors.textPrimary, textAlign: 'center' }}
-                        />
-                      </View>
-                    </View>
-                    {editError && (
-                      <Text
-                        style={{
-                          color: colors.error,
-                          fontSize: 13,
-                          fontWeight: '600',
-                          textAlign: 'center',
-                          marginBottom: 12,
-                        }}
-                      >
-                        {editError}
-                      </Text>
-                    )}
-                    <View className="flex-row gap-3">
-                      <Button
-                        label="Cancel"
-                        variant="secondary"
-                        size="sm"
-                        onPress={() => setShowEditModal(false)}
-                        style={{ flex: 1 }}
-                      />
-                      <Button
-                        label="Save"
-                        variant="primary"
-                        size="sm"
-                        loading={updateExercise.isPending}
-                        onPress={handleSaveEdit}
-                        style={{ flex: 1 }}
-                      />
-                    </View>
-                  </SafeAreaView>
-                </View>
-            </TouchableWithoutFeedback>
-          </View>
-        </TouchableWithoutFeedback>
-        </KeyboardAvoidingView>
-      </Modal>
+      <PageFooter>
+        <Button label="Start Workout" loading={confirmDraft.isPending} onPress={handleConfirm} />
+      </PageFooter>
+
+      <ActionSheet
+        visible={!!menuExercise}
+        onClose={() => setMenuExercise(null)}
+        title={menuExercise?.session_exercise.exercise?.name}
+        actions={
+          menuExercise
+            ? exerciseActions({
+                onView: () => openExercise(menuExercise),
+                onEdit: () => openEdit(menuExercise),
+                onSwap: () => openSwap(menuExercise),
+                onRemove: () => handleSwipeRemove(menuExercise),
+              })
+            : []
+        }
+      />
+
+      <EditTargetsSheet
+        visible={!!editing}
+        name={editing?.exercise?.name ?? ''}
+        targets={{ sets: editing?.target_sets ?? 3, minReps: editing?.min_target_reps ?? 8, maxReps: editing?.max_target_reps ?? 12 }}
+        saving={updateExercise.isPending}
+        error={editError}
+        onSave={handleSaveEdit}
+        onClose={() => setSelectedExercise(null)}
+      />
 
       <ConfirmDialog
         visible={cancelVisible}
@@ -484,6 +324,15 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
         destructive
         onConfirm={performCancel}
       />
-    </SafeAreaView>
+    </Page>
   )
 }
+
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  content: { paddingHorizontal: SCREEN.paddingX, paddingBottom: SCREEN.paddingBottom },
+  loading: { gap: STACK_GAP, paddingTop: SCREEN.paddingTop },
+  rationale: { ...TYPE.body, marginBottom: 20 },
+  add: { marginTop: 6 },
+  others: { gap: STACK_GAP, marginTop: 14 },
+})

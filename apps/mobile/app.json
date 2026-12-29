@@ -6,9 +6,9 @@
     "version": "1.0.15",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
     "newArchEnabled": true,
-    "backgroundColor": "#F2F2F2",
+    "backgroundColor": "#0A0A0A",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.fitnation.app",
@@ -46,10 +46,10 @@
           "image": "./assets/splash-blank.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#F2F2F2",
+          "backgroundColor": "#0A0A0A",
           "dark": {
             "image": "./assets/splash-blank.png",
-            "backgroundColor": "#091B30"
+            "backgroundColor": "#0A0A0A"
           }
         }
       ],
@@ -84,7 +84,8 @@
       ],
       "./plugins/withGradleJvmArgs.js",
       "./plugins/withOptionalFeatures.js",
-      "./plugins/withCameraIntentQuery.js"
+      "./plugins/withCameraIntentQuery.js",
+      "./plugins/withDarkFromStart.js"
     ],
     "extra": {
       "apiUrl": "$EXPO_PUBLIC_API_URL",

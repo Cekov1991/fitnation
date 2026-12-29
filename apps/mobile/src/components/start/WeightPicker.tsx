@@ -6,12 +6,11 @@ import { Minus, Plus, type LucideIcon } from 'lucide-react-native'
 import { UNIT_OPTIONS, weightUnitLabel, withAlpha } from '@fit-nation/shared'
 import type { UnitSystem } from '@fit-nation/shared'
 import { RADIUS, SCREEN } from '../../constants/layout'
+import { SHORT_PHONE } from '../../constants/type'
 import { useTheme } from '../../context/ThemeContext'
-import { tick } from '../../lib/haptics'
 import { SCALE_BLOCK, clampWeight, openingWeight, sameSpot, weightScale } from '../../screens/Onboarding/weightScale'
 import { Button } from '../ui/Button'
 import { spotOf, type Spot } from './AnswerPill'
-import { START } from './tokens'
 
 export const WEIGHT_PICKER = {
   /** The number: a fifth of the screen wide, within reason; smaller on a short phone. */
@@ -23,8 +22,6 @@ export const WEIGHT_PICKER = {
   tenHeight: 36,
   height: 66,
   pointer: { width: 4, height: 50 },
-  /** Every so many marks the phone ticks. */
-  tickEvery: 5,
 } as const
 
 interface WeightPickerProps {
@@ -46,18 +43,16 @@ export function WeightPicker({ weight, unit: startUnit, onNext, onSkip }: Weight
   const number = useRef<View>(null)
   const skip = useRef<View>(null)
   const { number: size } = WEIGHT_PICKER
-  const fontSize = height < START.shortPhone ? size.short : Math.min(size.max, width * size.share)
+  const fontSize = height < SHORT_PHONE ? size.short : Math.min(size.max, width * size.share)
 
   function step(by: 1 | -1) {
     const next = clampWeight(value + by, unit)
-    tick()
     setValue(next)
     ruler.current?.moveTo(next)
   }
 
   function switchTo(next: UnitSystem) {
     if (next === unit) return
-    tick()
     const spot = sameSpot(value, unit, next)
     setValue(spot)
     setOpensAt(spot)
@@ -162,7 +157,6 @@ const Ruler = memo(function Ruler({ ref, unit, opensAt, width, onChange }: Ruler
     if (weight === at.current) return
     at.current = weight
     onChange(weight)
-    if (weight % WEIGHT_PICKER.tickEvery === 0) tick()
   }
 
   const solid = colors.bgBase

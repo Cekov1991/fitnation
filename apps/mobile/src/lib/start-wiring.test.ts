@@ -31,9 +31,16 @@ describe('the start chat is wired in', () => {
     expect(read('context/AuthContext.tsx')).toMatch(/if \(nextUser\?\.onboarding_completed_at\) void clearStartAnswers\(\)/)
   })
 
-  it('Start Workout stands above the exercise list', () => {
-    const card = read('components/ui/WorkoutCard.tsx')
-    expect(card.indexOf('{showStartButton && (')).toBeGreaterThan(0)
-    expect(card.indexOf('{showStartButton && (')).toBeLessThan(card.indexOf('Workout plan</SectionLabel>'))
+  it('Start Workout is always on the screen: it stands under what scrolls, not in it', () => {
+    const home = read('screens/placeholders/DashboardScreen.tsx')
+    expect(home.match(/label="Start Workout"/g)).toHaveLength(1)
+    expect(home.indexOf('label="Start Workout"')).toBeGreaterThan(home.indexOf('</ScrollView>'))
+  })
+
+  it('home shows the way to Nutrition only behind the server flag', () => {
+    const home = read('screens/placeholders/DashboardScreen.tsx')
+    expect(home).toMatch(/onNutrition=\{showsNutrition\(profileData\) \? \(\) => navigation\.navigate\('Nutrition'\) : undefined\}/)
+    expect(home.match(/'Nutrition'/g)).toHaveLength(1)
+    expect(read('components/home/HomeHeader.tsx')).toMatch(/\{onNutrition && \(/)
   })
 })

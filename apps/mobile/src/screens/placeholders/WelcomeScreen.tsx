@@ -1,7 +1,6 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Image } from 'expo-image'
-import { DarkScene } from '../../components/start/DarkScene'
 import { Say } from '../../components/start/Say'
 import { Button } from '../../components/ui/Button'
 import { SCREEN } from '../../constants/layout'
@@ -13,15 +12,7 @@ import type { AuthScreenProps } from '../../navigation/types'
  * into the start chat. People who have signed in here before skip it
  * (AuthNavigator).
  */
-export function WelcomeScreen(props: AuthScreenProps<'Welcome'>) {
-  return (
-    <DarkScene>
-      <Welcome {...props} />
-    </DarkScene>
-  )
-}
-
-function Welcome({ navigation }: AuthScreenProps<'Welcome'>) {
+export function WelcomeScreen({ navigation }: AuthScreenProps<'Welcome'>) {
   const { colors } = useTheme()
   const insets = useSafeAreaInsets()
 

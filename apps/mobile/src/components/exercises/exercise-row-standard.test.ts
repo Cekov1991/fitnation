@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
  * The rule: outside `ExerciseRow.tsx`, no file renders an <Image> whose source
  * is an exercise thumbnail — a `uri` ending in `.image` or `.imageUrl`. Cover
  * images (`.cover_image`), muscle-group diagrams, partner logos and the live
- * session's tab strip have other field names and are not exercise rows.
+ * session's big photo have other field names and are not exercise rows.
  *
  * The two detail screens are allowed: their picture is a full-width hero, not
  * a row. Anything else that needs an exercise thumbnail renders <ExerciseRow>.
@@ -28,8 +28,10 @@ const MOBILE_SRC = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 const ALLOWED = new Set([
   'components/exercises/ExerciseRow.tsx',
-  'screens/placeholders/ExerciseDetailScreen.tsx',
-  'screens/placeholders/WorkoutSessionExerciseDetailScreen.tsx',
+  // The strip of small photos in the live session: a picture to tap, no row.
+  'components/workout-session/ExerciseNavTabs.tsx',
+  // The exercise's own page: its photo stands at the top, large.
+  'components/exercises/ExercisePage.tsx',
 ]);
 
 /** An <Image> tag's `source={{ uri: <expr> }}`, captured expression. */

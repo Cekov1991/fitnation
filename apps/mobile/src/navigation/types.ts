@@ -2,6 +2,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs'
 import type { NavigatorScreenParams } from '@react-navigation/native'
 import type { NewPrResource, RegenerateWorkoutInput } from '@fit-nation/shared'
+import type { ExerciseTab } from '../components/exercises/exerciseTabs'
 import type { ProfileSectionKey } from '../components/profile/profileSections'
 
 // Auth stack
@@ -42,7 +43,7 @@ export type AppStackParamList = {
   SubscriptionPlans: undefined
   WorkoutSession: { sessionId: string }
   WorkoutSummary: { sessionId: string; newPrs?: NewPrResource[] }
-  WorkoutSessionExerciseDetail: { sessionId: string; exerciseId: number }
+  WorkoutSessionExerciseDetail: { sessionId: string; exerciseId: number; tab: ExerciseTab }
   GenerateWorkout: undefined
   WorkoutPreview: { sessionId: string; generationParams?: RegenerateWorkoutInput }
   WorkoutPreviewExercisePicker: { sessionId: string; swapExerciseId?: number; swapMuscleGroupId?: string; swapping?: SwappedOut }

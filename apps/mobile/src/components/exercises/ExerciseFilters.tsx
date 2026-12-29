@@ -1,6 +1,8 @@
 import { useMemo } from 'react'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import type { EquipmentTypeResource, MuscleGroupResource } from '@fit-nation/shared'
+import { SCREEN } from '../../constants/layout'
+import { TYPE } from '../../constants/type'
 import { useTheme } from '../../context/ThemeContext'
 import {
   NO_FILTERS,
@@ -8,6 +10,7 @@ import {
   exerciseCountLabel,
   type ExerciseFilterState,
 } from '../../lib/exerciseFilters'
+import { PILL } from '../ui/Pill'
 import { FilterSelect } from './FilterSelect'
 
 interface ExerciseFiltersProps {
@@ -21,7 +24,7 @@ interface ExerciseFiltersProps {
 
 /**
  * The filter block under the search bar on every exercise list: the Muscle and
- * Equipment dropdowns side by side, then the result count on the left and, while
+ * Equipment pills side by side, then the result count on the left and, while
  * a dropdown is set, "Clear filter" on the right. The options are the full
  * taxonomy, so a muscle preselected by a swap shows even before the list loads.
  */
@@ -67,7 +70,7 @@ export function ExerciseFilters({ muscleGroups, equipmentTypes, filters, onChang
           <TouchableOpacity
             onPress={() => onChange(NO_FILTERS)}
             activeOpacity={0.7}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            hitSlop={14}
             accessibilityRole="button"
           >
             <Text style={[styles.clear, { color: colors.primary }]}>
@@ -81,16 +84,15 @@ export function ExerciseFilters({ muscleGroups, equipmentTypes, filters, onChang
 }
 
 const styles = StyleSheet.create({
-  wrap: { paddingHorizontal: 16, paddingBottom: 6 },
-  row: { flexDirection: 'row', gap: 10 },
+  wrap: { paddingHorizontal: SCREEN.paddingX, paddingBottom: 8 },
+  row: { flexDirection: 'row', gap: PILL.gap },
   summaryRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     minHeight: 20,
-    marginTop: 10,
-    paddingHorizontal: 2,
+    marginTop: 12,
   },
-  count: { fontSize: 13, fontWeight: '500' },
-  clear: { fontSize: 13, fontWeight: '600' },
+  count: TYPE.second,
+  clear: { fontSize: 14, fontWeight: '600' },
 })

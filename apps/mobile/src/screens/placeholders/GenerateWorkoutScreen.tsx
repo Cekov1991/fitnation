@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { View, Text, ScrollView, TouchableOpacity } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { ScrollView, StyleSheet, Text, View } from 'react-native'
 import { Sparkles } from 'lucide-react-native'
 import {
   DEFAULT_TRAINING_STYLES,
@@ -8,14 +7,17 @@ import {
   useGenerateDraftSession,
   useProfile,
   selectableEquipment,
-  withAlpha,
   WORKOUT_DURATION_OPTIONS,
 } from '@fit-nation/shared'
-import type { EquipmentTypeResource } from '@fit-nation/shared'
 import { useTheme } from '../../context/ThemeContext'
 import { SCREEN } from '../../constants/layout'
-import { ScreenHeader } from '../../components/ui/ScreenHeader'
+import { TYPE } from '../../constants/type'
+import { Key } from '../../components/ui/Big'
 import { Button, BUTTON, useButtonContentColor } from '../../components/ui/Button'
+import { Page } from '../../components/ui/Page'
+import { PageFooter } from '../../components/ui/PageFooter'
+import { PillRow } from '../../components/ui/PillRow'
+import { PageTitle, ScreenBar } from '../../components/ui/ScreenHeader'
 import { SectionLabel } from '../../components/ui/SectionLabel'
 import type { AppScreenProps } from '../../navigation/types'
 
@@ -96,126 +98,66 @@ export function GenerateWorkoutScreen({ navigation }: Props) {
   }
 
   return (
-    <SafeAreaView className="flex-1" style={{ backgroundColor: colors.bgBase }}>
-      <ScrollView
-        className="flex-1"
-        contentContainerStyle={{ paddingHorizontal: SCREEN.paddingX, paddingBottom: SCREEN.paddingBottom }}
-        showsVerticalScrollIndicator={false}
-      >
-        <ScreenHeader
-          title="Smart Workout"
+    <Page>
+      <View style={styles.bar}>
+        <ScreenBar onBack={() => navigation.goBack()} />
+      </View>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <PageTitle
+          title={
+            <>
+              <Key>Smart</Key> Workout
+            </>
+          }
           subtitle="Powered by Fit Nation's Engine"
-          onBack={() => navigation.goBack()}
-          right={<Sparkles size={24} color={colors.primary} />}
         />
 
-        {/* Quick Select / Presets */}
-        <View className="mb-8">
+        <View style={styles.part}>
           <SectionLabel>Quick Select</SectionLabel>
-          <View className="flex-row flex-wrap gap-3">
-            {PRESETS.map(preset => {
-              const isSelected = selectedPreset === preset.key
-              return (
-                <TouchableOpacity
-                  key={preset.key}
-                  onPress={() => setSelectedPreset(isSelected ? null : preset.key)}
-                  className="rounded-xl border-2"
-                  style={{
-                    paddingHorizontal: 16,
-                    paddingVertical: 14,
-                    flexBasis: '47%',
-                    backgroundColor: isSelected ? withAlpha(colors.primary, 0.082) : colors.bgSurface,
-                    borderColor: isSelected ? colors.primary : withAlpha(colors.textMuted, 0.251),
-                  }}
-                  activeOpacity={0.7}
-                >
-                  <Text
-                    className="text-sm font-bold text-center"
-                    style={{ color: isSelected ? colors.primary : colors.textPrimary }}
-                  >
-                    {preset.name}
-                  </Text>
-                </TouchableOpacity>
-              )
-            })}
-          </View>
-          {!selectedPreset && (
-            <Text className="text-xs mt-2" style={{ color: colors.textMuted }}>
-              Select a workout type or leave empty for full body
-            </Text>
-          )}
+          <PillRow
+            options={PRESETS.map((preset) => ({ value: preset.key, label: preset.name }))}
+            selected={selectedPreset}
+            onSelect={(key) => setSelectedPreset(selectedPreset === key ? null : key)}
+          />
+          {/* Keeps its place, so that a choice doesn't move what stands under it */}
+          <Text style={[styles.hint, { color: colors.textSecondary, opacity: selectedPreset ? 0 : 1 }]}>
+            Select a workout type or leave empty for full body
+          </Text>
         </View>
 
-        {/* Duration */}
-        <View className="mb-8">
+        <View style={styles.part}>
           <SectionLabel>Duration</SectionLabel>
-          <View className="flex-row flex-wrap gap-2">
-            {DURATION_OPTIONS.map(opt => {
-              const isSelected = selectedDuration === opt.value
-              return (
-                <TouchableOpacity
-                  key={opt.value}
-                  onPress={() => setSelectedDuration(opt.value)}
-                  className="px-4 py-2 rounded-full border"
-                  style={{
-                    backgroundColor: isSelected ? colors.primary : colors.bgSurface,
-                    borderColor: isSelected ? colors.primary : withAlpha(colors.textMuted, 0.251),
-                  }}
-                  activeOpacity={0.7}
-                >
-                  <Text
-                    className="text-sm font-medium"
-                    style={{ color: isSelected ? colors.textButton : colors.textPrimary }}
-                  >
-                    {opt.label}
-                  </Text>
-                </TouchableOpacity>
-              )
-            })}
-          </View>
+          <PillRow options={DURATION_OPTIONS} selected={selectedDuration} onSelect={setSelectedDuration} />
         </View>
 
-        {/* Equipment */}
         {equipmentTypes.length > 0 && (
-          <View className="mb-8">
+          <View style={styles.part}>
             <SectionLabel>Equipment</SectionLabel>
-            <View className="flex-row flex-wrap gap-2">
-              {equipmentTypes.map((eq: EquipmentTypeResource) => {
-                const isSelected = selectedEquipment.includes(eq.code)
-                return (
-                  <TouchableOpacity
-                    key={eq.code}
-                    onPress={() => toggleEquipment(eq.code)}
-                    className="px-3 py-2 rounded-xl border"
-                    style={{
-                      backgroundColor: isSelected ? colors.primary : colors.bgSurface,
-                      borderColor: isSelected ? colors.primary : withAlpha(colors.textMuted, 0.251),
-                    }}
-                    activeOpacity={0.7}
-                  >
-                    <Text
-                      className="text-xs font-medium"
-                      style={{ color: isSelected ? colors.textButton : colors.textPrimary }}
-                    >
-                      {eq.name}
-                    </Text>
-                  </TouchableOpacity>
-                )
-              })}
-            </View>
+            <PillRow
+              multi
+              options={equipmentTypes.map((equipment) => ({ value: equipment.code, label: equipment.name }))}
+              selected={selectedEquipment}
+              onSelect={toggleEquipment}
+            />
           </View>
         )}
-
-        {/* Generate Button */}
+      </ScrollView>
+      <PageFooter>
         <Button
           label="Generate Workout"
-          variant="primary"
           icon={<Sparkles size={BUTTON.md.icon} color={generateContentColor} />}
           loading={generateDraft.isPending}
           disabled={generateDraft.isPending}
           onPress={handleGenerate}
         />
-      </ScrollView>
-    </SafeAreaView>
+      </PageFooter>
+    </Page>
   )
 }
+
+const styles = StyleSheet.create({
+  bar: { paddingHorizontal: SCREEN.paddingX },
+  content: { paddingHorizontal: SCREEN.paddingX, paddingBottom: SCREEN.paddingBottom },
+  part: { marginTop: 10, marginBottom: 14 },
+  hint: { ...TYPE.second, marginTop: 10 },
+})

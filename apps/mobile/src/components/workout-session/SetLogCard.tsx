@@ -1,39 +1,27 @@
 import { useRef } from 'react'
-import { View, Text, TouchableOpacity } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
 import type { TextInput } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
-import { Timer, MoreVertical, Info, History, Sparkles, TrendingDown, TrendingUp } from 'lucide-react-native'
-import type { LucideIcon } from 'lucide-react-native'
+import { MoreVertical, Timer } from 'lucide-react-native'
+import type { WeightUnit } from '@fit-nation/shared'
+import { firstWeightHelp, formatWeight, sanitizeDecimalText } from '@fit-nation/shared'
+import { TYPE } from '../../constants/type'
 import { useTheme } from '../../context/ThemeContext'
 import { useStableCallback } from '../../hooks/useStableCallback'
 import { Button } from '../ui/Button'
-import type { WeightUnit } from '@fit-nation/shared'
-import { withAlpha, firstWeightHelp, formatWeight, sanitizeDecimalText } from '@fit-nation/shared'
+import { RoundButton } from '../ui/RoundButton'
 import { draftWeight } from './draftWeight'
+import { SetBox, SetDot } from './SetBox'
 import { setLogHints } from './setLogHints'
 import type { WeightBadge } from './setLogHints'
 import { StepperField, DEFAULT_WEIGHT_STEP } from './StepperField'
 
 /**
- * PROTOTYPE (variant D of the logging-screen prototype): the weight/reps
- * keyboard inputs are replaced by − / + steppers so a set is logged without
- * typing, and the ⓘ button opens the exercise-info sheet that now holds the
- * reference blocks. The hint row is collapsed to one line under the controls.
+ * The open set: weight and reps with − / + (a tap on the number types it), and
+ * Log Set. Where the weight comes from stands over the sets (WhyLine). It is as tall for every set of an exercise, because it glides from
+ * one to the next and what stands under it stays where it is: a badge, a
+ * "Last …" that only some sets have, never adds a line.
  */
-export const SET_LOG_HINT = { text: 12, icon: 12, chipRadius: 8, chipPaddingX: 8, chipPaddingY: 4, gap: 10, rowGap: 4 } as const
-
-/**
- * Room for the badge beside "Weight" and for the "Last …" chip, also in a set
- * that has none: the card is as tall for every set, because it glides from one
- * to the next and what stands under it stays where it is.
- */
-const ROOM = { badge: 20, chip: 25 } as const
-
-const WEIGHT_BADGE: Record<WeightBadge, { label: string; Icon: LucideIcon }> = {
-  estimated: { label: 'Estimated', Icon: Sparkles },
-  raised: { label: 'Raised', Icon: TrendingUp },
-  lowered: { label: 'Lowered', Icon: TrendingDown },
-}
+const WEIGHT_BADGE: Record<WeightBadge, string> = { estimated: 'Estimated', raised: 'Raised', lowered: 'Lowered' }
 
 interface SetLogCardProps {
   setNumber: number
@@ -46,10 +34,6 @@ interface SetLogCardProps {
   onStartTimer?: () => void
   /** When provided, shows a ⋯ menu on the active set (used to remove the last set). */
   onOpenMenu?: () => void
-  /** Opens the exercise-info sheet (last session, best set, progression). */
-  onOpenInfo?: () => void
-  /** True while the progression banner in the sheet still wants an answer. */
-  infoAttention?: boolean
   /** Null when there is no weight to suggest: the card then asks for one, and does not log without it. */
   defaultWeight: number | null
   /** Nothing to go on for this exercise: the card helps with the weight, all the first time through. */
@@ -62,8 +46,6 @@ interface SetLogCardProps {
   goalMaxReps: number
   /** Where the suggested weight comes from; null shows no badge. */
   weightBadge?: WeightBadge | null
-  /** There was a last time, so some set of this exercise says "Last …". */
-  roomForLast?: boolean
   /** Last session's set in this slot, for the "last time" line. */
   previousWeight?: number | null
   previousReps?: number | null
@@ -84,8 +66,6 @@ export function SetLogCard({
   onLog,
   onStartTimer,
   onOpenMenu,
-  onOpenInfo,
-  infoAttention = false,
   defaultWeight,
   choosesWeight = false,
   defaultReps,
@@ -94,7 +74,6 @@ export function SetLogCard({
   goalMinReps,
   goalMaxReps,
   weightBadge = null,
-  roomForLast = false,
   previousWeight,
   previousReps,
   totalRepsTarget,
@@ -137,200 +116,44 @@ export function SetLogCard({
     previousReps,
   })
 
-  // The "Last …" chip, identical under either column.
-  const renderHintChip = (label: string) => (
-    <View
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 4,
-        paddingHorizontal: SET_LOG_HINT.chipPaddingX,
-        paddingVertical: SET_LOG_HINT.chipPaddingY,
-        borderRadius: SET_LOG_HINT.chipRadius,
-        backgroundColor: colors.imageScrim,
-      }}
-    >
-      <History size={SET_LOG_HINT.icon} color={colors.textButton} strokeWidth={2.5} />
-      <Text style={{ fontSize: SET_LOG_HINT.text, fontWeight: '700', color: colors.textButton }}>{label}</Text>
-    </View>
-  )
-
   return (
-    <LinearGradient
-      colors={[colors.primary, colors.secondary]}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={{
-        borderRadius: 24,
-        padding: 20,
-        shadowColor: colors.primary,
-        shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.25,
-        shadowRadius: 20,
-        elevation: 8,
-      }}
+    <SetBox
+      title={`Set ${setNumber}`}
+      note={hints.weight?.last ?? hints.reps.last}
+      actions={onOpenMenu && <SetDot icon={MoreVertical} label="Set Options" onPress={onOpenMenu} />}
     >
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          marginBottom: 16,
-        }}
-      >
-        <Text
-          style={{
-            fontSize: 13,
-            fontWeight: '700',
-            color: withAlpha(colors.textButton, 0.902),
-          }}
-        >
-          Set {setNumber}
-        </Text>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          {onOpenInfo && (
-            <TouchableOpacity
-              onPress={onOpenInfo}
-              activeOpacity={0.7}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              style={{
-                width: 28,
-                height: 28,
-                borderRadius: 14,
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: withAlpha(colors.textButton, 0.18),
-              }}
-            >
-              <Info size={16} color={colors.textButton} />
-              {infoAttention && (
-                <View
-                  style={{
-                    position: 'absolute',
-                    top: -2,
-                    right: -2,
-                    width: 10,
-                    height: 10,
-                    borderRadius: 5,
-                    backgroundColor: colors.warning,
-                  }}
-                />
-              )}
-            </TouchableOpacity>
-          )}
-          {onOpenMenu && (
-            <TouchableOpacity
-              onPress={onOpenMenu}
-              activeOpacity={0.7}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              style={{
-                width: 28,
-                height: 28,
-                borderRadius: 14,
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: withAlpha(colors.textButton, 0.18),
-              }}
-            >
-              <MoreVertical size={16} color={colors.textButton} />
-            </TouchableOpacity>
-          )}
-        </View>
-      </View>
-
-      <View style={{ flexDirection: 'row', gap: 14 }}>
-        {allowWeightLogging && (
-          <View style={{ flex: 1 }}>
-            <View
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                minHeight: ROOM.badge,
-                marginBottom: 8,
-              }}
-            >
-              <Text style={{ fontSize: 11, fontWeight: '600', color: withAlpha(colors.textButton, 0.902) }}>
-                Weight · ±{formatWeight(step)}
-              </Text>
-              {weightBadge && (() => {
-                const { label, Icon } = WEIGHT_BADGE[weightBadge]
-                return (
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 3,
-                      paddingHorizontal: 6,
-                      paddingVertical: 2,
-                      borderRadius: SET_LOG_HINT.chipRadius,
-                      backgroundColor: withAlpha(colors.textButton, 0.18),
-                    }}
-                  >
-                    <Icon size={11} color={colors.textButton} strokeWidth={2.5} />
-                    <Text style={{ fontSize: 11, fontWeight: '700', color: colors.textButton }}>{label}</Text>
-                  </View>
-                )
-              })()}
-            </View>
-            <StepperField
-              value={weight}
-              onChangeText={typeWeight}
-              onStep={bumpWeight}
-              unit={weightUnit}
-              keyboardType="decimal-pad"
-              inputRef={weightInput}
-              placeholder={defaultWeight == null ? '--' : formatWeight(defaultWeight)}
-            />
-            {hints.weight?.last && (
-              <View style={{ flexDirection: 'row', marginTop: 8 }}>{renderHintChip(hints.weight.last)}</View>
-            )}
-          </View>
-        )}
-
-        <View style={{ flex: 1 }}>
-          <View style={{ justifyContent: 'center', minHeight: allowWeightLogging ? ROOM.badge : undefined, marginBottom: 8 }}>
-            <Text style={{ fontSize: 11, fontWeight: '600', color: withAlpha(colors.textButton, 0.902) }}>Reps</Text>
-          </View>
-          <StepperField
-            value={reps}
-            onChangeText={typeReps}
-            onStep={bumpReps}
-            unit="reps"
-            keyboardType="number-pad"
-            placeholder={defaultReps > 0 ? defaultReps.toString() : '0'}
-          />
-          {(hints.reps.note || hints.reps.last) && (
-            <View
-              style={{
-                flexDirection: 'row',
-                flexWrap: 'wrap',
-                alignItems: 'center',
-                columnGap: SET_LOG_HINT.gap,
-                rowGap: SET_LOG_HINT.rowGap,
-                minHeight: roomForLast ? ROOM.chip : undefined,
-                marginTop: 8,
-              }}
-            >
-              {hints.reps.last && renderHintChip(hints.reps.last)}
-              {hints.reps.note && (
-                <Text style={{ flexShrink: 1, fontSize: SET_LOG_HINT.text, fontWeight: '500', color: withAlpha(colors.textButton, 0.902) }}>
-                  {hints.reps.note}
-                </Text>
-              )}
-            </View>
-          )}
-        </View>
-      </View>
+      {allowWeightLogging && (
+        <StepperField
+          label="Weight"
+          hint={`±${formatWeight(step)}`}
+          tag={weightBadge ? WEIGHT_BADGE[weightBadge] : undefined}
+          value={weight}
+          onChangeText={typeWeight}
+          onStep={bumpWeight}
+          unit={weightUnit}
+          keyboardType="decimal-pad"
+          inputRef={weightInput}
+          placeholder={defaultWeight == null ? '--' : formatWeight(defaultWeight)}
+        />
+      )}
+      <StepperField
+        label="Reps"
+        hint={hints.reps.note ?? undefined}
+        value={reps}
+        onChangeText={typeReps}
+        onStep={bumpReps}
+        keyboardType="number-pad"
+        placeholder={defaultReps > 0 ? defaultReps.toString() : '0'}
+      />
 
       {/* Also after the first set: the card keeps its height on its way to the next one. */}
       {allowWeightLogging && choosesWeight && (
-        <Text style={{ marginTop: 12, fontSize: SET_LOG_HINT.text, fontWeight: '600', color: withAlpha(colors.textButton, 0.902) }}>
+        <Text style={[styles.help, { color: colors.textSecondary }]}>
           {firstWeightHelp(goalMinReps, goalMaxReps, defaultWeight != null)}
         </Text>
       )}
 
-      <View style={{ flexDirection: 'row', gap: 10, marginTop: 16 }}>
+      <View style={styles.log}>
         {/* No pending state: useLogSet is optimistic, so by the time a request
             is in flight this card already belongs to the *next* set. A spinner
             here would sit on a set nobody has logged, and disabling the button
@@ -340,35 +163,34 @@ export function SetLogCard({
             weight it says so and opens the box: a 0 logged by accident would be
             next time's suggestion, and a 0 is never raised. */}
         <Button
-          variant="onBrand"
           label={needsWeight ? 'Pick a Weight' : 'Log Set'}
           onPress={needsWeight ? () => weightInput.current?.focus() : onLog}
           disabled={currentReps <= 0}
-          style={{ flex: 1 }}
+          style={styles.fill}
         />
         {showTimerButton && onStartTimer && (
           // Greyed from outside: a touchable that is turned off blinks back to full first.
-          <View style={{ opacity: timerRunning ? 0.5 : 1 }}>
-            <TouchableOpacity
+          <View style={{ opacity: timerRunning ? 0.4 : 1 }}>
+            <RoundButton
+              beside
+              onSurface
+              icon={Timer}
+              iconSize={22}
+              label="Start rest timer"
               onPress={onStartTimer}
               disabled={timerRunning}
-              activeOpacity={0.75}
-              style={{
-                paddingHorizontal: 18,
-                paddingVertical: 16,
-                borderRadius: 18,
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: withAlpha(colors.textButton, 0.18),
-                borderWidth: 2,
-                borderColor: withAlpha(colors.textButton, 0.302),
-              }}
-            >
-              <Timer size={22} color={colors.textButton} />
-            </TouchableOpacity>
+              style={styles.solid}
+            />
           </View>
         )}
       </View>
-    </LinearGradient>
+    </SetBox>
   )
 }
+
+const styles = StyleSheet.create({
+  help: { ...TYPE.second, marginTop: 4 },
+  log: { flexDirection: 'row', gap: 10, marginTop: 8 },
+  fill: { flex: 1 },
+  solid: { opacity: 1 },
+})

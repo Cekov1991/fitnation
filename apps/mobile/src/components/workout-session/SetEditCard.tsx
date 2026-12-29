@@ -1,9 +1,8 @@
-import { View, Text } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
+import { StyleSheet, View } from 'react-native'
 import type { WeightUnit } from '@fit-nation/shared'
-import { formatWeight, sanitizeDecimalText, withAlpha } from '@fit-nation/shared'
-import { useTheme } from '../../context/ThemeContext'
+import { formatWeight, sanitizeDecimalText } from '@fit-nation/shared'
 import { Button } from '../ui/Button'
+import { SetBox } from './SetBox'
 import { StepperField, DEFAULT_WEIGHT_STEP } from './StepperField'
 
 interface SetEditCardProps {
@@ -34,8 +33,6 @@ export function SetEditCard({
   weightStep,
   weightUnit,
 }: SetEditCardProps) {
-  const { colors } = useTheme()
-
   const step = weightStep && weightStep > 0 ? weightStep : DEFAULT_WEIGHT_STEP
   const bumpWeight = (dir: 1 | -1) => {
     const current = parseFloat(weight)
@@ -49,79 +46,28 @@ export function SetEditCard({
   }
 
   return (
-    <LinearGradient
-      colors={[colors.primary, colors.secondary]}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={{
-        borderRadius: 24,
-        padding: 20,
-        shadowColor: colors.primary,
-        shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.25,
-        shadowRadius: 20,
-        elevation: 8,
-      }}
-    >
-      <Text
-        style={{
-          fontSize: 13,
-          fontWeight: '700',
-          color: withAlpha(colors.textButton, 0.902),
-          marginBottom: 16,
-        }}
-      >
-        Edit Set {setNumber}
-      </Text>
-
-      <View style={{ flexDirection: 'row', gap: 14 }}>
-        {allowWeightLogging && (
-          <View style={{ flex: 1 }}>
-            <Text
-              style={{
-                fontSize: 11,
-                fontWeight: '600',
-                color: withAlpha(colors.textButton, 0.902),
-                marginBottom: 8,
-              }}
-            >
-              Weight · ±{formatWeight(step)}
-            </Text>
-            <StepperField
-              value={weight}
-              onChangeText={(t) => onWeightChange(sanitizeDecimalText(t))}
-              onStep={bumpWeight}
-              unit={weightUnit}
-              keyboardType="decimal-pad"
-            />
-          </View>
-        )}
-
-        <View style={{ flex: 1 }}>
-          <Text
-            style={{
-              fontSize: 11,
-              fontWeight: '600',
-              color: withAlpha(colors.textButton, 0.902),
-              marginBottom: 8,
-            }}
-          >
-            Reps
-          </Text>
-          <StepperField
-            value={reps}
-            onChangeText={onRepsChange}
-            onStep={bumpReps}
-            unit="reps"
-            keyboardType="number-pad"
-          />
-        </View>
+    <SetBox title={`Edit Set ${setNumber}`}>
+      {allowWeightLogging && (
+        <StepperField
+          label="Weight"
+          hint={`±${formatWeight(step)}`}
+          value={weight}
+          onChangeText={(t) => onWeightChange(sanitizeDecimalText(t))}
+          onStep={bumpWeight}
+          unit={weightUnit}
+          keyboardType="decimal-pad"
+        />
+      )}
+      <StepperField label="Reps" value={reps} onChangeText={onRepsChange} onStep={bumpReps} keyboardType="number-pad" />
+      <View style={styles.buttons}>
+        <Button variant="secondary" label="Cancel" onPress={onCancel} style={styles.fill} />
+        <Button label="Save" onPress={onSave} style={styles.fill} />
       </View>
-
-      <View style={{ flexDirection: 'row', gap: 10, marginTop: 16 }}>
-        <Button variant="onBrandGhost" label="Cancel" onPress={onCancel} style={{ flex: 1 }} />
-        <Button variant="onBrand" label="Save" onPress={onSave} style={{ flex: 1 }} />
-      </View>
-    </LinearGradient>
+    </SetBox>
   )
 }
+
+const styles = StyleSheet.create({
+  buttons: { flexDirection: 'row', gap: 10, marginTop: 8 },
+  fill: { flex: 1 },
+})

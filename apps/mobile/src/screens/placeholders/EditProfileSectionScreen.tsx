@@ -1,21 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
-import { ScrollView, StyleSheet, Text, View } from 'react-native'
-import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
+import { StyleSheet, View } from 'react-native'
 import { CreditCard, Trash2 } from 'lucide-react-native'
 import { useProfile, useUpdateProfile, usePrograms, useDeleteAccount, deleteAccountAndSignOut, DEFAULT_SPLIT_FOCUS } from '@fit-nation/shared'
 import type { UnitSystem, UserResource } from '@fit-nation/shared'
-import { useTheme } from '../../context/ThemeContext'
 import { useAuth } from '../../context/AuthContext'
-import { SCREEN } from '../../constants/layout'
+import { STACK_GAP } from '../../constants/layout'
 import { Button } from '../../components/ui/Button'
-import { Card } from '../../components/ui/Card'
+import { FormPage } from '../../components/ui/FormPage'
+import { Key } from '../../components/ui/Big'
 import { SectionLabel } from '../../components/ui/SectionLabel'
 import { DeleteAccountSheet } from '../../components/profile/DeleteAccountSheet'
 import { STORE_NAME } from '../../components/profile/SubscriptionCard'
 import { ProfileSectionRow } from '../../components/profile/ProfileSectionRow'
 import { Entitlement, useEntitlements } from '../../hooks/useEntitlements'
-import { ScreenHeader } from '../../components/ui/ScreenHeader'
 import { SkeletonBox } from '../../components/ui/SkeletonBox'
 import { ErrorState } from '../../components/ui/ErrorState'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
@@ -37,14 +34,12 @@ import type { AppScreenProps } from '../../navigation/types'
 
 /**
  * The page shell of one profile section ("one body, two shells" in CLAUDE.md): the
- * same section component onboarding renders, under a ScreenHeader, with a
+ * section's question as its title, over the same controls everywhere, with a
  * prefilled draft and a pinned Save that enables when the section is dirty.
  */
 export function EditProfileSectionScreen({ navigation, route }: AppScreenProps<'EditProfileSection'>) {
   const { section } = route.params
   const meta = PROFILE_SECTIONS[section]
-  const { colors } = useTheme()
-  const insets = useSafeAreaInsets()
   const { data: profile, isLoading, isError, refetch } = useProfile()
   const updateProfile = useUpdateProfile()
   // Cached by the dashboard already, so asking here costs no extra request
@@ -148,87 +143,81 @@ export function EditProfileSectionScreen({ navigation, route }: AppScreenProps<'
     }
   }
 
-  const header = <ScreenHeader title={meta.title} subtitle={meta.question} onBack={() => navigation.goBack()} />
+  // The question is the page's big line, with its key word in the brand's colour.
+  const [before, after] = meta.key ? meta.question.split(meta.key) : [meta.question, '']
+  const page = {
+    title: (
+      <>
+        {before}
+        {meta.key && <Key>{meta.key}</Key>}
+        {after}
+      </>
+    ),
+    subtitle: meta.hint,
+    onBack: () => navigation.goBack(),
+  }
 
   if (isLoading) {
     return (
-      <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: colors.bgBase }]}>
-        <View style={styles.content}>
-          {header}
-          <SkeletonBox height={16} width="70%" style={{ marginBottom: 24 }} />
-          <SkeletonBox height={52} style={{ marginBottom: 16 }} />
-          <SkeletonBox height={52} style={{ marginBottom: 16 }} />
+      <FormPage {...page}>
+        <View style={styles.loading}>
+          <SkeletonBox height={52} />
+          <SkeletonBox height={52} />
           <SkeletonBox height={52} />
         </View>
-      </SafeAreaView>
+      </FormPage>
     )
   }
 
   if (isError) {
     return (
-      <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: colors.bgBase }]}>
-        <View style={[styles.content, styles.screen]}>
-          {header}
-          <ErrorState message="Failed to load profile" onRetry={refetch} />
-        </View>
-      </SafeAreaView>
+      <FormPage {...page}>
+        <ErrorState what="your profile" onRetry={refetch} />
+      </FormPage>
     )
   }
 
   return (
-    <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: colors.bgBase }]}>
-      <KeyboardAvoidingView style={styles.screen} behavior="padding">
-        <ScrollView
-          style={styles.screen}
-          contentContainerStyle={styles.content}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-        >
-          {header}
-          <Text style={[styles.hint, { color: colors.textSecondary }]}>{meta.hint}</Text>
-
-          {section === 'account' && (
-            <>
-              <AccountSection draft={draft} onChange={handleChange} errors={errors} />
-
-              <SectionLabel style={styles.sectionLabel}>Subscription</SectionLabel>
-              <Card style={styles.rows}>
-                <ProfileSectionRow
-                  icon={CreditCard}
-                  title="Subscription"
-                  summary={plan.line}
-                  first
-                  onPress={() => navigation.navigate('Subscription')}
-                />
-              </Card>
-
-              <SectionLabel style={styles.sectionLabel}>Danger Zone</SectionLabel>
-              <Card style={styles.rows}>
-                <ProfileSectionRow
-                  tone="danger"
-                  icon={Trash2}
-                  title="Delete account"
-                  summary="Permanently erase your data and history"
-                  first
-                  onPress={() => setDeleteVisible(true)}
-                />
-              </Card>
-            </>
-          )}
-          {section === 'goal' && <GoalSection value={draft.fitness_goal} onChange={(fitness_goal) => handleChange({ fitness_goal })} />}
-          {section === 'about' && <AboutSection draft={draft} onChange={handleChange} errors={errors} />}
-          {section === 'training' && <TrainingSection draft={draft} onChange={handleChange} />}
-        </ScrollView>
-
-        <View style={[styles.footer, { backgroundColor: colors.bgBase, paddingBottom: insets.bottom + 12 }]}>
+    <>
+      <FormPage
+        {...page}
+        footer={
           <Button
             label="Save Changes"
             loading={updateProfile.isPending}
             disabled={!isSectionDirty(section, saved, draft)}
             onPress={handleSave}
           />
-        </View>
-      </KeyboardAvoidingView>
+        }
+      >
+        {section === 'account' && (
+          <>
+            <AccountSection draft={draft} onChange={handleChange} errors={errors} />
+
+            <SectionLabel style={styles.part}>Subscription</SectionLabel>
+            <ProfileSectionRow
+              icon={CreditCard}
+              title="Subscription"
+              summary={plan.line}
+              last
+              onPress={() => navigation.navigate('Subscription')}
+            />
+
+            <SectionLabel style={styles.part}>Danger Zone</SectionLabel>
+            <ProfileSectionRow
+              tone="danger"
+              icon={Trash2}
+              title="Delete account"
+              summary="Permanently erase your data and history"
+              last
+              onPress={() => setDeleteVisible(true)}
+            />
+          </>
+        )}
+        {section === 'goal' && <GoalSection value={draft.fitness_goal} onChange={(fitness_goal) => handleChange({ fitness_goal })} />}
+        {section === 'about' && <AboutSection draft={draft} onChange={handleChange} errors={errors} />}
+        {section === 'training' && <TrainingSection draft={draft} onChange={handleChange} />}
+      </FormPage>
 
       <ConfirmDialog
         visible={adjustVisible}
@@ -257,7 +246,7 @@ export function EditProfileSectionScreen({ navigation, route }: AppScreenProps<'
           if (!outcome.ok) showToast('Your account was deleted. Restart the app to finish signing out.', 'error')
         }}
       />
-    </SafeAreaView>
+    </>
   )
 }
 
@@ -286,10 +275,6 @@ function seedDraft(profile: UserResource | undefined): ProfileDraft {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1 },
-  content: { paddingHorizontal: SCREEN.paddingX, paddingBottom: SCREEN.paddingBottomWithFooter },
-  hint: { fontSize: 14, lineHeight: 20, marginBottom: 24 },
-  sectionLabel: { marginTop: 8 },
-  rows: { padding: 0, overflow: 'hidden' },
-  footer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: SCREEN.paddingX, paddingTop: 12 },
+  loading: { gap: STACK_GAP },
+  part: { marginTop: 18, marginBottom: 0 },
 })

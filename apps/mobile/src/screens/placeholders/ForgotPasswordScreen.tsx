@@ -1,17 +1,15 @@
 import { useState } from 'react'
-import { View, Text, ScrollView } from 'react-native'
-import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { StyleSheet, Text } from 'react-native'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Mail, AlertCircle } from 'lucide-react-native'
-import { forgotPasswordSchema, type ForgotPasswordFormData, authApi, withAlpha, failureOf, firstFieldError } from '@fit-nation/shared'
+import { Mail } from 'lucide-react-native'
+import { forgotPasswordSchema, type ForgotPasswordFormData, authApi, failureOf, firstFieldError } from '@fit-nation/shared'
 import { useTheme } from '../../context/ThemeContext'
-import { Card } from '../../components/ui/Card'
-import { Input } from '../../components/ui/Input'
+import { TYPE } from '../../constants/type'
+import { AuthPage } from '../../components/ui/AuthPage'
 import { Button } from '../../components/ui/Button'
-import { AuthLogoHeader } from '../../components/ui/AuthLogoHeader'
-import { SCREEN, SECTION_GAP } from '../../constants/layout'
+import { FormError } from '../../components/ui/FormError'
+import { Input } from '../../components/ui/Input'
 import type { AuthScreenProps } from '../../navigation/types'
 
 const SUCCESS_MESSAGE =
@@ -46,90 +44,41 @@ export function ForgotPasswordScreen({ navigation }: AuthScreenProps<'ForgotPass
     }
   }
 
+  const toSignIn = () => navigation.navigate('Login')
+
+  if (success) {
+    return (
+      <AuthPage title="Check your email">
+        <Text style={[styles.message, { color: colors.textPrimary }]}>{SUCCESS_MESSAGE}</Text>
+        <Button label="Back to Sign in" onPress={toSignIn} />
+      </AuthPage>
+    )
+  }
+
   return (
-    <SafeAreaView edges={['top']} className="flex-1" style={{ backgroundColor: colors.bgBase }}>
-      <KeyboardAvoidingView
-        className="flex-1"
-        behavior="padding"
-      >
-        <ScrollView
-          className="flex-1"
-          contentContainerStyle={{ paddingHorizontal: SCREEN.paddingX, paddingVertical: SECTION_GAP, justifyContent: 'center', flexGrow: 1 }}
-          keyboardShouldPersistTaps="handled"
-        >
-          <AuthLogoHeader
-            title="Forgot password?"
-            subtitle="Enter your email and we'll send you a link to reset your password."
+    <AuthPage title="Forgot password?" subtitle="Enter your email and we'll send you a link to reset your password.">
+      <FormError message={error} />
+      <Controller
+        control={control}
+        name="email"
+        render={({ field: { onChange, value } }) => (
+          <Input
+            label="Email address"
+            value={value}
+            onChangeText={onChange}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoComplete="email"
+            placeholder="you@example.com"
+            error={errors.email?.message}
+            leftIcon={<Mail color={colors.textMuted} size={18} />}
           />
-
-          {/* Form card */}
-          <Card variant="summary">
-            {success ? (
-              <View>
-                <View
-                  className="p-4 rounded-xl mb-6"
-                  style={{
-                    backgroundColor: withAlpha(colors.primary, 0.094),
-                    borderWidth: 1,
-                    borderColor: withAlpha(colors.primary, 0.188),
-                  }}
-                >
-                  <Text className="text-sm" style={{ color: colors.textPrimary }}>
-                    {SUCCESS_MESSAGE}
-                  </Text>
-                </View>
-                <Button
-                  label="Back to Sign in"
-                  onPress={() => navigation.navigate('Login')}
-                />
-              </View>
-            ) : (
-              <View>
-                {error && (
-                  <View
-                    className="flex-row items-center gap-3 p-4 rounded-xl mb-4"
-                    style={{ backgroundColor: withAlpha(colors.error, 0.094), borderWidth: 1, borderColor: withAlpha(colors.error, 0.188) }}
-                  >
-                    <AlertCircle color={colors.error} size={18} />
-                    <Text className="text-sm flex-1" style={{ color: colors.error }}>{error}</Text>
-                  </View>
-                )}
-
-                <Controller
-                  control={control}
-                  name="email"
-                  render={({ field: { onChange, value } }) => (
-                    <Input
-                      label="Email address"
-                      value={value}
-                      onChangeText={onChange}
-                      keyboardType="email-address"
-                      autoCapitalize="none"
-                      autoComplete="email"
-                      placeholder="you@example.com"
-                      error={errors.email?.message}
-                      leftIcon={<Mail color={colors.textMuted} size={20} />}
-                    />
-                  )}
-                />
-
-                <Button
-                  label="Send Reset Link"
-                  loading={isSubmitting}
-                  onPress={handleSubmit(onSubmit)}
-                />
-              </View>
-            )}
-          </Card>
-
-          <Button
-            label="Back to Sign in"
-            variant="ghost"
-            style={{ marginTop: SECTION_GAP }}
-            onPress={() => navigation.navigate('Login')}
-          />
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+        )}
+      />
+      <Button label="Send Reset Link" loading={isSubmitting} onPress={handleSubmit(onSubmit)} />
+      <Button label="Back to Sign in" variant="ghost" onPress={toSignIn} />
+    </AuthPage>
   )
 }
+
+const styles = StyleSheet.create({ message: { ...TYPE.body, marginBottom: 24 } })

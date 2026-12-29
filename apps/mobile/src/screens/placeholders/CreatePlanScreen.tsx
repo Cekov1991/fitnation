@@ -1,21 +1,17 @@
-import { View, Text, ScrollView, TouchableOpacity } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { planSchema, useCreatePlan } from '@fit-nation/shared'
 import type { PlanFormData } from '@fit-nation/shared'
-import { useTheme } from '../../context/ThemeContext'
-import { FormField } from '../../components/ui/FormField'
 import { Button } from '../../components/ui/Button'
-import { ScreenHeader } from '../../components/ui/ScreenHeader'
-import { SCREEN } from '../../constants/layout'
+import { FormField } from '../../components/ui/FormField'
+import { FormPage } from '../../components/ui/FormPage'
+import { Toggle } from '../../components/ui/Toggle'
 import { showToast } from '../../lib/toast'
 import type { AppScreenProps } from '../../navigation/types'
 
 type Props = AppScreenProps<'CreatePlan'>
 
 export function CreatePlanScreen({ navigation }: Props) {
-  const { colors } = useTheme()
   const createPlan = useCreatePlan()
 
   const {
@@ -45,71 +41,39 @@ export function CreatePlanScreen({ navigation }: Props) {
   }
 
   return (
-    <SafeAreaView edges={['top', 'bottom']} className="flex-1" style={{ backgroundColor: colors.bgBase }}>
-      <ScrollView
-        className="flex-1"
-        contentContainerStyle={{ paddingHorizontal: SCREEN.paddingX, paddingBottom: SCREEN.paddingBottom }}
-        keyboardShouldPersistTaps="handled"
-      >
-        <ScreenHeader title="Create Plan" onBack={() => navigation.goBack()} />
-
-        {/* Form Fields */}
-        <FormField
-          control={control}
-          name="name"
-          label="Plan Name *"
-          placeholder="e.g., Bulking Plan"
-          error={errors.name?.message}
-        />
-        <FormField
-          control={control}
-          name="description"
-          label="Description"
-          placeholder="Optional description"
-          multiline
-          error={errors.description?.message}
-        />
-
-        {/* Active Plan Toggle */}
-        <View
-          className="rounded-2xl p-5 mb-6"
-          style={{ backgroundColor: colors.bgSurface }}
-        >
-          <View className="flex-row items-center justify-between mb-3">
-            <Text className="text-base font-semibold" style={{ color: colors.textPrimary }}>
-              Active Plan
-            </Text>
-            <TouchableOpacity
-              onPress={() => setValue('is_active', !isActive)}
-              className="w-14 h-8 rounded-full"
-              style={{ backgroundColor: isActive ? colors.done : colors.bgElevated }}
-            >
-              <View
-                className="absolute top-1 w-6 h-6 rounded-full"
-                style={{
-                  backgroundColor: colors.textPrimary,
-                  transform: [{ translateX: isActive ? 24 : 2 }],
-                  shadowColor: '#000',
-                  shadowOffset: { width: 0, height: 2 },
-                  shadowOpacity: 0.3,
-                  shadowRadius: 2,
-                  elevation: 3,
-                }}
-              />
-            </TouchableOpacity>
-          </View>
-          <Text className="text-sm leading-relaxed" style={{ color: colors.textSecondary }}>
-            Active plans are highlighted and used as the default when creating workouts.
-          </Text>
-        </View>
-
+    <FormPage
+      title="Create Plan"
+      onBack={() => navigation.goBack()}
+      footer={
         <Button
           label={isSubmitting ? 'Creating...' : 'Create Plan'}
           loading={isSubmitting}
           onPress={handleSubmit(onSubmit)}
           disabled={isSubmitting}
         />
-      </ScrollView>
-    </SafeAreaView>
+      }
+    >
+      <FormField
+        control={control}
+        name="name"
+        label="Plan Name *"
+        placeholder="e.g., Bulking Plan"
+        error={errors.name?.message}
+      />
+      <FormField
+        control={control}
+        name="description"
+        label="Description"
+        placeholder="Optional description"
+        multiline
+        error={errors.description?.message}
+      />
+      <Toggle
+        label="Active Plan"
+        detail="Active plans are highlighted and used as the default when creating workouts."
+        value={isActive}
+        onChange={(value) => setValue('is_active', value)}
+      />
+    </FormPage>
   )
 }

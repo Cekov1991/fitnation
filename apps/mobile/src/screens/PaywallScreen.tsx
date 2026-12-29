@@ -1,20 +1,23 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ActivityIndicator, Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
 import { Image } from 'expo-image'
 import Purchases, { type CustomerInfo, type PurchasesPackage, PURCHASES_ERROR_CODE } from 'react-native-purchases'
 import { useQueryClient } from '@tanstack/react-query'
-import { BadgePercent, CheckCircle2, Zap } from 'lucide-react-native'
+import { BadgePercent, Check } from 'lucide-react-native'
 import { privacyPolicy, termsOfService } from '@fit-nation/legal'
-import { authApi, queryKeys, withAlpha } from '@fit-nation/shared'
+import { authApi, queryKeys } from '@fit-nation/shared'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
 import { Button } from '../components/ui/Button'
-import { Card } from '../components/ui/Card'
+import { PlanChoice } from '../components/paywall/PlanChoice'
+import { Big } from '../components/ui/Big'
 import { ErrorState } from '../components/ui/ErrorState'
-import { ScreenHeader } from '../components/ui/ScreenHeader'
+import { Page } from '../components/ui/Page'
+import { PageFooter } from '../components/ui/PageFooter'
+import { ScreenBar } from '../components/ui/ScreenHeader'
 import { SectionLabel } from '../components/ui/SectionLabel'
-import { RADIUS, SCREEN, SECTION_GAP, STACK_GAP } from '../constants/layout'
+import { RADIUS, SCREEN } from '../constants/layout'
+import { TYPE } from '../constants/type'
 import { Entitlement, useEntitlements } from '../hooks/useEntitlements'
 import {
   PARTNER_DISCOUNT_NOTE,
@@ -60,9 +63,6 @@ const FEATURES = [
 ]
 
 const hasAppAccess = (info: CustomerInfo) => !!info.entitlements.active[Entitlement.AppAccess]
-
-/** Sizes this screen owns; everything else comes from the primitives. */
-const PAYWALL = { heroTile: 64, heroIcon: 30, featureIcon: 20, planBorder: 2, discountLogo: 48, discountIcon: 24 } as const
 
 export function PaywallScreen({ navigation, route }: AppScreenProps<'Paywall' | 'SubscriptionPlans'>) {
   const { colors } = useTheme()
@@ -211,70 +211,55 @@ export function PaywallScreen({ navigation, route }: AppScreenProps<'Paywall' | 
 
   // The gate has nothing behind it, so it signs out; the plans opened by choice go back.
   const signOut = isGate ? <Button variant="ghost" label="Sign Out" onPress={() => logout()} /> : null
-  const header = isGate ? null : <ScreenHeader title="Choose a Plan" onBack={() => navigation.goBack()} />
+  const bar = isGate ? null : (
+    <View style={styles.bar}>
+      <ScreenBar onBack={() => navigation.goBack()} />
+    </View>
+  )
 
   if (loading) {
     return (
-      <SafeAreaView edges={['top', 'bottom']} style={[styles.fill, { backgroundColor: colors.bgBase }]}>
-        {header && <View style={styles.header}>{header}</View>}
+      <Page>
+        {bar}
         <View style={styles.centered}>
           <ActivityIndicator color={colors.primary} size="large" />
         </View>
-      </SafeAreaView>
+      </Page>
     )
   }
 
   if (error) {
     return (
-      <SafeAreaView edges={['top', 'bottom']} style={[styles.fill, { backgroundColor: colors.bgBase }]}>
-        {header && <View style={styles.header}>{header}</View>}
+      <Page>
+        {bar}
         <ErrorState message={error} onRetry={loadOfferings} />
-        {signOut && <View style={{ paddingHorizontal: SCREEN.paddingX, paddingBottom: SCREEN.paddingBottom }}>{signOut}</View>}
-      </SafeAreaView>
+        {signOut && <PageFooter>{signOut}</PageFooter>}
+      </Page>
     )
   }
 
   return (
-    <SafeAreaView edges={['top', 'bottom']} style={[styles.fill, { backgroundColor: colors.bgBase }]}>
-      <ScrollView
-        contentContainerStyle={{
-          paddingHorizontal: SCREEN.paddingX,
-          // ScreenHeader brings its own top padding.
-          paddingTop: header ? 0 : SCREEN.paddingTop,
-          paddingBottom: SCREEN.paddingBottom,
-        }}
-        showsVerticalScrollIndicator={false}
-      >
-        {header}
-
-        {/* Hero */}
-        <View style={styles.hero}>
-          <View style={[styles.heroTile, { backgroundColor: withAlpha(colors.primary, 0.15) }]}>
-            <Zap size={PAYWALL.heroIcon} color={colors.primary} fill={colors.primary} />
-          </View>
-          <Text className="text-2xl font-bold text-center mb-3" style={{ color: colors.textPrimary }}>
-            {headline}
-          </Text>
-          <Text className="text-base text-center leading-6" style={{ color: colors.textSecondary }}>
-            {subheadline}
-          </Text>
-          {discountLine && <PartnerDiscountBanner title={discountLine} logoUrl={user?.partner?.visual_identity?.logo} />}
-        </View>
+    <Page>
+      {bar}
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <Big style={isGate ? styles.gateTitle : styles.title}>{headline}</Big>
+        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>{subheadline}</Text>
+        {discountLine && <PartnerDiscount title={discountLine} logoUrl={user?.partner?.visual_identity?.logo} />}
 
         {/* What the subscription unlocks */}
         <View style={styles.features}>
           {FEATURES.map(feature => (
             <View key={feature} style={styles.feature}>
-              <CheckCircle2 size={PAYWALL.featureIcon} color={colors.primary} />
-              <Text className="text-sm flex-1" style={{ color: colors.textPrimary }}>{feature}</Text>
+              <Check size={20} color={colors.primary} />
+              <Text style={[styles.featureText, { color: colors.textPrimary }]}>{feature}</Text>
             </View>
           ))}
         </View>
 
-        {/* Plans */}
+        <SectionLabel>Choose a Plan</SectionLabel>
         <View style={styles.plans}>
           {monthlyPkg && (
-            <PlanTile
+            <PlanChoice
               caption="Monthly"
               price={monthlyPkg.product.priceString}
               standardPrice={standardPriceOf(monthlyPkg)}
@@ -284,7 +269,7 @@ export function PaywallScreen({ navigation, route }: AppScreenProps<'Paywall' | 
             />
           )}
           {annualPkg && (
-            <PlanTile
+            <PlanChoice
               caption="Yearly"
               price={annualPkg.product.priceString}
               standardPrice={standardPriceOf(annualPkg)}
@@ -303,96 +288,45 @@ export function PaywallScreen({ navigation, route }: AppScreenProps<'Paywall' | 
               onPress={() => setSelectedPkg(annualPkg)}
             />
           )}
+          {otherPkgs.map(pkg => (
+            <PlanChoice
+              key={pkg.identifier}
+              caption={pkg.product.title}
+              price={pkg.product.priceString}
+              standardPrice={standardPriceOf(pkg)}
+              selected={selectedPkg?.identifier === pkg.identifier}
+              onPress={() => setSelectedPkg(pkg)}
+            />
+          ))}
         </View>
-        {otherPkgs.map(pkg => (
-          <PlanTile
-            key={pkg.identifier}
-            caption={pkg.product.title}
-            price={pkg.product.priceString}
-            standardPrice={standardPriceOf(pkg)}
-            selected={selectedPkg?.identifier === pkg.identifier}
-            onPress={() => setSelectedPkg(pkg)}
-            style={{ marginBottom: STACK_GAP }}
-          />
-        ))}
 
-        <Button
-          label={ctaLabel}
-          loading={purchasing}
-          disabled={purchasing || !selectedPkg}
-          onPress={handlePurchase}
-          style={{ marginTop: STACK_GAP }}
-        />
-        <Button variant="ghost" label="Restore Purchases" loading={restoring} disabled={restoring} onPress={handleRestore} />
-
+        <Text style={[styles.small, { color: colors.textSecondary }]}>{renewalNote(trial)}</Text>
         {/* Apple requires both documents to be reachable from the paywall. */}
         <View style={styles.legal}>
-          <Text className="text-xs" style={{ color: colors.textMuted }}>
-            <Text onPress={() => Linking.openURL(termsOfService.canonicalUrl)} style={{ color: colors.primary, textDecorationLine: 'underline' }}>
-              Terms of Service
-            </Text>
-            {'  ·  '}
-            <Text onPress={() => Linking.openURL(privacyPolicy.canonicalUrl)} style={{ color: colors.primary, textDecorationLine: 'underline' }}>
-              Privacy Policy
-            </Text>
-          </Text>
-          <Text className="text-xs text-center mt-3" style={{ color: colors.textMuted, lineHeight: 18 }}>
-            {renewalNote(trial)}
-          </Text>
+          <LegalLink label="Terms of Service" url={termsOfService.canonicalUrl} />
+          <LegalLink label="Privacy Policy" url={privacyPolicy.canonicalUrl} />
         </View>
 
+        <Button variant="ghost" label="Restore Purchases" loading={restoring} disabled={restoring} onPress={handleRestore} />
         {signOut}
       </ScrollView>
-    </SafeAreaView>
+      <PageFooter>
+        <Button label={ctaLabel} loading={purchasing} disabled={purchasing || !selectedPkg} onPress={handlePurchase} />
+      </PageFooter>
+    </Page>
   )
 }
 
-interface PlanTileProps {
-  caption: string
-  price: string
-  /** The full price, struck through above a discounted `price`. */
-  standardPrice?: string
-  period?: string
-  /** A second line under the price, e.g. the yearly plan's monthly equivalent. */
-  note?: string
-  /** A corner pill, e.g. "Save 33%" (yearlyBadge). */
-  badge?: string
-  selected: boolean
-  onPress: () => void
-  style?: object
-}
-
-/** A selectable plan: a Card with a brand border when chosen. Not a Button — it holds several lines. */
-function PlanTile({ caption, price, standardPrice, period, note, badge, selected, onPress, style }: PlanTileProps) {
+function LegalLink({ label, url }: { label: string; url: string }) {
   const { colors } = useTheme()
   return (
-    <TouchableOpacity
-      onPress={onPress}
-      activeOpacity={0.8}
-      accessibilityRole="radio"
-      accessibilityState={{ selected }}
-      accessibilityLabel={`${caption}, ${price}${period ? ` ${period}` : ''}${standardPrice ? `, was ${standardPrice}` : ''}`}
-      style={[styles.plan, style]}
-    >
-      <Card style={[styles.planCard, { borderColor: selected ? colors.primary : colors.border }]}>
-        {badge && (
-          <View style={[styles.badge, { backgroundColor: colors.primary }]}>
-            <Text style={[styles.badgeText, { color: colors.textButton }]}>{badge}</Text>
-          </View>
-        )}
-        <SectionLabel tone="muted" style={{ marginBottom: 8 }}>{caption}</SectionLabel>
-        {!!standardPrice && (
-          <Text className="text-xs" style={{ color: colors.textMuted, textDecorationLine: 'line-through' }}>{standardPrice}</Text>
-        )}
-        <Text className="text-xl font-bold" style={{ color: colors.textPrimary }}>{price}</Text>
-        {!!period && <Text className="text-xs mt-1" style={{ color: colors.textMuted }}>{period}</Text>}
-        {!!note && <Text className="text-xs mt-1" style={{ color: colors.primary }}>{note}</Text>}
-      </Card>
+    <TouchableOpacity onPress={() => Linking.openURL(url)} accessibilityRole="link" hitSlop={12}>
+      <Text style={[styles.small, styles.link, { color: colors.textSecondary }]}>{label}</Text>
     </TouchableOpacity>
   )
 }
 
-interface PartnerDiscountBannerProps {
+interface PartnerDiscountProps {
   /** Who gives the discount and how much: "30% off from Synergy Fitness Center" (partnerDiscountLine). */
   title: string
   /** The partner's logo. The discount icon stands in when there is none or it fails to load. */
@@ -400,81 +334,49 @@ interface PartnerDiscountBannerProps {
 }
 
 /**
- * A partner's Paywall Discount under the hero: the partner's logo beside who
- * gives the discount and that the prices below already include it. A tinted
- * Card rather than a pill, so the partner reads as the reason for the price.
+ * A partner's Paywall Discount under the headline: the partner's logo beside
+ * who gives the discount and that the prices below already include it, so the
+ * partner reads as the reason for the price.
  */
-function PartnerDiscountBanner({ title, logoUrl }: PartnerDiscountBannerProps) {
+function PartnerDiscount({ title, logoUrl }: PartnerDiscountProps) {
   const { colors } = useTheme()
   // A logo that fails to load (a missing file on the server) would leave an
   // empty square; the discount icon takes its place.
   const [logoFailed, setLogoFailed] = useState(false)
   return (
-    <Card
-      accessible
-      accessibilityLabel={`${title}. ${PARTNER_DISCOUNT_NOTE}.`}
-      style={[styles.discount, { backgroundColor: withAlpha(colors.primary, 0.15), borderColor: withAlpha(colors.primary, 0.3) }]}
-    >
+    <View accessible accessibilityLabel={`${title}. ${PARTNER_DISCOUNT_NOTE}.`} style={styles.discount}>
       {logoUrl && !logoFailed ? (
         <Image source={logoUrl} onError={() => setLogoFailed(true)} style={styles.discountLogo} contentFit="contain" />
       ) : (
-        <View style={[styles.discountLogo, { backgroundColor: withAlpha(colors.primary, 0.15) }]}>
-          <BadgePercent size={PAYWALL.discountIcon} color={colors.primary} />
+        <View style={styles.discountLogo}>
+          <BadgePercent size={30} color={colors.done} />
         </View>
       )}
-      <View style={styles.discountBody}>
-        <Text className="text-base font-bold" style={{ color: colors.textPrimary }}>{title}</Text>
-        <Text className="text-sm mt-1" style={{ color: colors.textSecondary }}>{PARTNER_DISCOUNT_NOTE}</Text>
+      <View style={styles.discountWords}>
+        <Text style={[styles.discountTitle, { color: colors.done }]}>{title}</Text>
+        <Text style={[styles.small, { color: colors.textSecondary }]}>{PARTNER_DISCOUNT_NOTE}</Text>
       </View>
-    </Card>
+    </View>
   )
 }
 
 const styles = StyleSheet.create({
-  fill: { flex: 1 },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  header: { paddingHorizontal: SCREEN.paddingX },
-  hero: { alignItems: 'center', marginBottom: 32 },
-  heroTile: {
-    width: PAYWALL.heroTile,
-    height: PAYWALL.heroTile,
-    borderRadius: RADIUS.row,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 20,
-  },
-  discount: {
-    alignSelf: 'stretch',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: STACK_GAP,
-    padding: 16,
-    borderWidth: 1,
-    marginTop: SECTION_GAP,
-    marginBottom: 0,
-  },
-  discountLogo: {
-    width: PAYWALL.discountLogo,
-    height: PAYWALL.discountLogo,
-    borderRadius: RADIUS.control,
-    overflow: 'hidden',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  discountBody: { flex: 1 },
-  features: { gap: STACK_GAP, marginBottom: 32 },
-  feature: { flexDirection: 'row', alignItems: 'center', gap: STACK_GAP },
-  plans: { flexDirection: 'row', gap: STACK_GAP, marginBottom: STACK_GAP },
-  plan: { flex: 1 },
-  planCard: { marginBottom: 0, padding: 16, borderWidth: PAYWALL.planBorder, overflow: 'hidden' },
-  badge: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderBottomLeftRadius: RADIUS.control,
-  },
-  badgeText: { fontSize: 12, fontWeight: '700' },
-  legal: { alignItems: 'center', marginTop: 16, marginBottom: 8 },
+  bar: { paddingHorizontal: SCREEN.paddingX },
+  content: { paddingHorizontal: SCREEN.paddingX, paddingBottom: SCREEN.paddingBottom },
+  title: { marginTop: 12 },
+  // The gate has no bar over it.
+  gateTitle: { marginTop: 28 },
+  subtitle: { ...TYPE.body, marginTop: 6 },
+  discount: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 20 },
+  discountLogo: { width: 48, height: 48, borderRadius: RADIUS.control, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  features: { gap: 8, marginTop: 20, marginBottom: 24 },
+  feature: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  featureText: { ...TYPE.body, flex: 1 },
+  plans: { gap: 10, marginBottom: 18 },
+  discountWords: { flex: 1, minWidth: 0 },
+  discountTitle: TYPE.name,
+  small: TYPE.second,
+  legal: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 24, rowGap: 8, marginTop: 12, marginBottom: 12 },
+  link: { textDecorationLine: 'underline' },
 })

@@ -25,19 +25,16 @@ describe('the Nutrition row (ADR 0004: fail-closed)', () => {
   })
 })
 
-describe("the phone's look on Deficit's link", () => {
+describe("the app's look on Deficit's link", () => {
   it('adds the theme to the code', () => {
-    expect(nutritionLink(`${DEFICIT}/fitnation/login?code=abc123`, 'dark')).toBe(
+    expect(nutritionLink(`${DEFICIT}/fitnation/login?code=abc123`)).toBe(
       `${DEFICIT}/fitnation/login?code=abc123&theme=dark`
-    )
-    expect(nutritionLink(`${DEFICIT}/fitnation/login?code=abc123`, 'light')).toBe(
-      `${DEFICIT}/fitnation/login?code=abc123&theme=light`
     )
   })
 
   it('starts the query when the link has none, and keeps a fragment last', () => {
-    expect(nutritionLink(`${DEFICIT}/fitnation/login`, 'light')).toBe(`${DEFICIT}/fitnation/login?theme=light`)
-    expect(nutritionLink(`${DEFICIT}/fitnation/login?code=x#top`, 'dark')).toBe(
+    expect(nutritionLink(`${DEFICIT}/fitnation/login`)).toBe(`${DEFICIT}/fitnation/login?theme=dark`)
+    expect(nutritionLink(`${DEFICIT}/fitnation/login?code=x#top`)).toBe(
       `${DEFICIT}/fitnation/login?code=x&theme=dark#top`
     )
   })

@@ -1,20 +1,20 @@
-import { View, Text, ScrollView, TouchableOpacity } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { useState } from 'react'
+import { StyleSheet, View } from 'react-native'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { usePlans, useCreateTemplate, withAlpha } from '@fit-nation/shared'
-import { useTheme } from '../../context/ThemeContext'
-import { FormField } from '../../components/ui/FormField'
+import { useCreateTemplate, usePlans } from '@fit-nation/shared'
+import type { PlanResource } from '@fit-nation/shared'
 import { Button } from '../../components/ui/Button'
+import { FormField } from '../../components/ui/FormField'
+import { FormPage } from '../../components/ui/FormPage'
+import { FIELD } from '../../components/ui/Input'
+import { OptionSheet } from '../../components/ui/OptionSheet'
+import { SelectField } from '../../components/ui/SelectField'
+import { SectionLabel } from '../../components/ui/SectionLabel'
 import { SkeletonBox } from '../../components/ui/SkeletonBox'
-import { ScreenHeader } from '../../components/ui/ScreenHeader'
-import { RADIUS, SCREEN } from '../../constants/layout'
-import { ChevronDown } from 'lucide-react-native'
-import { useState } from 'react'
 import { showToast } from '../../lib/toast'
 import type { AppScreenProps } from '../../navigation/types'
-import type { PlanResource } from '@fit-nation/shared'
 
 const workoutFormSchema = z.object({
   name: z.string().min(1, 'Workout name is required').max(100, 'Name too long'),
@@ -25,12 +25,10 @@ type WorkoutFormData = z.infer<typeof workoutFormSchema>
 type Props = AppScreenProps<'CreateWorkout'>
 
 export function CreateWorkoutScreen({ navigation, route }: Props) {
-  const { colors } = useTheme()
   const { data: plans = [], isLoading: isPlansLoading } = usePlans()
   const createTemplate = useCreateTemplate()
-  const [planDropdownOpen, setPlanDropdownOpen] = useState(false)
+  const [choosingPlan, setChoosingPlan] = useState(false)
   const [selectedPlanId, setSelectedPlanId] = useState<number | null>(null)
-  const [selectedPlanName, setSelectedPlanName] = useState<string>('')
 
   const preselectedPlanId = route.params?.planId ?? null
 
@@ -46,6 +44,7 @@ export function CreateWorkoutScreen({ navigation, route }: Props) {
   })
 
   const planId = preselectedPlanId ?? selectedPlanId ?? activePlan?.id ?? null
+  const planName = (plans as PlanResource[]).find((p) => p.id === planId)?.name
 
   async function onSubmit(data: WorkoutFormData) {
     if (!planId) {
@@ -70,85 +69,36 @@ export function CreateWorkoutScreen({ navigation, route }: Props) {
   }
 
   return (
-    <SafeAreaView edges={['top', 'bottom']} className="flex-1" style={{ backgroundColor: colors.bgBase }}>
-      <ScrollView
-        className="flex-1"
-        contentContainerStyle={{ paddingHorizontal: SCREEN.paddingX, paddingBottom: SCREEN.paddingBottom }}
-        keyboardShouldPersistTaps="handled"
+    <>
+      <FormPage
+        title="Create Workout"
+        onBack={() => navigation.goBack()}
+        footer={
+          <Button
+            label={isSubmitting ? 'Creating...' : 'Create Workout'}
+            loading={isSubmitting}
+            onPress={handleSubmit(onSubmit)}
+            disabled={isSubmitting}
+          />
+        }
       >
-        <ScreenHeader title="Create Workout" onBack={() => navigation.goBack()} />
-
-        {/* Plan Selector — hidden when navigating from a specific plan */}
+        {/* Not for someone who comes from a plan */}
         {!preselectedPlanId && (
-          <View className="mb-4">
-            <Text className="text-sm font-semibold mb-2" style={{ color: colors.textSecondary }}>
-              Plan *
-            </Text>
+          <View style={styles.plan}>
+            <SectionLabel>Plan *</SectionLabel>
             {isPlansLoading ? (
-              <SkeletonBox height={52} />
+              <SkeletonBox height={FIELD.minHeight} />
             ) : (
-              <>
-                <TouchableOpacity
-                  onPress={() => setPlanDropdownOpen(!planDropdownOpen)}
-                  className="flex-row items-center justify-between px-4"
-                  style={{ backgroundColor: colors.bgElevated, paddingVertical: 16, borderRadius: RADIUS.control }}
-                >
-                  <Text
-                    style={{
-                      color: planId ? colors.textPrimary : colors.textMuted,
-                      fontSize: 16,
-                    }}
-                  >
-                    {selectedPlanName || activePlan?.name || 'Select a plan'}
-                  </Text>
-                  <ChevronDown
-                    size={20}
-                    color={colors.textSecondary}
-                    style={{ transform: [{ rotate: planDropdownOpen ? '180deg' : '0deg' }] }}
-                  />
-                </TouchableOpacity>
-
-                {planDropdownOpen && (plans as PlanResource[]).length > 0 && (
-                  <View
-                    className="mt-1 rounded-2xl overflow-hidden"
-                    style={{ backgroundColor: colors.bgElevated, borderWidth: 1, borderColor: colors.bgSurface }}
-                  >
-                    {(plans as PlanResource[]).map((p) => (
-                      <TouchableOpacity
-                        key={p.id}
-                        onPress={() => {
-                          setSelectedPlanId(p.id)
-                          setSelectedPlanName(p.name)
-                          setPlanDropdownOpen(false)
-                        }}
-                        className="px-4 py-3"
-                        style={{
-                          backgroundColor:
-                            (selectedPlanId ?? activePlan?.id) === p.id
-                              ? withAlpha(colors.primary, 0.094)
-                              : 'transparent',
-                        }}
-                      >
-                        <Text
-                          style={{
-                            color:
-                              (selectedPlanId ?? activePlan?.id) === p.id
-                                ? colors.primary
-                                : colors.textPrimary,
-                            fontSize: 15,
-                          }}
-                        >
-                          {p.name}
-                        </Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
-                )}
-              </>
+              <SelectField
+                label="Plan"
+                value={planName}
+                placeholder="Select a plan"
+                disabled={plans.length === 0}
+                onPress={() => setChoosingPlan(true)}
+              />
             )}
           </View>
         )}
-
         <FormField
           control={control}
           name="name"
@@ -164,14 +114,20 @@ export function CreateWorkoutScreen({ navigation, route }: Props) {
           multiline
           error={errors.description?.message}
         />
+      </FormPage>
 
-        <Button
-          label={isSubmitting ? 'Creating...' : 'Create Workout'}
-          loading={isSubmitting}
-          onPress={handleSubmit(onSubmit)}
-          disabled={isSubmitting}
-        />
-      </ScrollView>
-    </SafeAreaView>
+      <OptionSheet
+        visible={choosingPlan}
+        onClose={() => setChoosingPlan(false)}
+        title="Plan"
+        options={(plans as PlanResource[]).map((p) => ({ value: p.id, label: p.name }))}
+        selected={planId}
+        onSelect={setSelectedPlanId}
+      />
+    </>
   )
 }
+
+const styles = StyleSheet.create({
+  plan: { marginBottom: 18 },
+})

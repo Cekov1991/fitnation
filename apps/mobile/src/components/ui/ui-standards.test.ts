@@ -57,34 +57,39 @@ describe('ui standards', () => {
     expect(offenders(screens(), /\bArrowLeft\b/g)).toEqual([]);
   });
 
+  it('the back button is the header\'s', () => {
+    expect(offenders(everything(), /<RoundButton[^>]*label="Back"/g, new Set(['components/ui/ScreenHeader.tsx']))).toEqual([]);
+  });
+
   it('screens do not hand-roll a CTA button (use <Button>)', () => {
     // A TouchableOpacity styled like a full-width pill: py-4 with a rounded corner class …
     const nativewind = /className="[^"]*\b(?:py-4[^"]*rounded-(?:xl|2xl)|rounded-(?:xl|2xl)[^"]*py-4)\b[^"]*"/g;
-    // … or the brand gradient wrapped around padding.
-    const gradient = /<LinearGradient[^>]*colors=\{\[colors\.primary,\s*colors\.secondary\]\}/g;
+    expect(offenders(everything(), nativewind)).toEqual([]);
+  });
+
+  it('one solid colour: only <PageFade> draws a gradient', () => {
     const allow = new Set<string>([
-      // The dashboard's partner logo tile is a gradient square, not a button.
-      'screens/placeholders/DashboardScreen.tsx',
-      // The summary's Award medallion is an 80px decorative gradient disc, not a button.
-      'screens/placeholders/WorkoutSummaryScreen.tsx',
+      'components/ui/PageFade.tsx',
+      // The start: the bars of the climbing weight, the ruler's soft ends, and the plan's first day.
+      'components/start/ClimbScene.tsx',
+      'components/start/WeightPicker.tsx',
+      'components/start/PlanReady.tsx',
     ]);
-    const gradientOwners = new Set<string>([
-      ...allow,
-      // Brand-gradient surfaces (cards, the tab strip's active pill, the timer ring), not buttons.
-      'components/ui/GradientText.tsx',
-      // The start chat's reply bubble and progress line.
-      'components/start/BrandGradient.tsx',
-      'components/ui/ToastHost.tsx',
-      'components/ui/WorkoutTemplateSelector.tsx',
-      'components/workout-session/RestTimer.tsx',
-      'components/workout-session/SetLogCard.tsx',
-      'components/workout-session/SetEditCard.tsx',
-      'components/progress/BalanceModal.tsx',
-      'components/progress/StrengthScoreModal.tsx',
-      'components/progress/WeeklyProgressModal.tsx',
-      'screens/placeholders/WorkoutSummaryScreen.tsx',
+    expect(offenders(everything(), /<LinearGradient\b/g, allow)).toEqual([]);
+  });
+
+  it('nothing on a page stands in a box: a surface belongs to what is touched or lies over the page', () => {
+    // Those are components (Pill, Input, SlideUpSheet, SetBox …), so a screen that names a surface is drawing a box.
+    expect(offenders(screens(), /\bcolors\.(?:bgSurface|bgElevated)\b/g)).toEqual([]);
+  });
+
+  it('on or off is <Toggle>, and what is typed is an <Input>', () => {
+    const allow = new Set<string>([
+      'components/ui/Input.tsx',
+      // A number of a set, between its minus and plus.
+      'components/workout-session/StepperField.tsx',
     ]);
-    expect([...offenders(everything(), nativewind), ...offenders(everything(), gradient, gradientOwners)]).toEqual([]);
+    expect(offenders(everything(), /<(?:Switch|TextInput)\b(?! ?\| ?null|>)/g, allow)).toEqual([]);
   });
 
   it('screens do not hand-roll retry or empty states (use <ErrorState> / <EmptyState>)', () => {
@@ -93,6 +98,14 @@ describe('ui standards', () => {
     // A "No … found" sentence rendered directly — not one passed as a prop to EmptyState/ErrorState.
     const empty = /(?<!(?:title|description|message|label)=)(?:>|['"`])\s*No [a-z ]+ (?:found|yet|available|in this [a-z]+)\.?\s*(?:<|['"`])/g;
     expect([...offenders(screens(), retry), ...offenders(screens(), empty)]).toEqual([]);
+  });
+
+  it('a touch never makes the phone vibrate; only the "Rest over" notification does', () => {
+    expect(offenders(everything(), /expo-haptics|\bhapticsEnabled\b|\bVibration\b/g)).toEqual([]);
+  });
+
+  it('a load that failed is said in the words of <ErrorState what="…">', () => {
+    expect(offenders(everything(), /(?:message|title)=\{?["'`](?:Failed to|Unable to|Couldn't load|Could not load)/g)).toEqual([]);
   });
 
   it('a menu at the bottom of the screen is <SlideUpSheet>, and how things move lives in constants/motion.ts', () => {
@@ -113,14 +126,10 @@ describe('ui standards', () => {
     expect(offenders(live, /\bwithTiming\(/g)).toEqual([]);
   });
 
-  it('screens do not hand-roll a dashed "add" tile or a 24-radius card (use <Button variant="dashed"> / <Card variant="summary">)', () => {
+  it('screens do not hand-roll a dashed "add" tile or a 24-radius card (use <Button variant="plain"> and space)', () => {
     const dashed = /border-dashed|borderStyle:\s*'dashed'/g;
     const bigRadius = /\bborderRadius:\s*24\b|\brounded-3xl\b/g;
-    const allow = new Set<string>([
-      // The plan carousel's "Create New" is a 160×140 card-shaped tile in a horizontal list, not a button.
-      'screens/placeholders/DashboardScreen.tsx',
-    ]);
-    expect([...offenders(screens(), dashed, allow), ...offenders(screens(), bigRadius)]).toEqual([]);
+    expect([...offenders(screens(), dashed), ...offenders(screens(), bigRadius)]).toEqual([]);
   });
 
   it('profile questions are asked by the sections in components/profile, not re-drawn in screens', () => {
@@ -147,15 +156,15 @@ describe('ui standards', () => {
     expect(offenders(screens(), literal)).toEqual([]);
   });
 
-  it('small-caps captions are <SectionLabel>', () => {
+  it('captions are <SectionLabel>, in normal letters', () => {
     const nativewind = /className="[^"]*\buppercase\b[^"]*"/g;
     const stylesheet = /textTransform:\s*'uppercase'/g;
-    const allow = new Set<string>([
-      'components/ui/SectionLabel.tsx',
-      // Button labels on the dark plan-building scene are deliberately set in caps.
-      'components/ui/PlanGeneratingOverlay.tsx',
-    ]);
-    expect([...offenders(everything(), nativewind, allow), ...offenders(everything(), stylesheet, allow)]).toEqual([]);
+    expect([...offenders(everything(), nativewind), ...offenders(everything(), stylesheet)]).toEqual([]);
+  });
+
+  it('the app has one look, dark on every phone: nothing asks the phone for its theme', () => {
+    const source = files(SRC).concat(files(SRC, '.ts')).filter((file) => !/\.test\.tsx?$/.test(file));
+    expect(offenders(source, /\buseColorScheme\b|\bAppearance\b|\bdark:[a-z]/g)).toEqual([]);
   });
 
   it('colours come from the theme, not literals', () => {
@@ -168,10 +177,37 @@ describe('ui standards', () => {
       'components/ui/error-boundary.tsx',
       // Google's brand mark; its colours are Google's.
       'components/ui/SocialAuthButtons.tsx',
-      // A single dark scene for the plan refresh; owns its palette by design.
-      'components/ui/PlanGeneratingOverlay.tsx',
     ]);
     const paths = everything().concat(files(SRC, '.ts').filter((f) => !f.endsWith('.test.ts')));
     expect([...offenders(paths, literal, allow), ...offenders(paths, whiteClass, allow)]).toEqual([]);
+  });
+
+  it('a page that comes up from the bottom closes with an X, and no other page does', () => {
+    const navigator = readFileSync(join(SRC, 'navigation/AppNavigator.tsx'), 'utf8');
+    for (const name of ['ExerciseDetail', 'WorkoutSessionExerciseDetail', 'ProgramDetail', 'ExercisePicker', 'WorkoutPreviewExercisePicker']) {
+      const screen = navigator.match(new RegExp(`name="${name}"[\\s\\S]*?/>`))?.[0];
+      expect(screen, name).toContain("animation: 'slide_from_bottom'");
+    }
+    const closing = offenders(everything(), /<ScreenBar closes onBack|^ +closes$/gm).map((hit) => hit.split(':')[0]);
+    expect(closing.sort()).toEqual([
+      'components/exercises/ExercisePage.tsx',
+      'screens/placeholders/ExercisePickerScreen.tsx',
+      'screens/placeholders/ProgramDetailScreen.tsx',
+      'screens/placeholders/WorkoutPreviewExercisePickerScreen.tsx',
+    ]);
+    // The X stands on the left, where the back arrow is, never across from the title.
+    expect(offenders(screens(), /right=\{<RoundButton icon=\{X\}/g)).toEqual([]);
+  });
+
+  it('a long or draggable list waits until its page stands still', () => {
+    for (const screen of ['ExercisePickerScreen', 'WorkoutPreviewExercisePickerScreen', 'ManageExercisesScreen']) {
+      expect(readFileSync(join(SCREENS, 'placeholders', `${screen}.tsx`), 'utf8'), screen).toContain('<OnceArrived');
+    }
+    // No keyboard in the middle of the slide either.
+    expect(offenders(screens(), /<SearchField[^>]*autoFocus/g)).toEqual([]);
+  });
+
+  it('a workout is started with useStartWorkout, which has it ready before its page slides in', () => {
+    expect(offenders(everything(), /\buseStartSession\b/g)).toEqual([]);
   });
 });

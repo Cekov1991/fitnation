@@ -1,5 +1,5 @@
 import { ArrowUpDown, Plus } from 'lucide-react-native'
-import { BUTTON, Button, useButtonContentColor } from '../ui/Button'
+import { Pill, usePillContentColor } from '../ui/Pill'
 
 interface PickExerciseButtonProps {
   kind: 'swap' | 'add'
@@ -17,19 +17,17 @@ const LABEL = { swap: 'Swap', add: 'Add' } as const
  * did not read as "swap", and the rest of the row opens the exercise instead.
  */
 export function PickExerciseButton({ kind, name, loading, disabled, onPress }: PickExerciseButtonProps) {
-  const color = useButtonContentColor('secondary')
+  const color = usePillContentColor()
   const Icon = kind === 'swap' ? ArrowUpDown : Plus
   return (
-    <Button
+    <Pill
+      small
       label={LABEL[kind]}
-      variant="secondary"
-      size="sm"
-      icon={<Icon size={BUTTON.sm.icon} color={color} />}
+      spoken={`${LABEL[kind]} ${name}`}
+      icon={<Icon size={16} color={color} />}
       loading={loading}
       disabled={disabled}
       onPress={onPress}
-      accessibilityLabel={`${LABEL[kind]} ${name}`}
-      style={{ alignSelf: 'center', minWidth: 92 }}
     />
   )
 }
