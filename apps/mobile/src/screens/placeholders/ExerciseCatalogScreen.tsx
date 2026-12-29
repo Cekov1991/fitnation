@@ -1,13 +1,14 @@
 import { useState, useMemo } from 'react'
 import { useDebounce } from '../../hooks/useDebounce'
-import { View, Text, TextInput, FlatList, TouchableOpacity } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
-import { Search, Dumbbell } from 'lucide-react-native'
+import { FlatList, StyleSheet, View } from 'react-native'
+import { Dumbbell } from 'lucide-react-native'
 import { useExercises, useMuscleGroups, useEquipmentTypes } from '@fit-nation/shared'
 import { useNavigation } from '@react-navigation/native'
-import { useTheme } from '../../context/ThemeContext'
 import { ExerciseCard } from '../../components/exercises/ExerciseCard'
 import { ExerciseFilters } from '../../components/exercises/ExerciseFilters'
+import { EXERCISE_ROW } from '../../components/exercises/ExerciseRow'
+import { SearchField } from '../../components/exercises/SearchField'
+import { Page } from '../../components/ui/Page'
 import { SkeletonBox } from '../../components/ui/SkeletonBox'
 import { PageTitle } from '../../components/ui/ScreenHeader'
 import { ErrorState } from '../../components/ui/ErrorState'
@@ -21,7 +22,6 @@ import type { ExerciseResource } from '@fit-nation/shared'
 type Nav = NativeStackNavigationProp<AppStackParamList>
 
 export function ExerciseCatalogScreen() {
-  const { colors } = useTheme()
   const navigation = useNavigation<Nav>()
   const [search, setSearch] = useState('')
   const [filters, setFilters] = useState<ExerciseFilterState>(NO_FILTERS)
@@ -38,39 +38,12 @@ export function ExerciseCatalogScreen() {
   const isNarrowed = search.length > 0 || hasActiveFilter(filters)
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1" style={{ backgroundColor: colors.bgBase }}>
-      {/* Header */}
-      <View className="pb-3" style={{ paddingHorizontal: SCREEN.paddingX }}>
+    <Page inTabs>
+      <View style={styles.head}>
         <PageTitle title="Exercises" />
-
-        {/* Search bar */}
-        <View
-          className="flex-row items-center px-4 py-3 rounded-xl gap-3"
-          style={{ backgroundColor: colors.bgSurface }}
-        >
-          <Search size={18} color={colors.textMuted} />
-          <TextInput
-            className="flex-1 text-base"
-            style={{ color: colors.textPrimary }}
-            placeholder="Search exercises..."
-            placeholderTextColor={colors.textMuted}
-            value={search}
-            onChangeText={setSearch}
-            returnKeyType="search"
-            autoCapitalize="none"
-            autoCorrect={false}
-          />
-          {search.length > 0 && (
-            <TouchableOpacity onPress={() => setSearch('')}>
-              <Text className="text-sm" style={{ color: colors.textSecondary }}>
-                Clear
-              </Text>
-            </TouchableOpacity>
-          )}
-        </View>
+        <SearchField value={search} onChange={setSearch} />
       </View>
 
-      {/* Muscle / Equipment dropdowns + result count */}
       <ExerciseFilters
         muscleGroups={muscleGroups}
         equipmentTypes={equipmentTypes}
@@ -79,11 +52,10 @@ export function ExerciseCatalogScreen() {
         resultCount={isLoading || isError ? null : filtered.length}
       />
 
-      {/* Exercise List */}
       {isLoading ? (
-        <View className="pt-2" style={{ paddingHorizontal: SCREEN.paddingX }}>
+        <View style={styles.loading}>
           {Array.from({ length: 7 }).map((_, i) => (
-            <SkeletonBox key={i} height={72} className="mb-3" />
+            <SkeletonBox key={i} height={EXERCISE_ROW.thumb} />
           ))}
         </View>
       ) : isError ? (
@@ -92,7 +64,7 @@ export function ExerciseCatalogScreen() {
         <FlatList
           data={filtered}
           keyExtractor={item => item.id.toString()}
-          contentContainerStyle={{ paddingHorizontal: SCREEN.paddingX, paddingTop: 4, paddingBottom: SCREEN.paddingBottom }}
+          contentContainerStyle={styles.list}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           renderItem={({ item }) => (
@@ -109,7 +81,7 @@ export function ExerciseCatalogScreen() {
               action={
                 isNarrowed
                   ? {
-                      label: 'Clear filters',
+                      label: 'Clear Filters',
                       onPress: () => {
                         setSearch('')
                         setFilters(NO_FILTERS)
@@ -121,6 +93,12 @@ export function ExerciseCatalogScreen() {
           }
         />
       )}
-    </SafeAreaView>
+    </Page>
   )
 }
+
+const styles = StyleSheet.create({
+  head: { paddingHorizontal: SCREEN.paddingX },
+  loading: { paddingHorizontal: SCREEN.paddingX, gap: EXERCISE_ROW.rowGap },
+  list: { paddingHorizontal: SCREEN.paddingX, paddingBottom: SCREEN.paddingBottom },
+})

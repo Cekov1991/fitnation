@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { StyleSheet, Text, TouchableOpacity, View, type StyleProp, type ViewStyle } from 'react-native'
 import { SECTION_GAP } from '../../constants/layout'
 import { TYPE } from '../../constants/type'
@@ -8,12 +9,14 @@ interface SectionHeaderProps {
   /** A sentence under it. */
   subtitle?: string
   action?: { label: string; onPress: () => void }
+  /** Something else across from the title: a round button. */
+  right?: ReactNode
   /** Margins only. */
   style?: StyleProp<ViewStyle>
 }
 
 /** The heading over a part of a page ("Recent Sessions"), with room above it instead of a line or a box. */
-export function SectionHeader({ title, subtitle, action, style }: SectionHeaderProps) {
+export function SectionHeader({ title, subtitle, action, right, style }: SectionHeaderProps) {
   const { colors } = useTheme()
   return (
     <View style={[styles.header, style]}>
@@ -24,6 +27,7 @@ export function SectionHeader({ title, subtitle, action, style }: SectionHeaderP
             <Text style={[styles.action, { color: colors.primary }]}>{action.label}</Text>
           </TouchableOpacity>
         )}
+        {right}
       </View>
       {!!subtitle && <Text style={[styles.subtitle, { color: colors.textSecondary }]}>{subtitle}</Text>}
     </View>

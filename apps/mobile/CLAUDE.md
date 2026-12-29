@@ -50,6 +50,9 @@ spellings of the same caption.
 | The picture of a program or routine | `ui/Cover` |
 | A plan or program on a page with several; a workout in it; how far someone is | `plans/PlanHead`, `plans/WorkoutLine`, `plans/WeekBar` |
 | An exercise in a workout being put together (drag, tap for its menu, swipe) | `exercises/ExerciseSwipeRow` in a `SortableList`, `exercises/exerciseActions`, `exercises/EditTargetsSheet` |
+| An exercise's own page, in the catalog and in a workout: video or photo, muscles, history | `exercises/ExercisePage` |
+| The muscles an exercise works, drawn in the gym's colors | `exercises/MuscleMap` (a muscle it doesn't know: the server's picture) |
+| Numbers from session to session | `exercises/HistoryChart` |
 | The search over a list of exercises | `exercises/SearchField` |
 | Numbers to compare, as thin lines | `progress/Bars` |
 | The week's workouts as dots | `ui/WeekDots` |
@@ -65,7 +68,6 @@ spellings of the same caption.
 | An exercise with its thumbnail, name, second line, trailing control | `exercises/ExerciseRow` |
 | A row from an `ExerciseResource` in a FlatList | `exercises/ExerciseCard` (thin `ExerciseRow` wrapper) |
 | The Swap / Add button on a picker's row | `exercises/PickExerciseButton`; what a swap offers, and in which order, in `lib/swapCandidates.ts` |
-| The line above a list that says its rows swipe | `SwipeHint` in `ui/SwipeAction` |
 | The top of the live session: the exercise's photo, its name, the strip of small photos | `workout-session/WorkoutTop`, `ExerciseNavTabs`; how high it is in `topSizes.ts`. It folds away under the keyboard |
 | The open set (to log or to edit), the one surface on that page | `workout-session/SetBox` |
 | A number of a set with its − and + (weight, reps) — tappable for keyboard entry, suggestion as placeholder | `workout-session/StepperField` |

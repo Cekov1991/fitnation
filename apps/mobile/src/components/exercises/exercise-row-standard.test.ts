@@ -30,8 +30,8 @@ const ALLOWED = new Set([
   'components/exercises/ExerciseRow.tsx',
   // The strip of small photos in the live session: a picture to tap, no row.
   'components/workout-session/ExerciseNavTabs.tsx',
-  'screens/placeholders/ExerciseDetailScreen.tsx',
-  'screens/placeholders/WorkoutSessionExerciseDetailScreen.tsx',
+  // The exercise's own page: its photo stands at the top, large.
+  'components/exercises/ExercisePage.tsx',
 ]);
 
 /** An <Image> tag's `source={{ uri: <expr> }}`, captured expression. */

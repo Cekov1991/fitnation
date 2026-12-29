@@ -170,7 +170,7 @@ export function ExercisePickerScreen({ route, navigation }: Props) {
               action={
                 isNarrowed
                   ? {
-                      label: 'Clear filters',
+                      label: 'Clear Filters',
                       onPress: () => {
                         setSearch('')
                         setFilters(NO_FILTERS)

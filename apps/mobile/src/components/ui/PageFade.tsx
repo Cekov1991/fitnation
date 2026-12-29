@@ -11,6 +11,8 @@ const FADES = {
   photo: [[0, 0], [0.34, 0], [0.97, 1]],
   /** The same photo darkened at its top, where words stand on it. */
   photoTop: [[0, 0.94], [0.17, 0.78], [0.5, 0]],
+  /** A photo or video at the top of a page that stands still: more of it stays clear. */
+  hero: [[0, 0], [0.48, 0], [1, 1]],
   /** A photo with only a round button on it. */
   photoTopLight: [[0, 0.6], [0.34, 0]],
 } as const

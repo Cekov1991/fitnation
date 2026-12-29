@@ -41,6 +41,10 @@ export const defaultColors = {
   error: '#EF4444',
   warning: '#F59E0B',
 
+  // The drawing of the muscles: the body, and a muscle that isn't worked
+  bodySkin: '#1B232E',
+  bodyMuscle: '#3C4858',
+
   // Overlays
   /** Backdrop behind sheets, dialogs and modals. */
   scrim: 'rgba(0, 0, 0, 0.55)',
