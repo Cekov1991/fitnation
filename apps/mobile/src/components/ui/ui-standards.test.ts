@@ -64,13 +64,32 @@ describe('ui standards', () => {
   it('screens do not hand-roll a CTA button (use <Button>)', () => {
     // A TouchableOpacity styled like a full-width pill: py-4 with a rounded corner class …
     const nativewind = /className="[^"]*\b(?:py-4[^"]*rounded-(?:xl|2xl)|rounded-(?:xl|2xl)[^"]*py-4)\b[^"]*"/g;
-    // … or the brand gradient wrapped around padding.
-    const gradient = /<LinearGradient[^>]*colors=\{\[colors\.primary,\s*colors\.secondary\]\}/g;
-    const gradientOwners = new Set<string>([
-      // Brand-gradient surfaces (cards, the tab strip's active pill, the timer ring), not buttons.
-      'components/ui/GradientText.tsx',
+    expect(offenders(everything(), nativewind)).toEqual([]);
+  });
+
+  it('one solid colour: only <PageFade> draws a gradient', () => {
+    const allow = new Set<string>([
+      'components/ui/PageFade.tsx',
+      // The start: the bars of the climbing weight, the ruler's soft ends, and the plan's first day.
+      'components/start/ClimbScene.tsx',
+      'components/start/WeightPicker.tsx',
+      'components/start/PlanReady.tsx',
     ]);
-    expect([...offenders(everything(), nativewind), ...offenders(everything(), gradient, gradientOwners)]).toEqual([]);
+    expect(offenders(everything(), /<LinearGradient\b/g, allow)).toEqual([]);
+  });
+
+  it('nothing on a page stands in a box: a surface belongs to what is touched or lies over the page', () => {
+    // Those are components (Pill, Input, SlideUpSheet, SetBox …), so a screen that names a surface is drawing a box.
+    expect(offenders(screens(), /\bcolors\.(?:bgSurface|bgElevated)\b/g)).toEqual([]);
+  });
+
+  it('on or off is <Toggle>, and what is typed is an <Input>', () => {
+    const allow = new Set<string>([
+      'components/ui/Input.tsx',
+      // A number of a set, between its minus and plus.
+      'components/workout-session/StepperField.tsx',
+    ]);
+    expect(offenders(everything(), /<(?:Switch|TextInput)\b(?! ?\| ?null|>)/g, allow)).toEqual([]);
   });
 
   it('screens do not hand-roll retry or empty states (use <ErrorState> / <EmptyState>)', () => {

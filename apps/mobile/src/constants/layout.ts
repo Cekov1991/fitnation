@@ -9,10 +9,8 @@ export const SCREEN = {
   paddingX: 16,
   /** Space above the header on a stacked screen. */
   paddingTop: 16,
-  /** Bottom inset of scroll content when nothing is pinned below it. */
+  /** Bottom inset of scroll content. A main button stands under what scrolls (`ui/PageFooter`), so it needs no more. */
   paddingBottom: 24,
-  /** Bottom inset of scroll content when a footer CTA is pinned over it. */
-  paddingBottomWithFooter: 120,
 } as const
 
 export const RADIUS = {
@@ -20,7 +18,7 @@ export const RADIUS = {
   control: 12,
   /** List rows, full-width buttons. */
   row: 16,
-  /** Summary cards, sheets, dialogs. */
+  /** Menus from the bottom, dialogs. */
   card: 24,
   pill: 999,
 } as const

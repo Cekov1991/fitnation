@@ -31,10 +31,6 @@ export const defaultColors = {
   /** Finished, active or a best. ThemeProvider derives it from the brand (brandMarks). */
   done: '#F97316',
 
-  // Segment control
-  segmentTrack: 'rgba(17, 24, 39, 0.5)',
-  segmentActive: 'rgba(31, 41, 55, 0.4)',
-
   // Status
   /** A good result. ThemeProvider swaps this green for a brand colour where one is clearly neither red nor yellow (brandMarks). */
   success: '#22C55E',
@@ -48,10 +44,6 @@ export const defaultColors = {
   // Overlays
   /** Backdrop behind sheets, dialogs and modals. */
   scrim: 'rgba(0, 0, 0, 0.55)',
-  /** Darkening over a cover photo so text on it stays legible. */
-  imageScrim: 'rgba(0, 0, 0, 0.45)',
-  /** Text and icons laid over a cover photo. */
-  textOnImage: '#FFFFFF',
   /** Full-screen media viewer background. */
   mediaBackdrop: '#000000',
 }

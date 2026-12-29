@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native'
 import { Pill, PILL } from './Pill'
 
-export interface PillOption<T> {
+interface PillOption<T> {
   value: T
   label: string
   /** Read out instead of the label: "3 days" for a 3. */

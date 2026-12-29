@@ -48,9 +48,6 @@ export function WeeklyProgressModal({ visible, onClose }: WeeklyProgressModalPro
   const trainingDaysGoal = profileUser?.profile?.training_days_per_week ?? null
   const weeklyGoalMessage = getWeeklyGoalMessage(currentWeekWorkouts, trainingDaysGoal)
 
-  const isPositive = trend === 'up'
-  const isNeutral = trend === 'same'
-
   const trendColor = trend === 'down' ? colors.error : colors.primary
   const trendLabel = trend === 'up' ? 'IMPROVING' : trend === 'same' ? 'STEADY' : 'DECLINING'
   const goalReached = trainingDaysGoal != null && currentWeekWorkouts >= trainingDaysGoal

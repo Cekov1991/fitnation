@@ -45,6 +45,9 @@ spellings of the same caption.
 | A row of words with a hairline (what was done, a program, a record) | `ui/LineRow` |
 | The page's main button, always on the screen | `ui/PageFooter` under the ScrollView |
 | A page to fill something in, with the button that saves it always in sight | `ui/FormPage` |
+| What is typed: a field, a password; a field that opens a list | `ui/Input` (in a form `ui/FormField`), `ui/PasswordInput`, `ui/SelectField` |
+| What went wrong with a form as a whole | `ui/FormError` |
+| A page on the way in: sign in, a new password, check your email | `ui/AuthPage` |
 | On or off | `ui/Toggle` |
 | The three dots at the end of a row or a title | `ui/DotsButton` |
 | The picture of a program or routine | `ui/Cover` |
@@ -73,8 +76,7 @@ spellings of the same caption.
 | The open set (to log or to edit), the one surface on that page | `workout-session/SetBox` |
 | A number of a set with its − and + (weight, reps) — tappable for keyboard entry, suggestion as placeholder | `workout-session/StepperField` |
 | The exercise's reference blocks behind the open set's ⓘ button — progression story (with its Use/Keep choice), all-time best, last-session table | `workout-session/ExerciseInfoSheet` |
-| A surface block in a stack | `ui/Card` |
-| The headline card of a screen, an auth form, a notes card (radius 24, hairline border) | `ui/Card variant="summary"` |
+| A subscription to choose on the payment page | `paywall/PlanChoice` |
 | Loading placeholder | `ui/SkeletonBox` |
 | Confirm before a destructive action | `ui/ConfirmDialog` |
 | A menu at the bottom of the screen: it slides up, the backdrop only fades | `ui/SlideUpSheet` draws the surface, the title and the message; put `ui/MenuRow`s in it, or use `ui/ActionSheet`, `ui/OptionSheet`. What a tap leads to waits for `onClosed` (an iPhone shows one pop-up at a time) |
@@ -88,10 +90,10 @@ spellings of the same caption.
 
 | Token | Where | Values |
 |---|---|---|
-| `SCREEN` | `constants/layout.ts` | gutter `paddingX` 16; `paddingTop` 16; `paddingBottom` 24, or `paddingBottomWithFooter` 120 under a pinned CTA |
+| `SCREEN` | `constants/layout.ts` | gutter `paddingX` 16; `paddingTop` 16; `paddingBottom` 24 |
 | `TYPE` | `constants/type.ts` | big 28/34 800 (24/30 on a phone under 700 high) · mid 20/26 700 · name 16/21 600 · body 16/24 · second and label 14/20 · figures 52, 42, 26 |
-| `RADIUS` | `constants/layout.ts` | `control` 12 (inputs, chips, thumbnails, sm buttons), `row` 16 (list rows, md buttons), `card` 24 (summary cards, sheets, dialogs), `pill` 999 |
-| `STACK_GAP` / `SECTION_GAP` | `constants/layout.ts` | 12 between cards in a list, 24 between sections |
+| `RADIUS` | `constants/layout.ts` | `control` 12 (inputs, chips, thumbnails, sm buttons), `row` 16 (list rows, md buttons), `card` 24 (menus, dialogs), `pill` 999 |
+| `STACK_GAP` / `SECTION_GAP` | `constants/layout.ts` | 12 between things in a stack, 24 between sections |
 | `BUTTON` | `ui/Button.tsx` | md: at least 54 high, text 16, radius 16 · sm: at least 44, text 14, radius 12; 700 on a fill, 600 on an outline or alone |
 | `HEADER` | `ui/ScreenHeader.tsx` | the back button on a line of its own, under it `ui/Big` in `textPrimary` and a sentence in `textSecondary` |
 | `SECTION_LABEL` | `ui/SectionLabel.tsx` | 14/500 in normal letters, `textSecondary` (`tone="muted"` after its value), mb 8 |
@@ -115,10 +117,8 @@ palette, and nothing asks the phone for its theme. Partners re-skin
 
 | Need | Token |
 |---|---|
-| Text/icon on a brand-filled surface (card, selected chip) | `colors.textButton` — never `'#fff'` or `text-white` |
-| Text/icon on a solid button | `useButtonContentColor(variant)` — white, or `textButtonDark` where the brand colour is too bright for it (`readableOn`) |
-| Text/icon over a cover photo | `colors.textOnImage` |
-| Darkening over a cover photo | `colors.imageScrim` |
+| Text/icon on a solid button or a chosen pill | `useButtonContentColor(variant)`, `usePillContentColor(true)` — white, or `textButtonDark` where the brand colour is too bright for it (`readableOn`). Never `'#fff'` |
+| Words on a photo | `textPrimary`, on a photo that fades into the page (`PageFade`) |
 | Backdrop behind a sheet / dialog / modal | `colors.scrim` |
 | Full-screen media viewer background | `colors.mediaBackdrop` |
 | Finished, active or a best (Finish, a done day, ACTIVE, NEW PR) | `colors.done` |
@@ -166,8 +166,8 @@ exists only as `PageFade`.
 
 `components/profile/` owns the questions as a page: a section is controlled
 (`draft`, `onChange(patch)`, optional `errors`) and renders no headline; the
-Profile tab is its shell (`ScreenHeader title={meta.title}
-subtitle={meta.question}`, prefilled draft, `Save` enabled when
+Profile tab is its shell (`FormPage` with `meta.question` as its big line and
+`meta.hint` under it, prefilled draft, `Save` enabled when
 `isSectionDirty`, `validateSection` on save). Field bounds come from the shared
 `createProfileSchema`, so web and mobile agree.
 
@@ -195,7 +195,7 @@ to ask for someone's weight.
   copy ("This routine has no description yet.") is not an empty state — keep it a
   sentence and do not start it with "No …", which the guard reads as a hand-rolled one.
 - `SectionLabel` takes `color` for a caption that carries a status or brand colour
-  (a status chip, the plan name on a brand card) and `numberOfLines`; `style` is
+  (a status, a plan's name) and `numberOfLines`; `style` is
   for margins. A `ChevronLeft` paired with `ChevronRight` in a pager is fine; only
   `ArrowLeft` is reserved for `ScreenHeader`.
 - Scroll bottom padding is `SCREEN.paddingBottom` (24) or, under a pinned footer,

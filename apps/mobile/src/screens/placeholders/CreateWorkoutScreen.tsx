@@ -1,18 +1,16 @@
 import { useState } from 'react'
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { ChevronDown } from 'lucide-react-native'
 import { useCreateTemplate, usePlans } from '@fit-nation/shared'
 import type { PlanResource } from '@fit-nation/shared'
-import { TYPE } from '../../constants/type'
-import { useTheme } from '../../context/ThemeContext'
 import { Button } from '../../components/ui/Button'
 import { FormField } from '../../components/ui/FormField'
 import { FormPage } from '../../components/ui/FormPage'
 import { FIELD } from '../../components/ui/Input'
 import { OptionSheet } from '../../components/ui/OptionSheet'
+import { SelectField } from '../../components/ui/SelectField'
 import { SectionLabel } from '../../components/ui/SectionLabel'
 import { SkeletonBox } from '../../components/ui/SkeletonBox'
 import { showToast } from '../../lib/toast'
@@ -27,7 +25,6 @@ type WorkoutFormData = z.infer<typeof workoutFormSchema>
 type Props = AppScreenProps<'CreateWorkout'>
 
 export function CreateWorkoutScreen({ navigation, route }: Props) {
-  const { colors } = useTheme()
   const { data: plans = [], isLoading: isPlansLoading } = usePlans()
   const createTemplate = useCreateTemplate()
   const [choosingPlan, setChoosingPlan] = useState(false)
@@ -92,19 +89,13 @@ export function CreateWorkoutScreen({ navigation, route }: Props) {
             {isPlansLoading ? (
               <SkeletonBox height={FIELD.minHeight} />
             ) : (
-              <TouchableOpacity
-                onPress={() => setChoosingPlan(true)}
+              <SelectField
+                label="Plan"
+                value={planName}
+                placeholder="Select a plan"
                 disabled={plans.length === 0}
-                activeOpacity={0.7}
-                accessibilityRole="button"
-                accessibilityLabel={`Plan: ${planName ?? 'Select a plan'}`}
-                style={[styles.field, { backgroundColor: colors.bgSurface, borderColor: colors.border }]}
-              >
-                <Text numberOfLines={1} style={[styles.planName, { color: planName ? colors.textPrimary : colors.textMuted }]}>
-                  {planName ?? 'Select a plan'}
-                </Text>
-                <ChevronDown size={20} color={colors.textSecondary} />
-              </TouchableOpacity>
+                onPress={() => setChoosingPlan(true)}
+              />
             )}
           </View>
         )}
@@ -139,14 +130,4 @@ export function CreateWorkoutScreen({ navigation, route }: Props) {
 
 const styles = StyleSheet.create({
   plan: { marginBottom: 18 },
-  field: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    minHeight: FIELD.minHeight,
-    paddingHorizontal: FIELD.paddingHorizontal,
-    borderWidth: 1,
-    borderRadius: FIELD.radius,
-  },
-  planName: { ...TYPE.body, flex: 1 },
 })

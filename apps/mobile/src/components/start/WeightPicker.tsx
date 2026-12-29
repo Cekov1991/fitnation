@@ -12,7 +12,6 @@ import { tick } from '../../lib/haptics'
 import { SCALE_BLOCK, clampWeight, openingWeight, sameSpot, weightScale } from '../../screens/Onboarding/weightScale'
 import { Button } from '../ui/Button'
 import { spotOf, type Spot } from './AnswerPill'
-import { START } from './tokens'
 
 export const WEIGHT_PICKER = {
   /** The number: a fifth of the screen wide, within reason; smaller on a short phone. */
