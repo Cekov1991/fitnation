@@ -36,6 +36,7 @@ import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { ExerciseOptionsMenu } from '../../components/workout-session/ExerciseOptionsMenu'
 import { showToast } from '../../lib/toast'
 import { startRestAlert, adjustRestAlert, cancelRestAlert } from '../../lib/restTimerAlert'
+import type { ExerciseTab } from '../../components/exercises/exerciseTabs'
 import type { AppScreenProps } from '../../navigation/types'
 import type { CompleteSessionResponse, SessionExerciseDetail } from '@fit-nation/shared'
 
@@ -267,10 +268,10 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
   }, [nextIndex])
 
   const handleView = useCallback(
-    (detail: SessionExerciseDetail | undefined) => {
+    (detail: SessionExerciseDetail | undefined, tab: ExerciseTab) => {
       const exerciseId = detail?.session_exercise.exercise_id
       if (exerciseId != null) {
-        navigation.navigate('WorkoutSessionExerciseDetail', { sessionId, exerciseId })
+        navigation.navigate('WorkoutSessionExerciseDetail', { sessionId, exerciseId, tab })
       }
     },
     [navigation, sessionId]
@@ -513,6 +514,8 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
                 onStartRest={handleStartRest}
                 onNext={nextIndex != null ? handleNext : undefined}
                 onSwap={() => handleSwap(currentExercise)}
+                onOpenHistory={() => handleView(currentExercise, 'performance')}
+                onOpenHowTo={() => handleView(currentExercise, 'guidance')}
                 pageHeight={pageHeight}
                 covered={covered}
                 room={room}
@@ -558,7 +561,7 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
         visible={menuExercise != null}
         onClose={() => setMenuExercise(null)}
         onClosed={handleMenuClosed}
-        onView={() => runOnMenuExercise(handleView)}
+        onView={() => runOnMenuExercise((detail) => handleView(detail, 'guidance'))}
         onSwap={() => runOnMenuExercise(handleSwap)}
         onRemove={() => runOnMenuExercise(handleRemove)}
         canRemove={exerciseCount > 1}

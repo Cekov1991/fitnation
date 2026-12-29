@@ -2,7 +2,7 @@ import { useState, useCallback, useMemo, useEffect, useRef } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Keyboard, ScrollView, StyleSheet, View } from 'react-native'
 import { useReducedMotion } from 'react-native-reanimated'
-import { ArrowRight, ArrowUpDown, Info, Plus } from 'lucide-react-native'
+import { ArrowRight, ArrowUpDown, ChartLine, Play, Plus } from 'lucide-react-native'
 import {
   useLogSet,
   useUpdateSet,
@@ -24,18 +24,19 @@ import { SCREEN } from '../../constants/layout'
 import { DEAF_MS } from '../../constants/motion'
 import { useTheme } from '../../context/ThemeContext'
 import { BUTTON, Button, useButtonContentColor } from '../ui/Button'
-import { RoundButton } from '../ui/RoundButton'
+import { PILL, Pill } from '../ui/Pill'
 import { SoftList, type SoftItem } from '../ui/SoftList'
 import type { Rest } from '../ui/softListMoves'
 import { CompletedSetRow, PendingSetRow } from './SetRow'
 import { SetLogCard } from './SetLogCard'
 import { SetEditCard } from './SetEditCard'
-import { progressionCopy } from './progressionCopy'
+import { lineAfter, progressionOf } from './progressionCopy'
 import { draftWeight } from './draftWeight'
 import { weightBadgeFor } from './setLogHints'
 import { labelAfter, setLabel } from './afterRest'
 import { scrollToShow } from './sessionMoves'
 import { ExerciseInfoSheet } from './ExerciseInfoSheet'
+import { WhyLine } from './WhyLine'
 import { SetOptionsMenu } from './SetOptionsMenu'
 import { showToast } from '../../lib/toast'
 import type { SessionExerciseDetail } from '@fit-nation/shared'
@@ -48,7 +49,7 @@ import type { SessionExerciseDetail } from '@fit-nation/shared'
 // docs/specs/0007-default-target-autopatch-never-retries.md.
 const autoFixedSessionExerciseIds = new Set<number>()
 
-// The progression banner's answer per exercise, for this app session: "Use
+// The line's answer per exercise, for this app session: "Use
 // <lighter>" fills the Weight field (buildSlots then carries it to the sets
 // after), "Keep" stays with today's suggestion. Held here rather than in the page, which remounts on
 // every exercise switch; like the screen's drafts, an app restart forgets it.
@@ -77,6 +78,9 @@ interface ExercisePageProps {
   onNext?: () => void
   /** Another exercise in its place: offered beside Add Set until the first set is logged. */
   onSwap: () => void
+  /** The exercise's own page: how it went, or how it is done. */
+  onOpenHistory: () => void
+  onOpenHowTo: () => void
   /** Height of the page, also while the keyboard makes it shorter. */
   pageHeight: number
   /** How much of its bottom the rest timer and the Finish button cover right now. */
@@ -96,6 +100,8 @@ export function ExercisePage({
   onStartRest,
   onNext,
   onSwap,
+  onOpenHistory,
+  onOpenHowTo,
   pageHeight,
   covered,
   room,
@@ -114,13 +120,13 @@ export function ExercisePage({
   const [editReps, setEditReps] = useState('')
 
   const [setMenuSetNumber, setSetMenuSetNumber] = useState<number | null>(null)
-  // The reference blocks (progression, best set, last session) are behind the ⓘ.
+  // The story behind the line over the sets.
   const [infoOpen, setInfoOpen] = useState(false)
 
   const { session_exercise, logged_sets, previous_sets } = exerciseDetail
   const exercise = session_exercise.exercise
 
-  // The progression banner's one choice (see progressionChoices): "Use
+  // The line's one choice (see progressionChoices): "Use
   // <lighter>" fills the Weight field; "Keep" just dismisses.
   const choiceKey = `${session_exercise.id}:${session_exercise.exercise_id}`
   const [progressionChoice, setProgressionChoice] = useState(() => progressionChoices.get(choiceKey) ?? null)
@@ -143,28 +149,12 @@ export function ExercisePage({
   const firstPending = slots.find(s => s.kind === 'pending')
   const firstPendingSetNumber = firstPending?.setNumber ?? null
   // After the first set this is the weight just logged (buildSlots carries it),
-  // so a lighter weight taken from the banner holds without its own rule here.
+  // so a lighter weight taken from the line's choice holds without its own rule here.
   const defaultWeight = firstPending?.kind === 'pending' ? firstPending.prefill.weight : null
   const defaultReps = firstPending?.kind === 'pending' ? firstPending.prefill.reps : minReps
 
   const suggestion = suggestedWeight(exerciseDetail)
-  const banner = useMemo(
-    () =>
-      progressionCopy({
-        status: progressionStatus,
-        progressionMode,
-        weighted: allowWeightLogging,
-        weightUnit,
-        targetWeight: suggestion,
-        weightStep: session_exercise.weight_step,
-        loweredWeight: session_exercise.target_weight_lowered,
-        maxTargetReps: maxReps,
-        totalRepsPrevious: session_exercise.total_reps_previous,
-        totalRepsTarget: session_exercise.total_reps_target,
-        previousWeight: previous_sets[0]?.weight ?? null,
-      }),
-    [progressionStatus, progressionMode, allowWeightLogging, weightUnit, suggestion, session_exercise, maxReps, previous_sets]
-  )
+  const why = useMemo(() => progressionOf(exerciseDetail, weightUnit), [exerciseDetail, weightUnit])
   const weightBadge = weightBadgeFor({
     allowWeightLogging,
     loggedSets: logged_sets.length,
@@ -447,9 +437,50 @@ export function ExercisePage({
     }
   }, [activeSlot, deleteSet, updateSessionExercise, queryClient, sessionId, session_exercise.id, targetSets])
 
+  // The choice is open until it is made or a set is logged; the line itself always stays.
+  const choosing = why.offer != null && !progressionChoice && logged_sets.length === 0
+  const above: SoftItem[] = [
+    {
+      place: 'doors',
+      face: 'doors',
+      node: (
+        <View style={styles.doors}>
+          <Pill small label="History" icon={<ChartLine size={16} color={colors.textPrimary} />} onPress={onOpenHistory} />
+          <Pill small label="How-To" icon={<Play size={16} color={colors.textPrimary} />} onPress={onOpenHowTo} />
+        </View>
+      ),
+    },
+    {
+      place: 'why',
+      face: choosing ? 'choice' : 'line',
+      node: (
+        <WhyLine
+          copy={why}
+          line={lineAfter(why, progressionChoice, weightUnit)}
+          onOpen={() => setInfoOpen(true)}
+          weightUnit={weightUnit}
+          choice={
+            choosing
+              ? {
+                  onUse: (w) => {
+                    onLogWeightChange(formatWeight(w))
+                    // Last time's reps were at the heavier weight (buildSlots' rule:
+                    // a changed load opens at the bottom of the range).
+                    onLogRepsChange(String(minReps))
+                    chooseProgression({ kind: 'lowered', weight: w })
+                  },
+                  onKeep: () => chooseProgression({ kind: 'kept' }),
+                }
+              : undefined
+          }
+        />
+      ),
+    },
+  ]
+
   // Every set keeps its place and shows another face there: waiting, open, done,
   // or being edited. SoftList turns one into the other without a jump.
-  const items = slots.map((slot): SoftItem => {
+  const sets = slots.map((slot): SoftItem => {
     const place = placeOfSet(slot.setNumber)
 
     if (slot.kind === 'completed') {
@@ -502,8 +533,6 @@ export function ExercisePage({
             onRepsChange={onLogRepsChange}
             onLog={handleLog}
             onStartTimer={handleStartTimer}
-            onOpenInfo={() => setInfoOpen(true)}
-            infoAttention={banner?.offer != null && !progressionChoice && logged_sets.length === 0}
             defaultWeight={defaultWeight}
             choosesWeight={suggestion == null && previous_sets.length === 0}
             defaultReps={defaultReps}
@@ -539,6 +568,8 @@ export function ExercisePage({
       ),
     }
   })
+
+  const items = [...above, ...sets]
 
   if (!editingLogId) {
     items.push({
@@ -591,30 +622,8 @@ export function ExercisePage({
       place: 'next',
       face: 'filled',
       node: (
-        <View style={[styles.next, styles.beside]}>
-          <Button
-            label="Next Exercise"
-            iconRight={<ArrowRight size={BUTTON.md.icon} color={nextColor} />}
-            onPress={onNext}
-            style={styles.fill}
-          />
-          <RoundButton beside icon={Info} iconSize={22} label="Exercise Info" onPress={() => setInfoOpen(true)} />
-        </View>
-      ),
-    })
-  }
-  if (!editingLogId && !onNext && isComplete) {
-    items.push({
-      place: 'next',
-      face: 'info',
-      node: (
         <View style={styles.next}>
-          <Button
-            variant="secondary"
-            label="Exercise Info"
-            icon={<Info size={BUTTON.md.icon} color={colors.textPrimary} />}
-            onPress={() => setInfoOpen(true)}
-          />
+          <Button label="Next Exercise" iconRight={<ArrowRight size={BUTTON.md.icon} color={nextColor} />} onPress={onNext} />
         </View>
       ),
     })
@@ -634,47 +643,11 @@ export function ExercisePage({
         scrolledRef.current = e.nativeEvent.contentOffset.y
       }}
     >
-      {/* Sets — the progression banner, best set and last session now live in
-          the ⓘ sheet (ExerciseInfoSheet), so the scroll holds only the sets. */}
       <View style={styles.sets}>
         <SoftList items={items} gap={0} stepping="open" onMeasured={handleMeasured} />
       </View>
 
-      <ExerciseInfoSheet
-        visible={infoOpen}
-        onClose={() => setInfoOpen(false)}
-        exerciseName={exercise?.name ?? 'Exercise'}
-        metaLine={`${targetSets} sets · ${minReps}–${maxReps} reps${session_exercise.rest_seconds ? ` · rest ${session_exercise.rest_seconds}s` : ''}`}
-        banner={banner}
-        weightUnit={weightUnit}
-        onUseWeight={
-          progressionChoice || logged_sets.length > 0
-            ? undefined
-            : (w) => {
-                onLogWeightChange(formatWeight(w))
-                // Last time's reps were at the heavier weight (buildSlots' rule:
-                // a changed load opens at the bottom of the range).
-                onLogRepsChange(String(minReps))
-                chooseProgression({ kind: 'lowered', weight: w })
-                setInfoOpen(false)
-              }
-        }
-        onKeep={
-          progressionChoice || logged_sets.length > 0
-            ? undefined
-            : () => {
-                chooseProgression({ kind: 'kept' })
-                setInfoOpen(false)
-              }
-        }
-        best={exerciseDetail.best_set}
-        weighted={allowWeightLogging}
-        previousSets={previous_sets}
-        minReps={minReps}
-        maxReps={maxReps}
-        progressionMode={progressionMode}
-        totalRepsTarget={session_exercise.total_reps_target}
-      />
+      <ExerciseInfoSheet visible={infoOpen} onClose={() => setInfoOpen(false)} detail={exerciseDetail} weightUnit={weightUnit} />
 
       <SetOptionsMenu
         setNumber={setMenuSetNumber}
@@ -696,5 +669,5 @@ const styles = StyleSheet.create({
   // In line with the checks of the sets above.
   adds: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 28, paddingLeft: 14, paddingVertical: 6 },
   next: { paddingTop: 4 },
-  beside: { flexDirection: 'row', gap: 10 },
+  doors: { flexDirection: 'row', flexWrap: 'wrap', gap: PILL.gap, paddingBottom: 4 },
 })

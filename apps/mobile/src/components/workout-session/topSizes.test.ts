@@ -11,9 +11,10 @@ describe('topSizes', () => {
   })
 
   it('leaves room for the open set on the shortest phones', () => {
-    // An open set with Log Set is 236 high: it has to fit under the top without scrolling.
+    // An open set with Log Set is 236 high; over it stand the air (10), History and How-To (42)
+    // and the line about today's weight (44). All of it fits under the top without scrolling.
     const { head, strip } = at(576)
-    expect(576 - head - strip).toBeGreaterThanOrEqual(236)
+    expect(576 - head - strip).toBeGreaterThanOrEqual(10 + 42 + 44 + 236)
   })
 
   it('without a photo is only as high as the bar and two lines of a name', () => {

@@ -69,7 +69,7 @@ export interface WeightBadgeInput {
   allowWeightLogging: boolean
   /** Sets already logged on this exercise today. */
   loggedSets: number
-  /** The user took the progression banner's lighter weight. */
+  /** The user took the lighter weight offered over the sets. */
   lowered: boolean
   status: 'no_history' | 'below_min' | 'working' | 'ready'
   /** Today's suggested weight; null when there is none (suggestedWeight). */

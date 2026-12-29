@@ -11,6 +11,7 @@ import { Big } from '../ui/Big'
 import { OnceArrived } from '../ui/OnceArrived'
 import { Page } from '../ui/Page'
 import { PageFade } from '../ui/PageFade'
+import { SectionHeader } from '../ui/SectionHeader'
 import { ScreenBar } from '../ui/ScreenHeader'
 import { WordTabs } from '../ui/WordTabs'
 import { ExerciseGuidance } from './ExerciseGuidance'
@@ -27,13 +28,15 @@ interface ExercisePageProps {
   /** Known before the exercise is. */
   name: string
   initialTab: ExerciseTab
+  /** During a workout: why today's target is what it is, over the history. */
+  today?: ReactNode
   onBack: () => void
   /** What this visit is for, when it is for something. */
   footer?: ReactNode
 }
 
 /** An exercise: its video, how it is done and how it went. The same in the catalog and in a workout. */
-export function ExercisePage({ exercise, name, initialTab, onBack, footer }: ExercisePageProps) {
+export function ExercisePage({ exercise, name, initialTab, today, onBack, footer }: ExercisePageProps) {
   const { colors } = useTheme()
   const { top } = useSafeAreaInsets()
   const { height } = useWindowDimensions()
@@ -73,7 +76,19 @@ export function ExercisePage({ exercise, name, initialTab, onBack, footer }: Exe
           )}
           <WordTabs tabs={EXERCISE_TABS} active={tab} onChange={setTab} style={styles.tabs} />
           <OnceArrived>
-            {tab === 'guidance' ? <ExerciseGuidance exercise={exercise} /> : <ExerciseHistory exercise={exercise} />}
+            {tab === 'guidance' ? (
+              <ExerciseGuidance exercise={exercise} />
+            ) : (
+              <>
+                {today && (
+                  <>
+                    <SectionHeader title="Today" />
+                    {today}
+                  </>
+                )}
+                <ExerciseHistory exercise={exercise} />
+              </>
+            )}
           </OnceArrived>
         </View>
       </ScrollView>

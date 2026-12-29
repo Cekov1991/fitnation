@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import type { TextInput } from 'react-native'
-import { Info, MoreVertical, Timer } from 'lucide-react-native'
+import { MoreVertical, Timer } from 'lucide-react-native'
 import type { WeightUnit } from '@fit-nation/shared'
 import { firstWeightHelp, formatWeight, sanitizeDecimalText } from '@fit-nation/shared'
 import { TYPE } from '../../constants/type'
@@ -17,8 +17,7 @@ import { StepperField, DEFAULT_WEIGHT_STEP } from './StepperField'
 
 /**
  * The open set: weight and reps with − / + (a tap on the number types it), and
- * Log Set. The ⓘ opens the exercise-info sheet, which holds the reference
- * blocks. It is as tall for every set of an exercise, because it glides from
+ * Log Set. Where the weight comes from stands over the sets (WhyLine). It is as tall for every set of an exercise, because it glides from
  * one to the next and what stands under it stays where it is: a badge, a
  * "Last …" that only some sets have, never adds a line.
  */
@@ -35,10 +34,6 @@ interface SetLogCardProps {
   onStartTimer?: () => void
   /** When provided, shows a ⋯ menu on the active set (used to remove the last set). */
   onOpenMenu?: () => void
-  /** Opens the exercise-info sheet (last session, best set, progression). */
-  onOpenInfo?: () => void
-  /** True while the progression banner in the sheet still wants an answer. */
-  infoAttention?: boolean
   /** Null when there is no weight to suggest: the card then asks for one, and does not log without it. */
   defaultWeight: number | null
   /** Nothing to go on for this exercise: the card helps with the weight, all the first time through. */
@@ -71,8 +66,6 @@ export function SetLogCard({
   onLog,
   onStartTimer,
   onOpenMenu,
-  onOpenInfo,
-  infoAttention = false,
   defaultWeight,
   choosesWeight = false,
   defaultReps,
@@ -127,12 +120,7 @@ export function SetLogCard({
     <SetBox
       title={`Set ${setNumber}`}
       note={hints.weight?.last ?? hints.reps.last}
-      actions={
-        <>
-          {onOpenInfo && <SetDot icon={Info} label="Exercise Info" attention={infoAttention} onPress={onOpenInfo} />}
-          {onOpenMenu && <SetDot icon={MoreVertical} label="Set Options" onPress={onOpenMenu} />}
-        </>
-      }
+      actions={onOpenMenu && <SetDot icon={MoreVertical} label="Set Options" onPress={onOpenMenu} />}
     >
       {allowWeightLogging && (
         <StepperField

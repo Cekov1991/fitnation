@@ -38,18 +38,15 @@ export function SetBox({ title, note, actions, children }: SetBoxProps) {
 interface SetDotProps {
   icon: LucideIcon
   label: string
-  /** Something in there still wants an answer. */
-  attention?: boolean
   onPress: () => void
 }
 
 /** A small icon in the box's corner, with a finger's room around it. */
-export function SetDot({ icon: Icon, label, attention, onPress }: SetDotProps) {
+export function SetDot({ icon: Icon, label, onPress }: SetDotProps) {
   const { colors } = useTheme()
   return (
     <TouchableOpacity onPress={onPress} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={label} style={styles.dot}>
       <Icon size={20} color={colors.textSecondary} />
-      {attention && <View style={[styles.attention, { backgroundColor: colors.warning }]} />}
     </TouchableOpacity>
   )
 }
@@ -61,5 +58,4 @@ const styles = StyleSheet.create({
   title: { fontSize: 17, lineHeight: 24, fontWeight: '700' },
   note: { ...TYPE.second, flex: 1, textAlign: 'right', paddingLeft: 12, paddingRight: 10 },
   dot: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  attention: { position: 'absolute', top: 8, right: 8, width: 10, height: 10, borderRadius: 5 },
 })

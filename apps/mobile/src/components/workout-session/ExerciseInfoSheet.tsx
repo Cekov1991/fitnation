@@ -1,86 +1,28 @@
-import { ScrollView, StyleSheet, Text } from 'react-native'
-import type { BestSetResource, SetLogResource, WeightUnit } from '@fit-nation/shared'
-import { TYPE } from '../../constants/type'
-import { useTheme } from '../../context/ThemeContext'
+import { ScrollView, StyleSheet } from 'react-native'
+import { allowsWeightLogging, exerciseTargets } from '@fit-nation/shared'
+import type { SessionExerciseDetail, WeightUnit } from '@fit-nation/shared'
 import { SlideUpSheet } from '../ui/SlideUpSheet'
-import { ProgressionBanner } from './ProgressionBanner'
 import { BestSetCard } from './BestSetCard'
-import { LastSessionCard } from './LastSessionCard'
-import type { ProgressionCopy } from './progressionCopy'
-import type { LastSessionTargets } from './lastSession'
+import { TodayStory } from './TodayStory'
 
-/**
- * Every reference block of the exercise — the progression story (with its
- * Use/Keep choice), the all-time best and the last-session table — behind the
- * ⓘ button on the set-log card, so the scroll holds only the sets.
- */
 interface ExerciseInfoSheetProps {
   visible: boolean
   onClose: () => void
-  exerciseName: string
-  /** "3 sets · 8–12 reps · rest 90s" */
-  metaLine: string
-  banner: ProgressionCopy | null
+  detail: SessionExerciseDetail
   weightUnit: WeightUnit
-  /** Present only while the banner's choice is still open. */
-  onUseWeight?: (weight: number) => void
-  onKeep?: () => void
-  best: BestSetResource | null | undefined
-  weighted: boolean
-  previousSets: SetLogResource[]
-  minReps: number
-  maxReps: number
-  progressionMode: LastSessionTargets['progressionMode']
-  totalRepsTarget: number | null | undefined
 }
 
-export function ExerciseInfoSheet({
-  visible,
-  onClose,
-  exerciseName,
-  metaLine,
-  banner,
-  weightUnit,
-  onUseWeight,
-  onKeep,
-  best,
-  weighted,
-  previousSets,
-  minReps,
-  maxReps,
-  progressionMode,
-  totalRepsTarget,
-}: ExerciseInfoSheetProps) {
-  const { colors } = useTheme()
+/** The whole story behind the line over the sets (WhyLine): why today's target, last time's sets, the best set ever. */
+export function ExerciseInfoSheet({ visible, onClose, detail, weightUnit }: ExerciseInfoSheetProps) {
+  const { session_exercise: row, best_set: best } = detail
+  const { sets, minReps, maxReps } = exerciseTargets(detail)
+  const plan = [`${sets} sets`, `${minReps}–${maxReps} reps`, row.rest_seconds ? `rest ${row.rest_seconds}s` : null].filter(Boolean).join(' · ')
 
   return (
-    <SlideUpSheet visible={visible} onClose={onClose} title={exerciseName} titleSize="big" message={metaLine}>
+    <SlideUpSheet visible={visible} onClose={onClose} title={row.exercise?.name ?? 'Exercise'} titleSize="big" message={plan}>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        {banner && (
-          <ProgressionBanner
-            copy={banner}
-            weightUnit={weightUnit}
-            onUseWeight={onUseWeight}
-            onKeep={onKeep}
-          />
-        )}
-        {best && <BestSetCard best={best} weighted={weighted} weightUnit={weightUnit} />}
-        {previousSets.length > 0 && (
-          <LastSessionCard
-            sets={previousSets}
-            weighted={weighted}
-            weightUnit={weightUnit}
-            minReps={minReps}
-            maxReps={maxReps}
-            progressionMode={progressionMode}
-            totalRepsTarget={totalRepsTarget}
-          />
-        )}
-        {!banner && !best && previousSets.length === 0 && (
-          <Text style={[styles.nothing, { color: colors.textSecondary }]}>
-            History will show up here after the first session with this exercise.
-          </Text>
-        )}
+        <TodayStory detail={detail} weightUnit={weightUnit} />
+        {best && <BestSetCard best={best} weighted={allowsWeightLogging(row.exercise)} weightUnit={weightUnit} />}
       </ScrollView>
     </SlideUpSheet>
   )
@@ -89,5 +31,4 @@ export function ExerciseInfoSheet({
 const styles = StyleSheet.create({
   scroll: { flexGrow: 0, marginTop: 16 },
   content: { gap: 24, paddingBottom: 8 },
-  nothing: TYPE.body,
 })
