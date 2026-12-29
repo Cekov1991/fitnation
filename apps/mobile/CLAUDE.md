@@ -104,7 +104,7 @@ spellings of the same caption.
 | `EXERCISE_ROW` | `exercises/ExerciseRow.tsx` | thumb 56 r12; name 16/600; second line 14; gap 14; row gap 12; no surface |
 | `PILL`, `ROUND_BUTTON`, `WORD_TABS` | `ui/` | pill at least 48 high (38 small, touch area 44); round 46; tabs 44 with a 3 px line |
 
-Which way a page comes: what someone looks at and closes again (an exercise, a list to pick from, the plan's overview) comes up from the bottom and has an X (`<ScreenBar closes>`); what leads further in (settings, editing, the library) comes from the side and has the back arrow.
+Which way a page comes: what someone looks at and closes again (an exercise, a list to pick from, the plan's overview) comes up from the bottom and has an X on the left (`closes` on `ScreenBar` or `ScreenHeader`); what leads further in (settings, editing, the library) comes from the side and has the back arrow.
 
 A screen's scroll content is `contentContainerStyle={{ paddingHorizontal: SCREEN.paddingX, paddingBottom: SCREEN.paddingBottom }}`.
 A screen never writes `paddingHorizontal: 24`, `px-6`, `rounded-2xl py-4`, `borderRadius: 24`, `border-dashed`, `text-2xl font-bold` next to an arrow, or `uppercase tracking-wider`.

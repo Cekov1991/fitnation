@@ -188,8 +188,15 @@ describe('ui standards', () => {
       const screen = navigator.match(new RegExp(`name="${name}"[\\s\\S]*?/>`))?.[0];
       expect(screen, name).toContain("animation: 'slide_from_bottom'");
     }
-    const closing = offenders(everything(), /<ScreenBar closes\b/g).map((hit) => hit.split(':')[0]);
-    expect(closing.sort()).toEqual(['components/exercises/ExercisePage.tsx', 'screens/placeholders/ProgramDetailScreen.tsx']);
+    const closing = offenders(everything(), /<ScreenBar closes onBack|^ +closes$/gm).map((hit) => hit.split(':')[0]);
+    expect(closing.sort()).toEqual([
+      'components/exercises/ExercisePage.tsx',
+      'screens/placeholders/ExercisePickerScreen.tsx',
+      'screens/placeholders/ProgramDetailScreen.tsx',
+      'screens/placeholders/WorkoutPreviewExercisePickerScreen.tsx',
+    ]);
+    // The X stands on the left, where the back arrow is, never across from the title.
+    expect(offenders(screens(), /right=\{<RoundButton icon=\{X\}/g)).toEqual([]);
   });
 
   it('a long or draggable list waits until its page stands still', () => {

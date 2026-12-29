@@ -35,6 +35,8 @@ interface PageTitleProps {
 export interface ScreenHeaderProps extends PageTitleProps {
   /** Omit for a screen with no back navigation. */
   onBack?: () => void
+  /** The page came up from the bottom: an X instead of the arrow. */
+  closes?: boolean
 }
 
 interface ScreenBarProps {
@@ -67,11 +69,11 @@ export function PageTitle({ title, subtitle, right, titleLines = 2 }: PageTitleP
 }
 
 /** With a way back, `right` stands across from it; without one, beside the title. */
-export function ScreenHeader({ onBack, right, ...title }: ScreenHeaderProps) {
+export function ScreenHeader({ onBack, closes, right, ...title }: ScreenHeaderProps) {
   if (!onBack) return <PageTitle {...title} right={right} />
   return (
     <View>
-      <ScreenBar onBack={onBack} right={right} />
+      <ScreenBar closes={closes} onBack={onBack} right={right} />
       <PageTitle {...title} />
     </View>
   )

@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react'
 import { useDebounce } from '../../hooks/useDebounce'
 import { FlatList, StyleSheet, View } from 'react-native'
-import { Dumbbell, X } from 'lucide-react-native'
+import { Dumbbell } from 'lucide-react-native'
 import {
   useExercises,
   useMuscleGroups,
@@ -16,7 +16,6 @@ import { ExerciseRowsLoading } from '../../components/exercises/ExerciseRowsLoad
 import { SearchField } from '../../components/exercises/SearchField'
 import { OnceArrived } from '../../components/ui/OnceArrived'
 import { Page } from '../../components/ui/Page'
-import { RoundButton } from '../../components/ui/RoundButton'
 import { ScreenHeader } from '../../components/ui/ScreenHeader'
 import { ErrorState } from '../../components/ui/ErrorState'
 import { EmptyState } from '../../components/ui/EmptyState'
@@ -80,11 +79,11 @@ export function ExercisePickerScreen({ route, navigation }: Props) {
   return (
     <Page>
       <View style={styles.head}>
-        {/* A picker closes with an X rather than a back arrow */}
         <ScreenHeader
           title={isSwap ? 'Swap Exercise' : 'Add Exercise'}
           subtitle={outgoing ? `Closest to ${outgoing.name} first` : undefined}
-          right={<RoundButton icon={X} label="Close" onPress={() => navigation.goBack()} />}
+          closes
+          onBack={() => navigation.goBack()}
         />
         <SearchField value={search} onChange={setSearch} />
       </View>
