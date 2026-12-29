@@ -54,8 +54,12 @@ spellings of the same caption.
 | The headline card of a screen, an auth form, a notes card (radius 24, hairline border) | `ui/Card variant="summary"` |
 | Loading placeholder | `ui/SkeletonBox` |
 | Confirm before a destructive action | `ui/ConfirmDialog` |
+| A menu at the bottom of the screen: the card slides up, the backdrop only fades | `ui/SlideUpSheet` around the card; what a tap leads to waits for `onClosed` (an iPhone shows one pop-up at a time) |
 | Delete the account (a bottom sheet confirmed by typing DELETE, never a password) | `profile/DeleteAccountSheet`; copy in `profile/deleteAccountCopy.ts` |
 | Drag-to-reorder list, swipe actions | `ui/SortableList`, `ui/SwipeAction` |
+| A short stack whose items come, go or turn into something else (an exercise's sets) | `ui/SoftList`: a lasting `place` and a `face` per item |
+| One exercise sliding in for another in the live session | `workout-session/PageSlide` |
+| Something over the bottom of the live session (rest timer, Finish Workout) | `workout-session/SessionDock`; the page under it keeps `sessionDockHeight` free |
 
 ### Rule 2 — numbers live in tokens, not in screens
 
@@ -67,6 +71,7 @@ spellings of the same caption.
 | `BUTTON` | `ui/Button.tsx` | md: py 16, text 16/700, radius 16 · sm: py 10, text 14/700, radius 12 |
 | `HEADER` | `ui/ScreenHeader.tsx` | title 24/700 `textPrimary`; back = `ArrowLeft` 22 `textSecondary` in a `bgElevated` pill; page title 30/700 `primary` |
 | `SECTION_LABEL` | `ui/SectionLabel.tsx` | 12/700, letter-spacing 1, uppercase, `textSecondary` (`tone="muted"` inside cards), mb 12 |
+| `MOVE` | `constants/motion.ts` | one curve; `in` 420 ms, `out` 260, `fade` 180, a whole page 440. Always with `glide` (`lib/glide.ts`), never a bare `withTiming`: it waits for a phone that is busy drawing. "Reduce motion" needs no rule of its own |
 | `EXERCISE_ROW` | `exercises/ExerciseRow.tsx` | thumb 56 r12; name 14/700; meta 12; padding 8; gap 12; radius 16; row gap 12 |
 
 A screen's scroll content is `contentContainerStyle={{ paddingHorizontal: SCREEN.paddingX, paddingBottom: SCREEN.paddingBottom }}`.

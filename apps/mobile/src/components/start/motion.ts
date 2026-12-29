@@ -4,8 +4,9 @@ import { Easing } from 'react-native-reanimated'
  * How the start moves, in one place. Everything is a fade and a short rise;
  * the answer glides from where it was tapped to the top right, and only the
  * climbing weight bounces. With "reduce motion" on nothing moves at all.
+ * The curve is the whole app's (`constants/motion.ts`).
  */
-export const EASE = Easing.bezier(0.2, 0.8, 0.2, 1)
+export { EASE } from '../../constants/motion'
 /** Past the mark and back. */
 export const POP = Easing.bezier(0.2, 1.42, 0.36, 1)
 export const SPIN = Easing.bezier(0.3, 0, 0.1, 1)

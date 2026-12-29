@@ -68,43 +68,43 @@ afterEach(() => {
 describe('startRestAlert', () => {
   it('schedules one local notification for the end of the rest with the R2 copy', async () => {
     const { startRestAlert } = await load()
-    await startRestAlert({ seconds: 90, exerciseName: 'Bench Press' })
+    await startRestAlert({ seconds: 90, next: '10 reps × 40 kg, set 3 of 4' })
 
     expect(notifications.scheduleNotificationAsync).toHaveBeenCalledTimes(1)
     const req = scheduled()
     expect(req.content.title).toBe('Rest over')
-    expect(req.content.body).toBe('Back to Bench Press')
+    expect(req.content.body).toBe('Next: 10 reps × 40 kg, set 3 of 4')
     expect(req.content.sound).toBe('default')
     expect(req.content.data).toEqual({ kind: 'rest-timer' })
     expect(req.trigger).toEqual({ type: 'date', date: NOW + 90_000, channelId: 'rest-timer' })
   })
 
-  it('falls back to a generic body when there is no current exercise', async () => {
+  it('falls back to a generic body when nothing comes next', async () => {
     const { startRestAlert } = await load()
-    await startRestAlert({ seconds: 60, exerciseName: null })
+    await startRestAlert({ seconds: 60, next: null })
     expect(scheduled().content.body).toBe('Back to your workout')
   })
 
   it('makes sure the Android channel exists before scheduling on it', async () => {
     const { startRestAlert } = await load()
-    await startRestAlert({ seconds: 60, exerciseName: 'Squat' })
+    await startRestAlert({ seconds: 60, next: 'Squat' })
     expect(perms.ensureAndroidChannels).toHaveBeenCalledTimes(1)
   })
 
   it('a new rest supersedes the previous alert', async () => {
     notifications.scheduleNotificationAsync.mockResolvedValueOnce('req-1').mockResolvedValueOnce('req-2')
     const { startRestAlert } = await load()
-    await startRestAlert({ seconds: 60, exerciseName: 'Squat' })
-    await startRestAlert({ seconds: 120, exerciseName: 'Deadlift' })
+    await startRestAlert({ seconds: 60, next: 'Squat' })
+    await startRestAlert({ seconds: 120, next: 'Deadlift' })
     expect(notifications.cancelScheduledNotificationAsync).toHaveBeenCalledWith('req-1')
     expect(notifications.scheduleNotificationAsync).toHaveBeenCalledTimes(2)
-    expect(scheduled(1).content.body).toBe('Back to Deadlift')
+    expect(scheduled(1).content.body).toBe('Next: Deadlift')
   })
 
   it('never rejects when scheduling throws — the in-app timer must not break', async () => {
     notifications.scheduleNotificationAsync.mockRejectedValueOnce(new Error('no scheduler'))
     const { startRestAlert, cancelRestAlert } = await load()
-    await expect(startRestAlert({ seconds: 60, exerciseName: 'Squat' })).resolves.toBeUndefined()
+    await expect(startRestAlert({ seconds: 60, next: 'Squat' })).resolves.toBeUndefined()
     expect(console.warn).toHaveBeenCalledWith('[rest-timer]', expect.any(Error))
     await cancelRestAlert()
     expect(notifications.cancelScheduledNotificationAsync).not.toHaveBeenCalled()
@@ -116,7 +116,7 @@ describe('permission gating (R3)', () => {
     perms.getPermissionStatus.mockResolvedValue('undetermined')
     perms.grantPushPermission.mockResolvedValue(true)
     const { startRestAlert } = await load()
-    await startRestAlert({ seconds: 60, exerciseName: 'Squat' })
+    await startRestAlert({ seconds: 60, next: 'Squat' })
     expect(perms.grantPushPermission).toHaveBeenCalledTimes(1)
     expect(notifications.scheduleNotificationAsync).toHaveBeenCalledTimes(1)
   })
@@ -125,8 +125,8 @@ describe('permission gating (R3)', () => {
     perms.getPermissionStatus.mockResolvedValue('undetermined')
     perms.grantPushPermission.mockResolvedValue(false)
     const { startRestAlert } = await load()
-    await startRestAlert({ seconds: 60, exerciseName: 'Squat' })
-    await startRestAlert({ seconds: 60, exerciseName: 'Squat' })
+    await startRestAlert({ seconds: 60, next: 'Squat' })
+    await startRestAlert({ seconds: 60, next: 'Squat' })
     expect(perms.grantPushPermission).toHaveBeenCalledTimes(1)
     expect(notifications.scheduleNotificationAsync).not.toHaveBeenCalled()
   })
@@ -134,7 +134,7 @@ describe('permission gating (R3)', () => {
   it('never asks and never schedules when denied', async () => {
     perms.getPermissionStatus.mockResolvedValue('denied')
     const { startRestAlert } = await load()
-    await startRestAlert({ seconds: 60, exerciseName: 'Squat' })
+    await startRestAlert({ seconds: 60, next: 'Squat' })
     expect(perms.grantPushPermission).not.toHaveBeenCalled()
     expect(notifications.scheduleNotificationAsync).not.toHaveBeenCalled()
   })
@@ -158,7 +158,7 @@ describe('a start that is still waiting on the permission check', () => {
     perms.getPermissionStatus.mockResolvedValue('undetermined')
     const prompt = deferred<boolean>(perms.grantPushPermission)
     const { startRestAlert, cancelRestAlert } = await load()
-    const start = startRestAlert({ seconds: 60, exerciseName: 'Squat' })
+    const start = startRestAlert({ seconds: 60, next: 'Squat' })
     await prompt.called
     await cancelRestAlert()
     prompt.release(true)
@@ -170,7 +170,7 @@ describe('a start that is still waiting on the permission check', () => {
     perms.getPermissionStatus.mockResolvedValue('undetermined')
     const prompt = deferred<boolean>(perms.grantPushPermission)
     const { startRestAlert, adjustRestAlert } = await load()
-    const start = startRestAlert({ seconds: 60, exerciseName: 'Squat' })
+    const start = startRestAlert({ seconds: 60, next: 'Squat' })
     await prompt.called
     vi.setSystemTime(NOW + 5_000)
     await adjustRestAlert(70)
@@ -183,7 +183,7 @@ describe('a start that is still waiting on the permission check', () => {
   it('a cancel that lands while the OS call itself is in flight cancels the fresh request', async () => {
     const scheduler = deferred<string>(notifications.scheduleNotificationAsync)
     const { startRestAlert, cancelRestAlert } = await load()
-    const start = startRestAlert({ seconds: 60, exerciseName: 'Squat' })
+    const start = startRestAlert({ seconds: 60, next: 'Squat' })
     await scheduler.called
     await cancelRestAlert()
     scheduler.release('late-1')
@@ -196,14 +196,14 @@ describe('adjustRestAlert', () => {
   it('cancels the previous request and reschedules for the new remaining time', async () => {
     notifications.scheduleNotificationAsync.mockResolvedValueOnce('req-1').mockResolvedValueOnce('req-2')
     const { startRestAlert, adjustRestAlert } = await load()
-    await startRestAlert({ seconds: 90, exerciseName: 'Bench Press' })
+    await startRestAlert({ seconds: 90, next: '10 reps × 40 kg, set 3 of 4' })
     vi.setSystemTime(NOW + 10_000)
     await adjustRestAlert(95)
 
     expect(notifications.cancelScheduledNotificationAsync).toHaveBeenCalledWith('req-1')
     expect(notifications.scheduleNotificationAsync).toHaveBeenCalledTimes(2)
     expect(scheduled(1).trigger.date).toBe(NOW + 10_000 + 95_000)
-    expect(scheduled(1).content.body).toBe('Back to Bench Press')
+    expect(scheduled(1).content.body).toBe('Next: 10 reps × 40 kg, set 3 of 4')
   })
 
   it('does nothing when no alert is scheduled (permission refused, or nothing started)', async () => {
@@ -215,7 +215,7 @@ describe('adjustRestAlert', () => {
 
   it('only cancels when the adjustment leaves no time — the in-app timer completes on its own', async () => {
     const { startRestAlert, adjustRestAlert } = await load()
-    await startRestAlert({ seconds: 10, exerciseName: 'Squat' })
+    await startRestAlert({ seconds: 10, next: 'Squat' })
     await adjustRestAlert(0)
     expect(notifications.cancelScheduledNotificationAsync).toHaveBeenCalledWith('req-1')
     expect(notifications.scheduleNotificationAsync).toHaveBeenCalledTimes(1)
@@ -231,7 +231,7 @@ describe('cancelRestAlert', () => {
 
   it('cancels the scheduled request exactly once', async () => {
     const { startRestAlert, cancelRestAlert } = await load()
-    await startRestAlert({ seconds: 60, exerciseName: 'Squat' })
+    await startRestAlert({ seconds: 60, next: 'Squat' })
     await cancelRestAlert()
     await cancelRestAlert()
     expect(notifications.cancelScheduledNotificationAsync).toHaveBeenCalledTimes(1)
@@ -241,7 +241,7 @@ describe('cancelRestAlert', () => {
   it('never rejects when the cancel throws', async () => {
     notifications.cancelScheduledNotificationAsync.mockRejectedValueOnce(new Error('gone'))
     const { startRestAlert, cancelRestAlert } = await load()
-    await startRestAlert({ seconds: 60, exerciseName: 'Squat' })
+    await startRestAlert({ seconds: 60, next: 'Squat' })
     await expect(cancelRestAlert()).resolves.toBeUndefined()
     expect(console.warn).toHaveBeenCalledWith('[rest-timer]', expect.any(Error))
   })
@@ -251,22 +251,22 @@ describe('Android foreground service (R6–R8)', () => {
   it('starts the service at rest start and schedules no local notification', async () => {
     const service = withService()
     const { startRestAlert } = await load()
-    await startRestAlert({ seconds: 90, exerciseName: 'Bench Press' })
-    expect(service.start).toHaveBeenCalledWith(NOW + 90_000, 'Bench Press')
+    await startRestAlert({ seconds: 90, next: '10 reps × 40 kg, set 3 of 4' })
+    expect(service.start).toHaveBeenCalledWith(NOW + 90_000, '10 reps × 40 kg, set 3 of 4')
     expect(notifications.scheduleNotificationAsync).not.toHaveBeenCalled()
   })
 
-  it('passes an empty label when there is no current exercise', async () => {
+  it('passes an empty label when nothing comes next', async () => {
     const service = withService()
     const { startRestAlert } = await load()
-    await startRestAlert({ seconds: 60, exerciseName: null })
+    await startRestAlert({ seconds: 60, next: null })
     expect(service.start).toHaveBeenCalledWith(NOW + 60_000, '')
   })
 
   it('moves the service on ±15 s', async () => {
     const service = withService()
     const { startRestAlert, adjustRestAlert } = await load()
-    await startRestAlert({ seconds: 90, exerciseName: 'Squat' })
+    await startRestAlert({ seconds: 90, next: 'Squat' })
     vi.setSystemTime(NOW + 10_000)
     await adjustRestAlert(95)
     expect(service.update).toHaveBeenCalledWith(NOW + 10_000 + 95_000, 'Squat')
@@ -278,7 +278,7 @@ describe('Android foreground service (R6–R8)', () => {
     const service = withService()
     const { startRestAlert, cancelRestAlert } = await load()
     await cancelRestAlert()
-    await startRestAlert({ seconds: 60, exerciseName: 'Squat' })
+    await startRestAlert({ seconds: 60, next: 'Squat' })
     await cancelRestAlert()
     expect(service.stop).toHaveBeenCalledTimes(2)
   })
@@ -287,7 +287,7 @@ describe('Android foreground service (R6–R8)', () => {
     perms.getPermissionStatus.mockResolvedValue('denied')
     const service = withService()
     const { startRestAlert } = await load()
-    await startRestAlert({ seconds: 60, exerciseName: 'Squat' })
+    await startRestAlert({ seconds: 60, next: 'Squat' })
     expect(service.start).not.toHaveBeenCalled()
   })
 
@@ -297,7 +297,7 @@ describe('Android foreground service (R6–R8)', () => {
       throw new Error('ForegroundServiceStartNotAllowed')
     })
     const { startRestAlert, cancelRestAlert } = await load()
-    await expect(startRestAlert({ seconds: 60, exerciseName: 'Squat' })).resolves.toBeUndefined()
+    await expect(startRestAlert({ seconds: 60, next: 'Squat' })).resolves.toBeUndefined()
     expect(console.warn).toHaveBeenCalledWith('[rest-timer]', expect.any(Error))
     expect(scheduled().trigger.date).toBe(NOW + 60_000)
     await cancelRestAlert()
@@ -313,7 +313,7 @@ describe('Android foreground service (R6–R8)', () => {
       throw new Error('stop')
     })
     const { startRestAlert, adjustRestAlert, cancelRestAlert } = await load()
-    await startRestAlert({ seconds: 60, exerciseName: 'Squat' })
+    await startRestAlert({ seconds: 60, next: 'Squat' })
     await expect(adjustRestAlert(70)).resolves.toBeUndefined()
     await expect(cancelRestAlert()).resolves.toBeUndefined()
   })
@@ -324,7 +324,7 @@ describe('Android foreground service (R6–R8)', () => {
     perms.grantPushPermission.mockImplementation(() => new Promise<boolean>((r) => (release = r)))
     const service = withService()
     const { startRestAlert, cancelRestAlert } = await load()
-    const start = startRestAlert({ seconds: 60, exerciseName: 'Squat' })
+    const start = startRestAlert({ seconds: 60, next: 'Squat' })
     await vi.waitFor(() => expect(perms.grantPushPermission).toHaveBeenCalled())
     await cancelRestAlert()
     release(true)
@@ -337,7 +337,7 @@ describe('Android foreground service (R6–R8)', () => {
     platform.OS = 'android'
     native.RestTimer = null
     const { startRestAlert } = await load()
-    await startRestAlert({ seconds: 60, exerciseName: 'Squat' })
+    await startRestAlert({ seconds: 60, next: 'Squat' })
     expect(scheduled().trigger.date).toBe(NOW + 60_000)
   })
 
@@ -347,7 +347,7 @@ describe('Android foreground service (R6–R8)', () => {
     platform.OS = 'ios'
     native.RestTimer = null
     const { startRestAlert, adjustRestAlert, cancelRestAlert } = await load()
-    await startRestAlert({ seconds: 60, exerciseName: 'Squat' })
+    await startRestAlert({ seconds: 60, next: 'Squat' })
     expect(scheduled().trigger.date).toBe(NOW + 60_000)
     await adjustRestAlert(30)
     expect(scheduled(1).trigger.date).toBe(NOW + 30_000)

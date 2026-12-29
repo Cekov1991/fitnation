@@ -1,12 +1,14 @@
-import { Modal, View, Text, TouchableOpacity, Pressable, ActivityIndicator, StyleSheet } from 'react-native'
+import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native'
 import { withAlpha } from '@fit-nation/shared'
-import { SafeAreaView } from 'react-native-safe-area-context'
 import { ArrowUpDown, X, Eye, Trash2 } from 'lucide-react-native'
 import { useTheme } from '../../context/ThemeContext'
+import { SlideUpSheet } from '../ui/SlideUpSheet'
 
 interface ExerciseOptionsMenuProps {
   visible: boolean
   onClose: () => void
+  /** The menu has slid away: the moment to go where the tapped row leads. */
+  onClosed: () => void
   onView: () => void
   onSwap: () => void
   onRemove: () => void
@@ -19,6 +21,7 @@ interface ExerciseOptionsMenuProps {
 export function ExerciseOptionsMenu({
   visible,
   onClose,
+  onClosed,
   onView,
   onSwap,
   onRemove,
@@ -29,80 +32,68 @@ export function ExerciseOptionsMenu({
   const { colors } = useTheme()
 
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="fade"
-      onRequestClose={onClose}
-      statusBarTranslucent
-    >
-      <Pressable style={[styles.backdrop, { backgroundColor: colors.scrim }]} onPress={onClose}>
-        <SafeAreaView edges={['bottom']}>
-          <Pressable onPress={() => {}} style={styles.container}>
-            <View style={[styles.card, { backgroundColor: colors.bgSurface, borderColor: colors.border }]}>
-              {/* Header */}
-              <View style={styles.headerRow}>
-                <Text style={[styles.title, { color: colors.textPrimary }]}>
-                  Exercise Options
-                </Text>
-                <TouchableOpacity
-                  onPress={onClose}
-                  activeOpacity={0.7}
-                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                  style={[styles.closeBtn, { backgroundColor: colors.bgElevated }]}
-                >
-                  <X size={16} color={colors.textSecondary} />
-                </TouchableOpacity>
-              </View>
+    <SlideUpSheet visible={visible} onClose={onClose} onClosed={onClosed}>
+      <View style={[styles.card, { backgroundColor: colors.bgSurface, borderColor: colors.border }]}>
+        {/* Header */}
+        <View style={styles.headerRow}>
+          <Text style={[styles.title, { color: colors.textPrimary }]}>
+            Exercise Options
+          </Text>
+          <TouchableOpacity
+            onPress={onClose}
+            activeOpacity={0.7}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            style={[styles.closeBtn, { backgroundColor: colors.bgElevated }]}
+          >
+            <X size={16} color={colors.textSecondary} />
+          </TouchableOpacity>
+        </View>
 
-              {/* Actions */}
-              <View style={styles.actionsContainer}>
-                <MenuButton
-                  title="View Exercise"
-                  subtitle="See instructions and video"
-                  icon={<Eye size={20} color={colors.primary} />}
-                  iconBg={withAlpha(colors.primary, 0.145)}
-                  borderColor={colors.border}
-                  bgColor={colors.bgElevated}
-                  onPress={onView}
-                />
-                <MenuButton
-                  title="Swap Exercise"
-                  subtitle={
-                    loggedSets > 0
-                      ? `Also removes the ${loggedSets === 1 ? 'set' : `${loggedSets} sets`} you logged`
-                      : 'Replace with another exercise'
-                  }
-                  icon={<ArrowUpDown size={20} color={colors.secondary} />}
-                  iconBg={withAlpha(colors.secondary, 0.145)}
-                  borderColor={colors.border}
-                  bgColor={colors.bgElevated}
-                  onPress={onSwap}
-                />
-                {canRemove && (
-                  <MenuButton
-                    title={isRemoveLoading ? 'Removing...' : 'Remove Exercise'}
-                    subtitle="Delete from workout"
-                    icon={<Trash2 size={20} color={colors.error} />}
-                    iconBg={withAlpha(colors.error, 0.145)}
-                    borderColor={withAlpha(colors.error, 0.188)}
-                    bgColor={withAlpha(colors.error, 0.051)}
-                    onPress={onRemove}
-                    isDanger
-                    isLoading={isRemoveLoading}
-                  />
-                )}
-              </View>
+        {/* Actions */}
+        <View style={styles.actionsContainer}>
+          <MenuButton
+            title="View Exercise"
+            subtitle="See instructions and video"
+            icon={<Eye size={20} color={colors.primary} />}
+            iconBg={withAlpha(colors.primary, 0.145)}
+            borderColor={colors.border}
+            bgColor={colors.bgElevated}
+            onPress={onView}
+          />
+          <MenuButton
+            title="Swap Exercise"
+            subtitle={
+              loggedSets > 0
+                ? `Also removes the ${loggedSets === 1 ? 'set' : `${loggedSets} sets`} you logged`
+                : 'Replace with another exercise'
+            }
+            icon={<ArrowUpDown size={20} color={colors.secondary} />}
+            iconBg={withAlpha(colors.secondary, 0.145)}
+            borderColor={colors.border}
+            bgColor={colors.bgElevated}
+            onPress={onSwap}
+          />
+          {canRemove && (
+            <MenuButton
+              title={isRemoveLoading ? 'Removing...' : 'Remove Exercise'}
+              subtitle="Delete from workout"
+              icon={<Trash2 size={20} color={colors.error} />}
+              iconBg={withAlpha(colors.error, 0.145)}
+              borderColor={withAlpha(colors.error, 0.188)}
+              bgColor={withAlpha(colors.error, 0.051)}
+              onPress={onRemove}
+              isDanger
+              isLoading={isRemoveLoading}
+            />
+          )}
+        </View>
 
-              {/* Cancel */}
-              <TouchableOpacity onPress={onClose} activeOpacity={0.6} style={styles.cancelRow}>
-                <Text style={[styles.cancelLabel, { color: colors.textSecondary }]}>Cancel</Text>
-              </TouchableOpacity>
-            </View>
-          </Pressable>
-        </SafeAreaView>
-      </Pressable>
-    </Modal>
+        {/* Cancel */}
+        <TouchableOpacity onPress={onClose} activeOpacity={0.6} style={styles.cancelRow}>
+          <Text style={[styles.cancelLabel, { color: colors.textSecondary }]}>Cancel</Text>
+        </TouchableOpacity>
+      </View>
+    </SlideUpSheet>
   )
 }
 
@@ -161,14 +152,6 @@ function MenuButton({
 }
 
 const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    justifyContent: 'flex-end',
-  },
-  container: {
-    paddingHorizontal: 12,
-    paddingBottom: 8,
-  },
   card: {
     borderRadius: 20,
     borderWidth: 1,

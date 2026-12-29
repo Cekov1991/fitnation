@@ -6,7 +6,8 @@ import {
   TouchableOpacity,
 } from 'react-native'
 import type { NavigationAction } from '@react-navigation/native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useSharedValue, useFrameCallback } from 'react-native-reanimated'
 import { useKeepAwake } from 'expo-keep-awake'
 import * as Haptics from 'expo-haptics'
@@ -23,8 +24,12 @@ import {
 import { useTheme } from '../../context/ThemeContext'
 import { ExercisePage } from '../../components/workout-session/ExercisePage'
 import { ExerciseNavTabs } from '../../components/workout-session/ExerciseNavTabs'
+import { PageSlide } from '../../components/workout-session/PageSlide'
 import { SessionClock } from '../../components/workout-session/SessionClock'
+import { SESSION_DOCK, SessionDock, sessionDockHeight } from '../../components/workout-session/SessionDock'
 import { RestTimer } from '../../components/workout-session/RestTimer'
+import { nextExerciseName } from '../../components/workout-session/afterRest'
+import { landingIndex } from '../../components/workout-session/sessionMoves'
 import { SkeletonBox } from '../../components/ui/SkeletonBox'
 import { ErrorState } from '../../components/ui/ErrorState'
 import { EmptyState } from '../../components/ui/EmptyState'
@@ -50,6 +55,7 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
   useKeepAwake()
   const { sessionId } = route.params
   const { colors } = useTheme()
+  const { bottom: bottomInset } = useSafeAreaInsets()
   const numericSessionId = Number(sessionId)
 
   const { data: sessionData, isLoading, isError, refetch } = useSession(numericSessionId)
@@ -69,6 +75,8 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
   // rather than an index: indices shift under a refetch, and every action needs
   // the detail anyway.
   const [menuExercise, setMenuExercise] = useState<SessionExerciseDetail | null>(null)
+  // What was tapped in that menu, until it has slid away.
+  const afterMenuRef = useRef<(() => void) | null>(null)
   const [removeExerciseName, setRemoveExerciseName] = useState<string>('')
   const removeExerciseRefId = useRef<number | null>(null)
   // Exercise to land on once a removal is reflected in the refetched list.
@@ -81,6 +89,9 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
   const [restSeconds, setRestSeconds] = useState(0)
   const [restRunId, setRestRunId] = useState(0)
   const isRestRunning = restSeconds > 0
+
+  // Height of the exercise page, so it knows what the timer would hide.
+  const [pageHeight, setPageHeight] = useState(0)
 
   // Draft set input, so a half-typed set survives a glance at another exercise.
   // Keyed by session_exercise id *and* exercise_id: a swap updates the row in
@@ -144,33 +155,32 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
   const exercises: SessionExerciseDetail[] = (sessionData as any)?.exercises ?? []
   const exerciseCount = exercises.length
 
-  // Clamp during render, not only in the effect below: an effect runs after
-  // commit, so a list that shrinks by any other path (focus refetch, another
-  // client) would paint the empty state for a frame with an out-of-range
-  // index.
-  const safeIndex = exerciseCount > 0 ? Math.min(currentIndex, exerciseCount - 1) : 0
-
-  useEffect(() => {
-    if (currentIndex >= exerciseCount && exerciseCount > 0) {
-      setCurrentIndex(exerciseCount - 1)
-    }
-  }, [currentIndex, exerciseCount])
-
   // Move to the landing exercise as soon as the removal shows up in the list,
   // which the hook's optimistic onMutate makes immediate. Deliberately the only
   // place that sets the index for a removal: setting it here *and* eagerly
-  // before the request is what made the tab strip animate twice.
+  // before the request is what made the tab strip animate twice. Worked out
+  // during render, because the index means another exercise the moment the list
+  // shrinks: an effect alone would first show that one, and slide it in.
+  const landing = landingIndex(exercises, pendingLandingIdRef.current, removeExerciseRefId.current)
+
+  // Clamp during render too, not only in the effect below: an effect runs after
+  // commit, so a list that shrinks by any other path (focus refetch, another
+  // client) would paint the empty state for a frame with an out-of-range
+  // index.
+  const safeIndex = landing ?? (exerciseCount > 0 ? Math.min(currentIndex, exerciseCount - 1) : 0)
+
   useEffect(() => {
-    const landingId = pendingLandingIdRef.current
-    if (landingId == null) return
-    const removedId = removeExerciseRefId.current
-    const removalApplied =
-      removedId == null || !exercises.some(ex => ex.session_exercise.id === removedId)
-    if (!removalApplied) return
-    const idx = exercises.findIndex(ex => ex.session_exercise.id === landingId)
+    if (landing == null) return
     pendingLandingIdRef.current = null
-    if (idx !== -1) setCurrentIndex(idx)
-  }, [exercises])
+    setCurrentIndex(landing)
+    // On the list too: a second removal can land on the same index as the first.
+  }, [landing, exercises])
+
+  useEffect(() => {
+    if (landing == null && currentIndex >= exerciseCount && exerciseCount > 0) {
+      setCurrentIndex(exerciseCount - 1)
+    }
+  }, [landing, currentIndex, exerciseCount])
 
   const currentExercise: SessionExerciseDetail | undefined =
     exerciseCount > 0 ? exercises[safeIndex] : undefined
@@ -184,15 +194,15 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
   }, [])
 
   // Read through a ref so handleStartRest keeps a stable identity for ExercisePage.
-  const currentExerciseNameRef = useRef<string | null>(null)
-  currentExerciseNameRef.current = currentExercise?.session_exercise.exercise?.name ?? null
+  const nextExerciseNameRef = useRef<string | null>(null)
+  nextExerciseNameRef.current = nextExerciseName(exercises, safeIndex)
 
   // 0013 R1: the OS-side alert is scheduled at rest start and cancelled on
   // every way a rest ends, so the phone interrupts the user even when locked.
-  const handleStartRest = useCallback((seconds: number) => {
+  const handleStartRest = useCallback((seconds: number, nextSet: string | null) => {
     setRestSeconds(seconds)
     setRestRunId(id => id + 1)
-    startRestAlert({ seconds, exerciseName: currentExerciseNameRef.current })
+    startRestAlert({ seconds, next: nextSet ?? nextExerciseNameRef.current })
   }, [])
 
   // Skip: the user is looking at the screen, so the OS alert is unwanted.
@@ -364,15 +374,21 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
   }
 
   // The menu's three actions differ only in which handler they call; all three
-  // close the sheet first so it is never left open over a navigation.
+  // wait until the menu has slid away, so it is never left open over a
+  // navigation, and because an iPhone can't open "Remove Exercise?" before.
   const runOnMenuExercise = useCallback(
     (fn: (detail: SessionExerciseDetail | undefined) => void) => {
       const target = menuExercise ?? undefined
+      afterMenuRef.current = () => fn(target)
       setMenuExercise(null)
-      fn(target)
     },
     [menuExercise]
   )
+  const handleMenuClosed = useCallback(() => {
+    const run = afterMenuRef.current
+    afterMenuRef.current = null
+    run?.()
+  }, [])
 
   const handleAddExercise = useCallback(() => {
     navigation.navigate('WorkoutPreviewExercisePicker', { sessionId })
@@ -401,6 +417,10 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
   }
 
   const allDone = exerciseCount > 0 && exercises.every(isExerciseComplete)
+
+  // What the rest timer and the Finish button take of the page's bottom: now, and at most.
+  const covered = sessionDockHeight({ timer: isRestRunning, finish: allDone, inset: bottomInset })
+  const room = sessionDockHeight({ timer: true, finish: allDone, inset: bottomInset })
 
   return (
     <View className="flex-1" style={{ backgroundColor: colors.bgBase }}>
@@ -460,59 +480,74 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
           onAddExercise={handleAddExercise}
         />
 
-        {/* Rest timer — above the page so it outlives an exercise switch and
-            stays put while the set list scrolls */}
-        {isRestRunning && (
-          <View style={{ marginBottom: 12 }}>
-            <RestTimer
-              key={restRunId}
-              seconds={restSeconds}
-              onComplete={handleRestCompleted}
-              onSkip={handleRestSkipped}
-              onAdjust={adjustRestAlert}
+        {/* Current exercise. keyboard-controller's KAV on both platforms,
+            deliberately: 341b495 replaced the old `Platform.OS === 'ios'` split
+            because edge-to-edge (app.json `edgeToEdgeEnabled`) stops adjustResize
+            from resizing the window, so Android has nothing insetting the
+            ScrollView without it. Around the sliding pages, not inside one: it
+            measures itself against the screen, and only here does it know where
+            it stands. */}
+        <KeyboardAvoidingView
+          behavior="padding"
+          onLayout={(e) => setPageHeight(e.nativeEvent.layout.height)}
+          style={{ flex: 1 }}
+        >
+          {currentExercise && draftKey ? (
+            <PageSlide page={draftKey} rowId={currentExercise.session_exercise.id} index={safeIndex}>
+              <ExercisePage
+                exerciseDetail={currentExercise}
+                sessionId={numericSessionId}
+                logWeight={draft.weight}
+                logReps={draft.reps}
+                onLogWeightChange={handleLogWeightChange}
+                onLogRepsChange={handleLogRepsChange}
+                isRestRunning={isRestRunning}
+                onStartRest={handleStartRest}
+                onNext={nextIndex != null ? handleNext : undefined}
+                pageHeight={pageHeight}
+                covered={covered}
+                room={room}
+              />
+            </PageSlide>
+          ) : (
+            <EmptyState
+              title="No exercises added"
+              description="Add an exercise to get this session going."
+              action={{ label: 'Add Exercise', onPress: handleAddExercise }}
             />
-          </View>
-        )}
-
-        {/* Current exercise */}
-        {currentExercise ? (
-          <ExercisePage
-            key={`${currentExercise.session_exercise.id}:${currentExercise.session_exercise.exercise_id}`}
-            exerciseDetail={currentExercise}
-            sessionId={numericSessionId}
-            logWeight={draft.weight}
-            logReps={draft.reps}
-            onLogWeightChange={handleLogWeightChange}
-            onLogRepsChange={handleLogRepsChange}
-            isRestRunning={isRestRunning}
-            onStartRest={handleStartRest}
-            onNext={nextIndex != null ? handleNext : undefined}
-          />
-        ) : (
-          <EmptyState
-            title="No exercises added"
-            description="Add an exercise to get this session going."
-            action={{ label: 'Add Exercise', onPress: handleAddExercise }}
-          />
-        )}
-
-        {/* Finish footer when all sets are done */}
-        {allDone && (
-          <SafeAreaView edges={['bottom']}>
-            <Button
-              label="Finish Workout"
-              variant="primary"
-              onPress={handleFinish}
-              loading={completeSession.isPending}
-              style={{ marginHorizontal: SCREEN.paddingX, marginVertical: 16 }}
-            />
-          </SafeAreaView>
-        )}
+          )}
+        </KeyboardAvoidingView>
       </SafeAreaView>
+
+      {/* The rest timer lives outside the page so it outlives an exercise
+          switch; the Finish button comes once all sets are done. */}
+      <SessionDock
+        resting={isRestRunning}
+        timer={
+          <RestTimer
+            key={restRunId}
+            seconds={restSeconds}
+            onComplete={handleRestCompleted}
+            onSkip={handleRestSkipped}
+            onAdjust={adjustRestAlert}
+          />
+        }
+        finishing={allDone}
+        finish={
+          <Button
+            label="Finish Workout"
+            variant="primary"
+            onPress={handleFinish}
+            loading={completeSession.isPending}
+            style={{ marginHorizontal: SESSION_DOCK.paddingX }}
+          />
+        }
+      />
 
       <ExerciseOptionsMenu
         visible={menuExercise != null}
         onClose={() => setMenuExercise(null)}
+        onClosed={handleMenuClosed}
         onView={() => runOnMenuExercise(handleView)}
         onSwap={() => runOnMenuExercise(handleSwap)}
         onRemove={() => runOnMenuExercise(handleRemove)}

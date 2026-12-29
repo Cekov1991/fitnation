@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { View, Text, TouchableOpacity, type ViewStyle } from 'react-native'
 import { formatWeight } from '@fit-nation/shared'
 import { MoreVertical } from 'lucide-react-native'
@@ -9,6 +10,9 @@ import type { WeightUnit } from '@fit-nation/shared'
  * Logged and pending sets share one shell. A logged set is distinguished by
  * carrying real values where a pending one shows placeholders — it does not
  * also need its own colour.
+ *
+ * Both are drawn again only when something in them changes: logging a set
+ * changes one row, and the open card waits with its glide for all of them.
  */
 const rowShell = (colors: AppColors): ViewStyle => ({
   flexDirection: 'row',
@@ -29,10 +33,10 @@ interface CompletedSetRowProps {
   allowWeightLogging: boolean
   /** Required so a missed call site is a compile error. */
   weightUnit: WeightUnit
-  onOpenMenu: () => void
+  onOpenMenu: (setNumber: number) => void
 }
 
-export function CompletedSetRow({
+export const CompletedSetRow = memo(function CompletedSetRow({
   setNumber,
   weight,
   reps,
@@ -74,7 +78,7 @@ export function CompletedSetRow({
       </View>
 
       <TouchableOpacity
-        onPress={onOpenMenu}
+        onPress={() => onOpenMenu(setNumber)}
         activeOpacity={0.7}
         style={{
           padding: 8,
@@ -86,17 +90,17 @@ export function CompletedSetRow({
       </TouchableOpacity>
     </View>
   )
-}
+})
 
 interface PendingSetRowProps {
   setNumber: number
   allowWeightLogging: boolean
   /** Required so a missed call site is a compile error. */
   weightUnit: WeightUnit
-  onOpenMenu: () => void
+  onOpenMenu: (setNumber: number) => void
 }
 
-export function PendingSetRow({
+export const PendingSetRow = memo(function PendingSetRow({
   setNumber,
   allowWeightLogging,
   weightUnit,
@@ -132,7 +136,7 @@ export function PendingSetRow({
       </View>
 
       <TouchableOpacity
-        onPress={onOpenMenu}
+        onPress={() => onOpenMenu(setNumber)}
         activeOpacity={0.7}
         style={{
           padding: 8,
@@ -144,4 +148,4 @@ export function PendingSetRow({
       </TouchableOpacity>
     </View>
   )
-}
+})
