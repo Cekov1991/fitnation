@@ -13,6 +13,8 @@ export const lightColors = {
   // translucent overlays on that fill. Kept separate
   // from textPrimary because a partner brand colour may need dark content.
   textButton: '#FFFFFF',
+  /** The same on a solid button whose colour is too bright for white: a teal, an orange, a yellow (readableOn). */
+  textButtonDark: '#091B30',
 
   // Borders
   border: 'rgba(0, 0, 0, 0.1)',
@@ -46,18 +48,17 @@ export const lightColors = {
 }
 
 export const darkColors: AppColors = {
-  // Backgrounds
-  bgBase: '#0A0A0A',
-  // bgSurface: 'rgba(31, 41, 55, 0.4)',   // gray-800/40
-  // bgElevated: 'rgba(17, 24, 39, 0.5)',  // gray-900/50
-  bgSurface: 'rgb(20, 27, 36)',   // gray-800/40
-  bgElevated: 'rgb(17, 24, 39)',  // gray-900/50
+  // Backgrounds: very dark navy, with the cards one step lighter
+  bgBase: '#091B30', // also the native splash's dark colour (app.json)
+  bgSurface: '#122A46',
+  bgElevated: '#0D2343', // between the two: it shows on the page and inside a card
 
   // Text
   textPrimary: '#FFFFFF',
   textSecondary: '#9CA3AF', // gray-400
-  textMuted: '#6B7280',     // gray-500
+  textMuted: '#777E8C',     // gray-500, lighter by as much as the cards are
   textButton: '#FFFFFF',
+  textButtonDark: '#091B30',
 
   // Borders
   border: 'rgba(255, 255, 255, 0.1)',
@@ -69,8 +70,8 @@ export const darkColors: AppColors = {
   done: '#F97316',
 
   // Segment control
-  segmentTrack: 'rgba(17, 24, 39, 0.5)',
-  segmentActive: 'rgba(31, 41, 55, 0.4)',
+  segmentTrack: 'rgba(13, 35, 67, 0.5)',
+  segmentActive: 'rgba(28, 58, 88, 0.4)',
 
   // Status
   success: '#22C55E',

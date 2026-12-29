@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react'
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import type { TouchableOpacityProps } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
-import { withAlpha } from '@fit-nation/shared'
+import { readableOn, withAlpha } from '@fit-nation/shared'
 import { useTheme } from '../../context/ThemeContext'
 import { RADIUS } from '../../constants/layout'
 
@@ -16,7 +15,7 @@ import { RADIUS } from '../../constants/layout'
  * looks in `variant`; `ui-standards.test.ts` fails on a hand-rolled copy.
  *
  * Variants
- * - primary        brand gradient, the screen's main action ("Start Workout", "Save")
+ * - primary        solid primary colour, the screen's main action ("Start Workout", "Save")
  * - accent         solid secondary colour, an in-progress main action ("Continue Workout")
  * - secondary      surface with a hairline border ("Regenerate", "Repeat this session", modal "Cancel")
  * - ghost          text only ("Skip", "Cancel" under a primary)
@@ -53,7 +52,9 @@ export function useButtonContentColor(variant: ButtonVariant = 'primary'): strin
   const { colors } = useTheme()
   switch (variant) {
     case 'primary':
+      return readableOn(colors.primary, colors.textButton, colors.textButtonDark)
     case 'accent':
+      return readableOn(colors.secondary, colors.textButton, colors.textButtonDark)
     case 'destructiveSolid':
     case 'onBrandGhost':
       return colors.textButton
@@ -87,24 +88,8 @@ export function Button({
   // The dashed tile is taller than a pill: it reads as a drop zone at the end of a list.
   const paddingVertical = variant === 'dashed' ? 24 : dims.paddingVertical
 
-  const inner = (
-    <View style={[styles.inner, { paddingVertical }]}>
-      {loading ? (
-        <ActivityIndicator color={contentColor} />
-      ) : (
-        <>
-          {icon}
-          <Text style={{ color: contentColor, fontSize: dims.fontSize, fontWeight: variant === 'ghost' ? '600' : '700' }}>
-            {label}
-          </Text>
-          {iconRight}
-        </>
-      )}
-    </View>
-  )
-
   const surface: Record<ButtonVariant, object> = {
-    primary: {},
+    primary: { backgroundColor: colors.primary },
     accent: { backgroundColor: colors.secondary },
     secondary: { backgroundColor: colors.bgSurface, borderWidth: 1, borderColor: colors.border },
     ghost: {},
@@ -128,13 +113,19 @@ export function Button({
       style={[styles.base, { borderRadius: dims.radius, opacity: disabled ? 0.6 : 1 }, surface[variant], style]}
       {...props}
     >
-      {variant === 'primary' ? (
-        <LinearGradient colors={[colors.primary, colors.secondary]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}>
-          {inner}
-        </LinearGradient>
-      ) : (
-        inner
-      )}
+      <View style={[styles.inner, { paddingVertical }]}>
+        {loading ? (
+          <ActivityIndicator color={contentColor} />
+        ) : (
+          <>
+            {icon}
+            <Text style={{ color: contentColor, fontSize: dims.fontSize, fontWeight: variant === 'ghost' ? '600' : '700' }}>
+              {label}
+            </Text>
+            {iconRight}
+          </>
+        )}
+      </View>
     </TouchableOpacity>
   )
 }
