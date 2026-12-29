@@ -27,7 +27,7 @@ export interface Exercise {
   totalRepsPrevious: number | null;
   totalRepsTarget: number | null;
   targetSets: number;
-  /** Null the first time: there is nothing to base a suggestion on. */
+  /** Null when there is nothing to base one on (startingWeight.ts). */
   suggestedWeight: number | null;
   maxWeightLifted: number;
   imageUrl: string;

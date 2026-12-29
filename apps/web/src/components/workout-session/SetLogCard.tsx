@@ -6,7 +6,7 @@ import { firstWeightHelp, formatRepRange, inputStep, useUnitSystem, type WeightU
 interface SetLogCardProps {
   weight: number | null;
   reps: number | null;
-  /** Null while nobody has chosen a weight: the card then asks for one, and does not log without it. */
+  /** Null when there is no weight to suggest: the card then asks for one, and does not log without it. */
   defaultWeight: number | null;
   defaultReps: number;
   onWeightChange: (weight: number | null) => void;

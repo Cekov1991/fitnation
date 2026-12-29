@@ -27,8 +27,14 @@ const session = (row: object, logged: object[] = []) =>
 describe('the weight a set opens on', () => {
   const first = { progression_status: 'no_history', target_weight: 55 };
 
-  it('is none the first time, and nothing is suggested', () => {
+  it('is the one worked out for them the first time', () => {
     const [exercise] = mapSessionToExercises(session(first));
+    expect(exercise.suggestedWeight).toBe(55);
+    expect(exercise.sets.map(s => s.weight)).toEqual([55, 55]);
+  });
+
+  it('is none when there was no body weight to go on', () => {
+    const [exercise] = mapSessionToExercises(session({ ...first, target_weight: 0 }));
     expect(exercise.suggestedWeight).toBeNull();
     expect(exercise.sets.map(s => s.weight)).toEqual([null, null]);
   });

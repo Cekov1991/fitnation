@@ -1,35 +1,39 @@
-import type { PlanResource, TemplateExercisePivot, WorkoutSessionExerciseResource } from '../types/api';
+import type { PlanResource, SessionExerciseDetail, TemplateExercisePivot } from '../types/api';
 
 /**
- * Starting weights: people choose their own.
+ * Starting weights.
  *
- * For an exercise someone has never trained, the server can only work a weight
- * out from their body weight, gender and experience. That number reads as
- * advice and can be far off either way, so neither app shows it. The first set
- * opens without a weight, and from the next workout on the server's target
- * comes from what the person lifted.
+ * For an exercise someone has never trained, the server works a weight out from
+ * their body weight, gender and experience. The apps suggest it and say that it
+ * can be changed; from the next workout on the suggestion comes from what the
+ * person lifted.
  *
- * The server still sends the number: versions up to 1.0.15 open the first set
- * on it, and would open on 0 without it.
+ * Somebody who gave no body weight has no such number: the server sends 0. Their
+ * first set opens without a weight, and the card asks for one.
  */
 
 /**
  * The weight to suggest today, or null while there is nothing to base one on.
- * Keyed on `no_history` being there, so a row without a status keeps the target
- * it came with.
+ *
+ * The first time, a weight they lifted goes before the one worked out for them:
+ * a deload week leaves sets behind, but no history. A 0 after that is one they
+ * logged, so it stays.
  */
-export function suggestedWeight(
-  row: Pick<WorkoutSessionExerciseResource, 'progression_status' | 'target_weight'>
-): number | null {
-  return row.progression_status === 'no_history' ? null : row.target_weight;
+export function suggestedWeight({
+  session_exercise: row,
+  previous_sets,
+}: Pick<SessionExerciseDetail, 'session_exercise' | 'previous_sets'>): number | null {
+  if (row.progression_status !== 'no_history') return row.target_weight;
+  return previous_sets?.length ? null : row.target_weight || null;
 }
 
 /**
  * The weight to show on a plan's exercise row, or null for none.
  *
- * In a plan the app made, the stored number is that same first guess. It never
- * follows what the person lifts, the workout does not use it, and a swap hands
- * it on to the next exercise. In a plan somebody wrote, it is what they typed.
+ * In a plan the app made, the stored number is the first guess of the day it was
+ * made. It never follows what the person lifts, the workout does not use it, and
+ * a swap hands it on to the next exercise. In a plan somebody wrote, it is what
+ * they typed.
  */
 export function planRowWeight(
   pivot: Pick<TemplateExercisePivot, 'target_weight'> | null | undefined,
@@ -39,7 +43,7 @@ export function planRowWeight(
   return pivot?.target_weight || null;
 }
 
-/** What the set card says while nobody has chosen a weight: a line each, where line breaks show. */
+/** What the set card says while there is no weight to suggest: a line each, where line breaks show. */
 export function firstWeightHelp(minReps: number, maxReps: number): string {
   const range = minReps === maxReps ? `${minReps}` : `${minReps}–${maxReps}`;
   return `Pick a weight you can lift ${range} times.\nNot sure? Start light.`;

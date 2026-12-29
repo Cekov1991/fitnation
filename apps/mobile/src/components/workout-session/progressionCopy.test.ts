@@ -17,14 +17,17 @@ describe('progressionCopy', () => {
     expect(progressionCopy(base)).toBeNull()
   })
 
-  it('a new exercise leaves the first weight to them, and says what comes after', () => {
-    expect(progressionCopy({ ...base, status: 'no_history', targetWeight: null })).toMatchObject({
+  it('a new exercise says the weight is an estimate they can change, and what comes after', () => {
+    expect(progressionCopy({ ...base, status: 'no_history' })).toMatchObject({
       kind: 'new',
       tone: 'info',
       title: 'New exercise',
-      body: "You choose the starting weight. From your next workout on, we'll suggest it from what you lifted.",
+      body: "We've estimated a typical weight for you. Too light or too heavy? Just change it. From your next workout on, we'll suggest it from what you lifted.",
       offer: null,
     })
+    expect(progressionCopy({ ...base, status: 'no_history', targetWeight: null })?.body).toBe(
+      "You choose the starting weight. From your next workout on, we'll suggest it from what you lifted."
+    )
     expect(progressionCopy({ ...base, status: 'no_history', weighted: false })?.body).toMatch(/best effort/)
   })
 

@@ -124,6 +124,7 @@ export function ExerciseContent({
                 progressionMode={currentExercise.progressionMode}
                 totalRepsPrevious={currentExercise.totalRepsPrevious}
                 totalRepsTarget={currentExercise.totalRepsTarget}
+                suggestedWeight={currentExercise.suggestedWeight}
               />
             )}
           </motion.div>

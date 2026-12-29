@@ -5,17 +5,31 @@ import { fileURLToPath } from 'node:url';
 import { firstWeightHelp, planRowWeight, suggestedWeight } from './startingWeight';
 
 describe('suggestedWeight', () => {
-  it('suggests nothing for an exercise they have never trained', () =>
-    expect(suggestedWeight({ progression_status: 'no_history', target_weight: 55 })).toBeNull());
+  type Detail = Parameters<typeof suggestedWeight>[0];
+  const of = (row: object, previous_sets: object[] = []) => suggestedWeight({ session_exercise: row, previous_sets } as unknown as Detail);
 
-  it('suggests what the server worked out from their last workout', () => {
-    expect(suggestedWeight({ progression_status: 'ready', target_weight: 42.5 })).toBe(42.5);
-    expect(suggestedWeight({ progression_status: 'working', target_weight: 40 })).toBe(40);
-    expect(suggestedWeight({ progression_status: 'below_min', target_weight: 40 })).toBe(40);
+  it('suggests the weight the server worked out for an exercise they have never trained', () =>
+    expect(of({ progression_status: 'no_history', target_weight: 55 })).toBe(55));
+
+  it('suggests nothing when the server had no body weight to go on', () => {
+    expect(of({ progression_status: 'no_history', target_weight: 0 })).toBeNull();
+    expect(of({ progression_status: 'no_history', target_weight: null })).toBeNull();
   });
 
-  it('keeps the target of a row that came without a status', () =>
-    expect(suggestedWeight({ target_weight: 40 } as Parameters<typeof suggestedWeight>[0])).toBe(40));
+  it('leaves the first time to their own last weight, when a deload week left one', () =>
+    expect(of({ progression_status: 'no_history', target_weight: 55 }, [{ set_number: 1, weight: 30 }])).toBeNull());
+
+  it('suggests what comes from their last workout, a 0 they logged included', () => {
+    expect(of({ progression_status: 'ready', target_weight: 42.5 })).toBe(42.5);
+    expect(of({ progression_status: 'working', target_weight: 40 })).toBe(40);
+    expect(of({ progression_status: 'below_min', target_weight: 40 })).toBe(40);
+    expect(of({ progression_status: 'working', target_weight: 0 })).toBe(0);
+  });
+
+  it('keeps the target of a row that came without a status', () => expect(of({ target_weight: 40 })).toBe(40));
+
+  it('reads a workout stored before the server sent the last sets', () =>
+    expect(suggestedWeight({ session_exercise: { progression_status: 'no_history', target_weight: 55 } } as unknown as Detail)).toBe(55));
 });
 
 describe('planRowWeight', () => {
@@ -39,12 +53,12 @@ describe('firstWeightHelp', () => {
 });
 
 /**
- * The guess comes back the moment a screen prints the number it was sent, so
- * the pages that list a plan or a workout ask planRowWeight or suggestedWeight.
- * The pages of a plan a gym or a person wrote are not in the list: nothing
- * there is a guess.
+ * A page that prints the number it was sent shows a 0 nobody chose, or an old
+ * guess, so the pages that list a plan or a workout ask planRowWeight or
+ * suggestedWeight. The pages of a plan a gym or a person wrote may print it:
+ * nothing there is a guess.
  */
-describe('no page shows the guess', () => {
+describe('no page prints the raw number', () => {
   const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..');
   const RAW = /\b(pivot\??|session_exercise|sessionExercise|se)\.target_weight\b(?!_)/;
   const WRITTEN_PLANS = [

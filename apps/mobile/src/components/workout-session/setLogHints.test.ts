@@ -47,7 +47,8 @@ describe('weightBadgeFor', () => {
   const fresh = { allowWeightLogging: true, loggedSets: 0, lowered: false, status: 'ready' as const, suggestedWeight: 40 }
 
   it('names a raise', () => expect(weightBadgeFor(fresh)).toBe('raised'))
-  it('says nothing the first time: there is no suggestion to explain', () =>
+  it('names an estimate the first time', () => expect(weightBadgeFor({ ...fresh, status: 'no_history' })).toBe('estimated'))
+  it('says nothing when there is no estimate to explain', () =>
     expect(weightBadgeFor({ ...fresh, status: 'no_history', suggestedWeight: null })).toBeNull())
   it('says nothing on a 0, which the server never raises', () =>
     expect(weightBadgeFor({ ...fresh, suggestedWeight: 0 })).toBeNull())

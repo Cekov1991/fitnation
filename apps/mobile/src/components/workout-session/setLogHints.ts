@@ -63,7 +63,7 @@ export function setLogHints(i: SetLogHintInput): SetLogHints {
 }
 
 /** The small badge on the Weight label: where today's suggested weight comes from. */
-export type WeightBadge = 'raised' | 'lowered'
+export type WeightBadge = 'estimated' | 'raised' | 'lowered'
 
 export interface WeightBadgeInput {
   allowWeightLogging: boolean
@@ -72,18 +72,20 @@ export interface WeightBadgeInput {
   /** The user took the progression banner's lighter weight. */
   lowered: boolean
   status: 'no_history' | 'below_min' | 'working' | 'ready'
-  /** The weight the field suggests for the set being logged; null when there is none yet. */
+  /** Today's suggested weight; null when there is none (suggestedWeight). */
   suggestedWeight: number | null
 }
 
 /**
  * The badge names where a *suggestion* came from, so it shows only before the
- * first set: after that the field carries the user's own weight. An exercise
- * they have never trained has no suggestion to name, and a 0 is never raised.
+ * first set: after that the field carries the user's own weight. Where there is
+ * nothing to suggest there is nothing to name, and a 0 is never raised.
  */
 export function weightBadgeFor(i: WeightBadgeInput): WeightBadge | null {
   if (!i.allowWeightLogging || i.loggedSets > 0) return null
   if (i.lowered) return 'lowered'
-  if (i.status === 'ready' && i.suggestedWeight) return 'raised'
+  if (!i.suggestedWeight) return null
+  if (i.status === 'no_history') return 'estimated'
+  if (i.status === 'ready') return 'raised'
   return null
 }

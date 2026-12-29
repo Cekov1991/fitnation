@@ -296,7 +296,7 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
             const ex = se.exercise
             if (!ex) return null
             const labels = targetLabels(exerciseDetail)
-            const weight = suggestedWeight(se)
+            const weight = suggestedWeight(exerciseDetail)
             return (
               <ReanimatedSwipeable
                 ref={(ref) => {

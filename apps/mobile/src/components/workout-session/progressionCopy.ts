@@ -62,9 +62,11 @@ export function progressionCopy(i: ProgressionCopyInput): ProgressionCopy | null
         kind: 'new',
         tone: 'info',
         title: 'New exercise',
-        body: i.weighted
-          ? "You choose the starting weight. From your next workout on, we'll suggest it from what you lifted."
-          : 'Give it your best effort; your targets build from this session.',
+        body: !i.weighted
+          ? 'Give it your best effort; your targets build from this session.'
+          : i.targetWeight
+            ? "We've estimated a typical weight for you. Too light or too heavy? Just change it. From your next workout on, we'll suggest it from what you lifted."
+            : "You choose the starting weight. From your next workout on, we'll suggest it from what you lifted.",
         offer: null,
       }
 

@@ -57,7 +57,7 @@ export function mapSessionToExercises(sessionData: SessionDetailResponse['data']
       totalRepsPrevious: exDetail.session_exercise.total_reps_previous,
       totalRepsTarget: exDetail.session_exercise.total_reps_target,
       targetSets,
-      suggestedWeight: suggestedWeight(exDetail.session_exercise),
+      suggestedWeight: suggestedWeight(exDetail),
       maxWeightLifted: Math.max(...loggedSets.map(s => s.weight), 0),
       imageUrl: exercise?.image || '',
       videoUrl: exercise?.video || null,

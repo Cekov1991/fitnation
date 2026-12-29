@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { View, Text, TouchableOpacity } from 'react-native'
 import type { TextInput } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
-import { Timer, MoreVertical, Info, History, TrendingDown, TrendingUp } from 'lucide-react-native'
+import { Timer, MoreVertical, Info, History, Sparkles, TrendingDown, TrendingUp } from 'lucide-react-native'
 import type { LucideIcon } from 'lucide-react-native'
 import { useTheme } from '../../context/ThemeContext'
 import { Button } from '../ui/Button'
@@ -22,6 +22,7 @@ import { StepperField, DEFAULT_WEIGHT_STEP } from './StepperField'
 export const SET_LOG_HINT = { text: 12, icon: 12, chipRadius: 8, chipPaddingX: 8, chipPaddingY: 4, gap: 10, rowGap: 4 } as const
 
 const WEIGHT_BADGE: Record<WeightBadge, { label: string; Icon: LucideIcon }> = {
+  estimated: { label: 'Estimated', Icon: Sparkles },
   raised: { label: 'Raised', Icon: TrendingUp },
   lowered: { label: 'Lowered', Icon: TrendingDown },
 }
@@ -41,7 +42,7 @@ interface SetLogCardProps {
   onOpenInfo?: () => void
   /** True while the progression banner in the sheet still wants an answer. */
   infoAttention?: boolean
-  /** Null while nobody has chosen a weight: the card then asks for one, and does not log without it. */
+  /** Null when there is no weight to suggest: the card then asks for one, and does not log without it. */
   defaultWeight: number | null
   defaultReps: number
   /** One tap on − / + moves the weight by this much. */

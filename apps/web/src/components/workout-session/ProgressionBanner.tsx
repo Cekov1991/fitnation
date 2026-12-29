@@ -6,10 +6,12 @@ interface ProgressionBannerProps {
   progressionMode: 'double_progression' | 'total_reps';
   totalRepsPrevious?: number | null;
   totalRepsTarget?: number | null;
+  /** Null when there is no weight to suggest: the first time, they choose it. */
+  suggestedWeight: number | null;
 }
 
 const WEIGHTED_COPY = {
-  no_history: "First time logging this exercise! You choose the starting weight. From your next workout on, we'll suggest it from what you lifted.",
+  no_history: "First time logging this exercise! We've estimated a typical weight for you. Too light or too heavy? Just change it.",
   below_min:  'Last session was tough — consider lowering your weight to hit your target reps.',
   ready:      (reps: number) => `Weight increase! You hit ${reps} reps last time.`,
 };
@@ -27,7 +29,10 @@ const STATUS_META = {
   ready:      { color: 'var(--color-success)', icon: Sparkles },
 } as const;
 
-export function ProgressionBanner({ status, maxTargetReps, progressionMode, totalRepsPrevious, totalRepsTarget }: ProgressionBannerProps) {
+const NO_SUGGESTION_COPY =
+  "First time logging this exercise! You choose the starting weight. From your next workout on, we'll suggest it from what you lifted.";
+
+export function ProgressionBanner({ status, maxTargetReps, progressionMode, totalRepsPrevious, totalRepsTarget, suggestedWeight }: ProgressionBannerProps) {
   // For double_progression, 'working' means no actionable message
   if (status === 'working' && progressionMode === 'double_progression') return null;
 
@@ -60,7 +65,9 @@ export function ProgressionBanner({ status, maxTargetReps, progressionMode, tota
   const copy = progressionMode === 'double_progression' ? WEIGHTED_COPY : BODYWEIGHT_COPY;
   const text = status === 'ready'
     ? copy.ready(maxTargetReps)
-    : copy[status as 'no_history' | 'below_min'];
+    : status === 'no_history' && copy === WEIGHTED_COPY && !suggestedWeight
+      ? NO_SUGGESTION_COPY
+      : copy[status as 'no_history' | 'below_min'];
 
   return (
     <div

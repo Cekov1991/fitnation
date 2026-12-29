@@ -102,7 +102,7 @@ export type SetSlot =
   | {
       kind: 'pending';
       setNumber: number;
-      /** What the log card opens with. No weight yet: the card asks for one (startingWeight.ts). */
+      /** What the log card opens with. Without a weight the card asks for one (startingWeight.ts). */
       prefill: { weight: number | null; reps: number };
       /** Last session's set in this slot, for the "last time" hint. */
       previousReps: number | null;
@@ -154,7 +154,7 @@ export function buildSlots(detail: SessionExerciseDetail): SetSlot[] {
       (best, l) => (l.set_number < setNumber && (!best || l.set_number > best.set_number) ? l : best),
       null
     );
-    const weight = carried?.weight ?? suggestedWeight(row) ?? prev?.weight ?? null;
+    const weight = carried?.weight ?? suggestedWeight(detail) ?? prev?.weight ?? null;
     // Last time's reps only stand at last time's load: after a raise they were
     // done at a lighter weight, so the set opens at the bottom of the range.
     const sameLoadAsLastTime = prev != null && weight != null && Math.abs(prev.weight - weight) < 0.001;

@@ -233,7 +233,7 @@ export function WorkoutPreviewPage() {
                 const exercise = sessionExercise?.exercise;
                 if (!exercise) return null;
                 const labels = targetLabels(exerciseDetail);
-                const weight = suggestedWeight(sessionExercise);
+                const weight = suggestedWeight(exerciseDetail);
 
                 return (
                   <div

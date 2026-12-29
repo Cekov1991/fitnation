@@ -123,6 +123,7 @@ export function ExercisePage({
   const defaultWeight = firstPending?.kind === 'pending' ? firstPending.prefill.weight : null
   const defaultReps = firstPending?.kind === 'pending' ? firstPending.prefill.reps : minReps
 
+  const suggestion = suggestedWeight(exerciseDetail)
   const banner = useMemo(
     () =>
       progressionCopy({
@@ -130,7 +131,7 @@ export function ExercisePage({
         progressionMode,
         weighted: allowWeightLogging,
         weightUnit,
-        targetWeight: suggestedWeight(session_exercise),
+        targetWeight: suggestion,
         weightStep: session_exercise.weight_step,
         loweredWeight: session_exercise.target_weight_lowered,
         maxTargetReps: maxReps,
@@ -138,14 +139,14 @@ export function ExercisePage({
         totalRepsTarget: session_exercise.total_reps_target,
         previousWeight: previous_sets[0]?.weight ?? null,
       }),
-    [progressionStatus, progressionMode, allowWeightLogging, weightUnit, session_exercise, maxReps, previous_sets]
+    [progressionStatus, progressionMode, allowWeightLogging, weightUnit, suggestion, session_exercise, maxReps, previous_sets]
   )
   const weightBadge = weightBadgeFor({
     allowWeightLogging,
     loggedSets: logged_sets.length,
     lowered: loweredWeight != null,
     status: progressionStatus,
-    suggestedWeight: defaultWeight,
+    suggestedWeight: suggestion,
   })
 
   // logSet is deliberately absent: it is optimistic, so an in-flight log is

@@ -37,7 +37,7 @@ export const PROFILE_SECTIONS: Record<ProfileSectionKey, ProfileSectionMeta> = {
   about: {
     title: 'Personal Info',
     question: 'A bit about you',
-    hint: 'Used to score your strength as you train.',
+    hint: 'Used to set your starting weights.',
     fields: ['unit_system', 'age', 'height', 'weight', 'gender'],
   },
   training: {
