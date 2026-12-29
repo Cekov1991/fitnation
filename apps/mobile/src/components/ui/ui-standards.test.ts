@@ -67,8 +67,6 @@ describe('ui standards', () => {
     // … or the brand gradient wrapped around padding.
     const gradient = /<LinearGradient[^>]*colors=\{\[colors\.primary,\s*colors\.secondary\]\}/g;
     const allow = new Set<string>([
-      // The dashboard's partner logo tile is a gradient square, not a button.
-      'screens/placeholders/DashboardScreen.tsx',
       // The summary's Award medallion is an 80px decorative gradient disc, not a button.
       'screens/placeholders/WorkoutSummaryScreen.tsx',
     ]);
@@ -78,7 +76,6 @@ describe('ui standards', () => {
       'components/ui/GradientText.tsx',
       // The start chat's reply bubble and progress line.
       'components/start/BrandGradient.tsx',
-      'components/ui/WorkoutTemplateSelector.tsx',
       'components/workout-session/RestTimer.tsx',
       'components/workout-session/SetLogCard.tsx',
       'components/workout-session/SetEditCard.tsx',
@@ -119,11 +116,7 @@ describe('ui standards', () => {
   it('screens do not hand-roll a dashed "add" tile or a 24-radius card (use <Button variant="plain"> and space)', () => {
     const dashed = /border-dashed|borderStyle:\s*'dashed'/g;
     const bigRadius = /\bborderRadius:\s*24\b|\brounded-3xl\b/g;
-    const allow = new Set<string>([
-      // The plan carousel's "Create New" is a 160×140 card-shaped tile in a horizontal list, not a button.
-      'screens/placeholders/DashboardScreen.tsx',
-    ]);
-    expect([...offenders(screens(), dashed, allow), ...offenders(screens(), bigRadius)]).toEqual([]);
+    expect([...offenders(screens(), dashed), ...offenders(screens(), bigRadius)]).toEqual([]);
   });
 
   it('profile questions are asked by the sections in components/profile, not re-drawn in screens', () => {

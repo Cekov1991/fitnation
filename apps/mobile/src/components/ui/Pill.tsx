@@ -29,6 +29,10 @@ interface PillProps extends Omit<TouchableOpacityProps, 'children'> {
   selected?: boolean
   round?: boolean
   small?: boolean
+  /** Only an outline: a day that is behind you. */
+  outline?: boolean
+  /** Words in the brand's colour: the one that comes next. */
+  accent?: boolean
   /** In a menu, whose surface is a pill's own colour. */
   onSurface?: boolean
   icon?: ReactNode
@@ -43,11 +47,12 @@ export function usePillContentColor(selected = false): string {
 }
 
 export const Pill = forwardRef<View, PillProps>(function Pill(
-  { label, spoken, selected, round, small, onSurface, icon, iconRight, loading, disabled, style, ...props },
+  { label, spoken, selected, round, small, outline, accent, onSurface, icon, iconRight, loading, disabled, style, ...props },
   ref,
 ) {
   const { colors } = useTheme()
-  const color = usePillContentColor(selected)
+  const content = usePillContentColor(selected)
+  const color = accent && !selected ? colors.primary : content
   return (
     <TouchableOpacity
       ref={ref}
@@ -63,7 +68,7 @@ export const Pill = forwardRef<View, PillProps>(function Pill(
         round && styles.round,
         selected
           ? { backgroundColor: colors.primary, borderColor: colors.primary }
-          : { backgroundColor: onSurface ? colors.bgElevated : colors.bgSurface, borderColor: colors.border },
+          : { backgroundColor: outline ? undefined : onSurface ? colors.bgElevated : colors.bgSurface, borderColor: colors.border },
         style,
       ]}
       {...props}
