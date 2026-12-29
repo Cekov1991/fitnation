@@ -84,7 +84,8 @@
       ],
       "./plugins/withGradleJvmArgs.js",
       "./plugins/withOptionalFeatures.js",
-      "./plugins/withCameraIntentQuery.js"
+      "./plugins/withCameraIntentQuery.js",
+      "./plugins/withDarkFromStart.js"
     ],
     "extra": {
       "apiUrl": "$EXPO_PUBLIC_API_URL",
