@@ -1,5 +1,4 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
-import { DARK_SCENE } from '../components/start/tokens'
 import { WelcomeScreen } from '../screens/placeholders/WelcomeScreen'
 import { StartScreen } from '../screens/placeholders/StartScreen'
 import { LoginScreen } from '../screens/placeholders/LoginScreen'
@@ -23,11 +22,11 @@ export function AuthNavigator() {
 
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }} initialRouteName={first}>
-      <Stack.Screen name="Welcome" component={WelcomeScreen} options={{ contentStyle: DARK_SCENE }} />
+      <Stack.Screen name="Welcome" component={WelcomeScreen} />
       {/* Back is the question before, from the arrow and Android's own button; a swipe would leave the chat. */}
-      <Stack.Screen name="Start" component={StartScreen} options={{ animation: 'fade', gestureEnabled: false, contentStyle: DARK_SCENE }} />
+      <Stack.Screen name="Start" component={StartScreen} options={{ animation: 'fade', gestureEnabled: false }} />
       <Stack.Screen name="Login" component={LoginScreen} />
-      <Stack.Screen name="Register" component={RegisterScreen} options={{ contentStyle: DARK_SCENE }} />
+      <Stack.Screen name="Register" component={RegisterScreen} />
       <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
       <Stack.Screen name="ResetPassword" component={ResetPasswordScreen} />
     </Stack.Navigator>

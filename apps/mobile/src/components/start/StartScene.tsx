@@ -7,7 +7,6 @@ import { ChevronLeft } from 'lucide-react-native'
 import { SCREEN, RADIUS } from '../../constants/layout'
 import { useTheme } from '../../context/ThemeContext'
 import { BrandGradient } from './BrandGradient'
-import { DarkScene } from './DarkScene'
 import { EASE, MOTION } from './motion'
 import { START } from './tokens'
 
@@ -22,14 +21,12 @@ interface StartSceneProps {
 /** The room the start happens in: dark, with a breath of the brand's colours in two corners. */
 export function StartScene({ progress, onBack, children }: StartSceneProps) {
   return (
-    <DarkScene>
-      <Room>
-        <SafeAreaView edges={['top']} style={styles.fill}>
-          {progress !== undefined && <TopBar progress={progress} onBack={onBack} />}
-          {children}
-        </SafeAreaView>
-      </Room>
-    </DarkScene>
+    <Room>
+      <SafeAreaView edges={['top']} style={styles.fill}>
+        {progress !== undefined && <TopBar progress={progress} onBack={onBack} />}
+        {children}
+      </SafeAreaView>
+    </Room>
   )
 }
 

@@ -152,10 +152,13 @@ describe('ui standards', () => {
     const stylesheet = /textTransform:\s*'uppercase'/g;
     const allow = new Set<string>([
       'components/ui/SectionLabel.tsx',
-      // Button labels on the dark plan-building scene are deliberately set in caps.
-      'components/ui/PlanGeneratingOverlay.tsx',
     ]);
     expect([...offenders(everything(), nativewind, allow), ...offenders(everything(), stylesheet, allow)]).toEqual([]);
+  });
+
+  it('the app has one look, dark on every phone: nothing asks the phone for its theme', () => {
+    const source = files(SRC).concat(files(SRC, '.ts')).filter((file) => !/\.test\.tsx?$/.test(file));
+    expect(offenders(source, /\buseColorScheme\b|\bAppearance\b|\bdark:[a-z]/g)).toEqual([]);
   });
 
   it('colours come from the theme, not literals', () => {
@@ -168,8 +171,6 @@ describe('ui standards', () => {
       'components/ui/error-boundary.tsx',
       // Google's brand mark; its colours are Google's.
       'components/ui/SocialAuthButtons.tsx',
-      // A single dark scene for the plan refresh; owns its palette by design.
-      'components/ui/PlanGeneratingOverlay.tsx',
     ]);
     const paths = everything().concat(files(SRC, '.ts').filter((f) => !f.endsWith('.test.ts')));
     expect([...offenders(paths, literal, allow), ...offenders(paths, whiteClass, allow)]).toEqual([]);

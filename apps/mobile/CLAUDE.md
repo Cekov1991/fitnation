@@ -40,7 +40,7 @@ spellings of the same caption.
 | Nothing to show — full page, or in the flow of a list | `ui/EmptyState` (`variant="page" \| "card"`) |
 | A profile question on the Profile tab — goal, about you (units/age/height/weight/gender), training, account | `profile/GoalSection`, `AboutSection`, `TrainingSection`, `AccountSection`; metadata + validation in `profile/profileSections.ts` |
 | A question a new person is asked before they have a plan | `start/StartChat`; what it asks, in which order and every sentence it says live in `screens/Onboarding/startQuestions.ts` |
-| A screen of the start: first page, chat, sign-up, the climbing weight, the plan page (dark on every phone) | `start/StartScene`, or `start/DarkScene` around a layout of its own; sizes in `START`, movement in `start/motion.ts` |
+| A screen of the start: first page, chat, sign-up, the climbing weight, the plan page | `start/StartScene`; sizes in `START`, movement in `start/motion.ts` |
 | A body weight picked on a ruler (the start chat; the Profile tab types it) | `start/WeightPicker` |
 | A settings-style row on the Profile hub or the Account page (icon tile, title, optional summary, chevron — or a control such as a Switch in its place; `tone="danger"` for Delete account) | `profile/ProfileSectionRow` |
 | The Profile hub's subscription status (plan or gym, renewal date, Manage Subscription / See Plans) | `profile/SubscriptionCard` |
@@ -82,8 +82,9 @@ instance moves together, and say so in the PR.
 
 ### Rule 3 — every colour is a theme token
 
-`const { colors } = useTheme()`. Partners re-skin `primary`/`secondary` and the
-app has a dark theme, so a literal colour is wrong in both directions. `done` and
+`const { colors } = useTheme()`. One look, dark on every phone: there is no light
+palette, and nothing asks the phone for its theme. Partners re-skin
+`primary`/`secondary` (their dark colours), so a literal colour is still wrong. `done` and
 `success` follow from the Partner's two colours (`brandMarks` in
 `@fit-nation/shared`); `warning` and `error` are the same under every brand.
 
@@ -101,8 +102,7 @@ app has a dark theme, so a literal colour is wrong in both directions. `done` an
 
 Allowed literals, each for a stated reason: `constants/theme.ts`; `error-boundary.tsx`
 (renders when the theme provider may have crashed); `SocialAuthButtons.tsx` (Google's
-mark); `PlanGeneratingOverlay.tsx` (a deliberate dark scene with its own palette);
-`shadowColor: '#000'`.
+mark); `shadowColor: '#000'`.
 
 ### Button variants
 

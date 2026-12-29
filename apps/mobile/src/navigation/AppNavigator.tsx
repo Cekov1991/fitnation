@@ -3,7 +3,6 @@ import { useAuth } from '../context/AuthContext'
 import { useLaunchPermissionCheck } from '../hooks/useLaunchPermissionCheck'
 import { NotificationPermissionSheet } from '../components/ui/NotificationPermissionSheet'
 import { useEntitlements, Entitlement } from '../hooks/useEntitlements'
-import { DARK_SCENE } from '../components/start/tokens'
 import { entryRoute } from './gate'
 import { TabNavigator } from './TabNavigator'
 import { EmailVerificationScreen } from '../screens/placeholders/EmailVerificationScreen'
@@ -59,12 +58,12 @@ export function AppNavigator({ launchReady }: AppNavigatorProps) {
       <Stack.Screen
         name="EmailVerification"
         component={EmailVerificationScreen}
-        options={{ gestureEnabled: false, contentStyle: DARK_SCENE }}
+        options={{ gestureEnabled: false }}
       />
       <Stack.Screen
         name="Onboarding"
         component={OnboardingScreen}
-        options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', contentStyle: DARK_SCENE }}
+        options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
       />
       <Stack.Screen
         name="Paywall"

@@ -1,5 +1,3 @@
-import { darkColors } from '../../constants/theme'
-
 /** The sizes of the start: the first screen, the chat, the climbing weight and the plan page. */
 export const START = {
   /** The one big line: the first screen's headline, what the chat says, the line under the weight. */
@@ -14,6 +12,3 @@ export const START = {
   topBar: 44,
   track: 3,
 } as const
-
-/** `contentStyle` of the screens that are dark on every phone: no light flash behind them on the way in. */
-export const DARK_SCENE = { backgroundColor: darkColors.bgBase }

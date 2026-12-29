@@ -4,15 +4,7 @@ import { useNetInfo } from '@react-native-community/netinfo'
 import { labelFor, withAlpha, TRAINING_DAYS_OPTIONS } from '@fit-nation/shared'
 import { Check } from 'lucide-react-native'
 import { useTheme } from '../../context/ThemeContext'
-
-/**
- * The plan-building moment of the dashboard's plan refresh (a first plan has the
- * climbing weight, start/ClimbScene). It is a full-bleed moment rather than a themed surface: the navy
- * holds in both colour schemes, and only the ticks take the partner colour.
- */
-const PLAN_BUILD_BG = '#12233E'
-const TEXT = '#FFFFFF'
-const TEXT_DIM = '#8C9BB3'
+import { useButtonContentColor } from './Button'
 
 const ROW_COUNT = 4
 
@@ -40,6 +32,7 @@ interface PlanBuildingContentProps {
 
 function PlanBuildingContent({ stage, title, subtitle, goalLabel, daysPerWeek, weeks }: PlanBuildingContentProps) {
   const { colors } = useTheme()
+  const onTick = useButtonContentColor('primary')
   const netInfo = useNetInfo()
 
   const rows = [
@@ -93,8 +86,8 @@ function PlanBuildingContent({ stage, title, subtitle, goalLabel, daysPerWeek, w
 
   return (
     <View style={styles.body}>
-      <Text style={styles.title}>{title}</Text>
-      <Text style={[styles.subtitle, notice && { color: colors.warning }]}>
+      <Text style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
+      <Text style={[styles.subtitle, { color: notice ? colors.warning : colors.textSecondary }]}>
         {notice ?? subtitle}
       </Text>
 
@@ -109,12 +102,12 @@ function PlanBuildingContent({ stage, title, subtitle, goalLabel, daysPerWeek, w
                   styles.tick,
                   isDone
                     ? { backgroundColor: colors.primary, borderColor: colors.primary }
-                    : { borderColor: isActive ? colors.primary : withAlpha(TEXT, 0.25) },
+                    : { borderColor: isActive ? colors.primary : withAlpha(colors.textPrimary, 0.25) },
                 ]}
               >
-                {isDone && <Check size={13} color={colors.textButton} strokeWidth={3} />}
+                {isDone && <Check size={13} color={onTick} strokeWidth={3} />}
               </View>
-              <Text style={[styles.rowText, { color: isDone || isActive ? TEXT : TEXT_DIM }]}>
+              <Text style={[styles.rowText, { color: isDone || isActive ? colors.textPrimary : colors.textSecondary }]}>
                 {row}
               </Text>
             </View>
@@ -122,7 +115,7 @@ function PlanBuildingContent({ stage, title, subtitle, goalLabel, daysPerWeek, w
         })}
       </View>
 
-      <View style={[styles.track, { backgroundColor: withAlpha(TEXT, 0.15) }]}>
+      <View style={[styles.track, { backgroundColor: withAlpha(colors.textPrimary, 0.15) }]}>
         <Animated.View
           style={[
             styles.fill,
@@ -141,11 +134,12 @@ interface PlanGeneratingOverlayProps extends PlanBuildingContentProps {
   visible: boolean
 }
 
-/** The same moment over an existing screen — the dashboard's plan refresh. */
+/** The dashboard's plan refresh: a page of its own while the plan is built (a first plan has the climbing weight, start/ClimbScene). */
 export function PlanGeneratingOverlay({ visible, ...contentProps }: PlanGeneratingOverlayProps) {
+  const { colors } = useTheme()
   return (
     <Modal visible={visible} animationType="fade" statusBarTranslucent>
-      <View style={[styles.screen, { backgroundColor: PLAN_BUILD_BG }]}>
+      <View style={[styles.screen, { backgroundColor: colors.bgBase }]}>
         <PlanBuildingContent {...contentProps} />
       </View>
     </Modal>
@@ -155,8 +149,8 @@ export function PlanGeneratingOverlay({ visible, ...contentProps }: PlanGenerati
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   body: { flex: 1, justifyContent: 'center', paddingHorizontal: 24, paddingBottom: 48 },
-  title: { fontSize: 28, fontWeight: '800', lineHeight: 34, color: TEXT },
-  subtitle: { fontSize: 15, marginTop: 8, marginBottom: 24, lineHeight: 21, color: TEXT_DIM },
+  title: { fontSize: 28, fontWeight: '800', lineHeight: 34 },
+  subtitle: { fontSize: 15, marginTop: 8, marginBottom: 24, lineHeight: 21 },
   rows: { gap: 18, marginTop: 12 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   tick: { width: 26, height: 26, borderRadius: 999, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },

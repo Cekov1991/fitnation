@@ -1,6 +1,6 @@
-import { NavigationContainer, DarkTheme, DefaultTheme, useNavigationContainerRef } from '@react-navigation/native'
+import { NavigationContainer, DarkTheme, useNavigationContainerRef } from '@react-navigation/native'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { StyleSheet, View, useColorScheme } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -13,7 +13,6 @@ import { StatusBar } from 'expo-status-bar'
 import LottieView from 'lottie-react-native'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
-import { useDarkScene } from '../lib/darkScene'
 import { AuthNavigator } from './AuthNavigator'
 import { AppNavigator } from './AppNavigator'
 import { linking } from './linking'
@@ -21,7 +20,7 @@ import { EntitlementWatcher } from './EntitlementWatcher'
 import type { AppStackParamList } from './types'
 
 // The native splash is background-colour only (a transparent image in app.json —
-// its backgroundColor must stay equal to bgBase in both themes). The Lottie's first
+// its backgroundColor must stay equal to bgBase). The Lottie's first
 // frame is also blank, so the native→JS handoff swaps two plain surfaces.
 // The logo fills the 512px composition edge to edge, so this is the logo's visual
 // size. Deliberately larger than the 200px static splash used to be — chosen on
@@ -36,15 +35,13 @@ const ANIMATION_FAILSAFE_MS = 3000
 export function RootNavigator() {
   const { user, isLoading } = useAuth()
   const { colors } = useTheme()
-  const scheme = useColorScheme()
-  const isDarkScene = useDarkScene()
   const navRef = useNavigationContainerRef<AppStackParamList>()
 
   // What shows behind a page while the next one slides over it. The library's own dark is black.
-  const navTheme = useMemo(() => {
-    const base = scheme === 'dark' ? DarkTheme : DefaultTheme
-    return { ...base, colors: { ...base.colors, background: colors.bgBase } }
-  }, [scheme, colors.bgBase])
+  const navTheme = useMemo(
+    () => ({ ...DarkTheme, colors: { ...DarkTheme.colors, background: colors.bgBase } }),
+    [colors.bgBase]
+  )
 
   const [showOverlay, setShowOverlay] = useState(true)
   const [animationDone, setAnimationDone] = useState(false)
@@ -88,14 +85,13 @@ export function RootNavigator() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bgBase }}>
-      {/* The clock and battery icons, once for every screen: dark on light,
-          light on dark, and light on the start, which is dark in both themes.
-          Android puts the theme's white ones back when the native splash
-          leaves, so this mounts again after the overlay.
+      {/* The clock and battery icons, once for every screen: light, on a page
+          that is dark on every phone. Android sets them again when the native
+          splash leaves, so this mounts again after the overlay.
           Screens never render their own: react-native's <StatusBar> also
           pushes the whole app below the bar, and the light window behind it
-          showed as a strip above the workout in dark mode. */}
-      <StatusBar key={showOverlay ? 'splash' : 'app'} style={scheme === 'dark' || (isDarkScene && !showOverlay) ? 'light' : 'dark'} />
+          showed as a strip above the workout. */}
+      <StatusBar key={showOverlay ? 'splash' : 'app'} style="light" />
 
       {/* Mounted only once auth resolves — rendering it earlier would flash the
           auth stack at users who turn out to be logged in. */}
