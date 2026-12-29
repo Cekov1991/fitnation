@@ -1,12 +1,11 @@
 import { StyleSheet, Text, View } from 'react-native'
 import { Sparkles, Target, TrendingDown, TrendingUp } from 'lucide-react-native'
 import type { LucideIcon } from 'lucide-react-native'
-import { formatWeight, withAlpha } from '@fit-nation/shared'
+import { formatWeight } from '@fit-nation/shared'
 import type { WeightUnit } from '@fit-nation/shared'
+import { TYPE } from '../../constants/type'
 import { useTheme } from '../../context/ThemeContext'
-import { Card } from '../ui/Card'
 import { Button } from '../ui/Button'
-import { RADIUS } from '../../constants/layout'
 import type { ProgressionCopy, ProgressionKind } from './progressionCopy'
 
 /**
@@ -15,8 +14,6 @@ import type { ProgressionCopy, ProgressionKind } from './progressionCopy'
  * one, the choice between one step down and the current weight. The words are
  * progressionCopy(); this only draws them.
  */
-export const PROGRESSION_BANNER = { tile: 36, icon: 18, title: 15, body: 13 } as const
-
 const ICONS: Record<ProgressionKind, LucideIcon> = {
   new: Sparkles,
   tough: TrendingDown,
@@ -39,11 +36,9 @@ export function ProgressionBanner({ copy, weightUnit, onUseWeight, onKeep }: Pro
   const Icon = ICONS[copy.kind]
 
   return (
-    <Card style={styles.card}>
+    <View>
       <View style={styles.row}>
-        <View style={[styles.tile, { backgroundColor: withAlpha(tone, 0.12) }]}>
-          <Icon size={PROGRESSION_BANNER.icon} color={tone} />
-        </View>
+        <Icon size={22} color={tone} />
         <View style={styles.text}>
           <Text style={[styles.title, { color: colors.textPrimary }]}>{copy.title}</Text>
           <Text style={[styles.body, { color: colors.textSecondary }]}>{copy.body}</Text>
@@ -67,23 +62,15 @@ export function ProgressionBanner({ copy, weightUnit, onUseWeight, onKeep }: Pro
           />
         </View>
       )}
-    </Card>
+    </View>
   )
 }
 
 const styles = StyleSheet.create({
-  card: { marginBottom: 0, paddingHorizontal: 16, paddingVertical: 14 },
-  row: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
-  tile: {
-    width: PROGRESSION_BANNER.tile,
-    height: PROGRESSION_BANNER.tile,
-    borderRadius: RADIUS.control,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: 14 },
   text: { flex: 1, minWidth: 0 },
-  title: { fontSize: PROGRESSION_BANNER.title, fontWeight: '700' },
-  body: { fontSize: PROGRESSION_BANNER.body, lineHeight: 18, marginTop: 2 },
-  actions: { flexDirection: 'row', gap: 12, marginTop: 12 },
+  title: TYPE.name,
+  body: { ...TYPE.second, marginTop: 2 },
+  actions: { flexDirection: 'row', gap: 10, marginTop: 14 },
   action: { flex: 1 },
 })

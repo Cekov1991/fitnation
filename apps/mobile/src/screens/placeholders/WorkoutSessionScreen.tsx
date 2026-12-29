@@ -1,10 +1,5 @@
 import { useRef, useState, useEffect, useCallback, useMemo } from 'react'
-import {
-  AppState,
-  View,
-  Text,
-  TouchableOpacity,
-} from 'react-native'
+import { AppState, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native'
 import type { NavigationAction } from '@react-navigation/native'
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -19,22 +14,24 @@ import {
   useCancelSession,
   useRemoveSessionExercise,
   isExerciseComplete,
-  withAlpha,
 } from '@fit-nation/shared'
 import { useTheme } from '../../context/ThemeContext'
 import { ExercisePage } from '../../components/workout-session/ExercisePage'
 import { ExerciseNavTabs } from '../../components/workout-session/ExerciseNavTabs'
 import { PageSlide } from '../../components/workout-session/PageSlide'
 import { SessionClock } from '../../components/workout-session/SessionClock'
-import { SESSION_DOCK, SessionDock, sessionDockHeight } from '../../components/workout-session/SessionDock'
+import { SessionDock, sessionDockHeight } from '../../components/workout-session/SessionDock'
 import { RestTimer } from '../../components/workout-session/RestTimer'
 import { nextExerciseName } from '../../components/workout-session/afterRest'
 import { landingIndex } from '../../components/workout-session/sessionMoves'
+import { ExerciseTitle, WorkoutHead, WorkoutPhoto } from '../../components/workout-session/WorkoutTop'
+import { WORKOUT_TOP, topSizes } from '../../components/workout-session/topSizes'
 import { SkeletonBox } from '../../components/ui/SkeletonBox'
 import { ErrorState } from '../../components/ui/ErrorState'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { Button } from '../../components/ui/Button'
 import { SCREEN } from '../../constants/layout'
+import { TYPE } from '../../constants/type'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { ExerciseOptionsMenu } from '../../components/workout-session/ExerciseOptionsMenu'
 import { showToast } from '../../lib/toast'
@@ -55,7 +52,8 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
   useKeepAwake()
   const { sessionId } = route.params
   const { colors } = useTheme()
-  const { bottom: bottomInset } = useSafeAreaInsets()
+  const { top: topInset, bottom: bottomInset } = useSafeAreaInsets()
+  const window = useWindowDimensions()
   const numericSessionId = Number(sessionId)
 
   const { data: sessionData, isLoading, isError, refetch } = useSession(numericSessionId)
@@ -90,8 +88,8 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
   const [restRunId, setRestRunId] = useState(0)
   const isRestRunning = restSeconds > 0
 
-  // Height of the exercise page, so it knows what the timer would hide.
-  const [pageHeight, setPageHeight] = useState(0)
+  // Height of the whole screen; less the top, it says how much of a page there is.
+  const [screenHeight, setScreenHeight] = useState(0)
 
   // Draft set input, so a half-typed set survives a glance at another exercise.
   // Keyed by session_exercise id *and* exercise_id: a swap updates the row in
@@ -396,13 +394,13 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
 
   if (isLoading) {
     return (
-      <SafeAreaView className="flex-1" style={{ backgroundColor: colors.bgBase }}>
-        <View className="pt-4" style={{ paddingHorizontal: SCREEN.paddingX }}>
-          <SkeletonBox height={50} style={{ marginBottom: 16 }} />
-          <SkeletonBox height={60} style={{ marginBottom: 16 }} />
-          <SkeletonBox height={240} style={{ marginBottom: 12 }} />
-          <SkeletonBox height={80} style={{ marginBottom: 12 }} />
-          <SkeletonBox height={80} />
+      <SafeAreaView style={[styles.fill, { backgroundColor: colors.bgBase }]}>
+        <View style={styles.loading}>
+          <SkeletonBox height={180} />
+          <SkeletonBox height={50} />
+          <SkeletonBox height={236} />
+          <SkeletonBox height={48} />
+          <SkeletonBox height={48} />
         </View>
       </SafeAreaView>
     )
@@ -410,7 +408,7 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
 
   if (isError) {
     return (
-      <SafeAreaView className="flex-1" style={{ backgroundColor: colors.bgBase }}>
+      <SafeAreaView style={[styles.fill, { backgroundColor: colors.bgBase }]}>
         <ErrorState message="Failed to load workout session" onRetry={refetch} />
       </SafeAreaView>
     )
@@ -422,38 +420,37 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
   const covered = sessionDockHeight({ timer: isRestRunning, finish: allDone, inset: bottomInset })
   const room = sessionDockHeight({ timer: true, finish: allDone, inset: bottomInset })
 
+  const openMenu = () => currentExercise && setMenuExercise(currentExercise)
+  const image = currentExercise?.session_exercise.exercise?.image ?? null
+  const top = topSizes({
+    height: (screenHeight || window.height) - topInset - bottomInset,
+    hasPhoto: image != null,
+    fontScale: window.fontScale,
+  })
+  const pageHeight = screenHeight === 0 ? 0 : screenHeight - topInset - top.head - top.strip
+
   return (
-    <View className="flex-1" style={{ backgroundColor: colors.bgBase }}>
-      <SafeAreaView className="flex-1" edges={['top']}>
-        {/* Header */}
-        <View
-          className="flex-row items-center justify-between py-3"
-          style={{
-            paddingHorizontal: SCREEN.paddingX,
-            borderBottomWidth: 1,
-            borderBottomColor: withAlpha(colors.textMuted, 0.125),
-          }}
-        >
+    <View style={[styles.fill, { backgroundColor: colors.bgBase }]} onLayout={(e) => setScreenHeight(e.nativeEvent.layout.height)}>
+      {currentExercise && <WorkoutPhoto image={image} sizes={top} />}
+      <SafeAreaView style={styles.fill} edges={['top']}>
+        <View style={styles.bar}>
           <TouchableOpacity
             onPress={handleCancel}
             disabled={cancelSession.isPending}
-            className="flex-row items-center gap-1.5"
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            style={styles.side}
           >
-            <X size={16} color={colors.error} />
-            <Text style={{ color: colors.error, fontWeight: '600', fontSize: 14 }}>
+            <X size={18} color={colors.textPrimary} />
+            <Text maxFontSizeMultiplier={1.2} style={[styles.sideLabel, { color: colors.textPrimary }]}>
               {cancelSession.isPending ? 'Cancelling...' : 'Cancel'}
             </Text>
           </TouchableOpacity>
 
-          <View className="items-center gap-0.5">
-            <SessionClock
-              elapsedSV={elapsedSV}
-              color={colors.textPrimary}
-              fontSize={14}
-              fontWeight="500"
-            />
+          <View style={styles.clock}>
+            <SessionClock elapsedSV={elapsedSV} color={colors.textPrimary} fontSize={17} fontWeight="700" />
             {exerciseCount > 0 && (
-              <Text style={{ color: colors.textSecondary, fontSize: 12 }}>
+              <Text maxFontSizeMultiplier={1.2} style={[styles.count, { color: colors.textSecondary }]}>
                 {safeIndex + 1} / {exerciseCount}
               </Text>
             )}
@@ -462,23 +459,33 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
           <TouchableOpacity
             onPress={handleFinish}
             disabled={completeSession.isPending}
-            className="flex-row items-center gap-1.5"
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            style={[styles.side, styles.right]}
           >
-            <Check size={16} color={colors.done} />
-            <Text style={{ color: colors.done, fontWeight: '600', fontSize: 14 }}>
+            <Check size={18} color={colors.textPrimary} />
+            <Text maxFontSizeMultiplier={1.2} style={[styles.sideLabel, { color: colors.textPrimary }]}>
               {completeSession.isPending ? 'Finishing...' : 'Finish'}
             </Text>
           </TouchableOpacity>
         </View>
 
-        {/* Exercise tabs — the only way to switch exercise */}
-        <ExerciseNavTabs
-          exercises={exercises}
-          currentIndex={safeIndex}
-          onSelect={goToPage}
-          onOpenMenu={setMenuExercise}
-          onAddExercise={handleAddExercise}
-        />
+        {currentExercise && draftKey && (
+          <WorkoutHead sizes={top}>
+            <PageSlide page={draftKey} rowId={currentExercise.session_exercise.id} index={safeIndex}>
+              <ExerciseTitle name={currentExercise.session_exercise.exercise?.name ?? `Exercise ${safeIndex + 1}`} onOpenMenu={openMenu} />
+            </PageSlide>
+            <View style={{ height: top.strip }}>
+              <ExerciseNavTabs
+                exercises={exercises}
+                currentIndex={safeIndex}
+                onSelect={goToPage}
+                onOpenMenu={setMenuExercise}
+                onAddExercise={handleAddExercise}
+              />
+            </View>
+          </WorkoutHead>
+        )}
 
         {/* Current exercise. keyboard-controller's KAV on both platforms,
             deliberately: 341b495 replaced the old `Platform.OS === 'ios'` split
@@ -487,11 +494,7 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
             ScrollView without it. Around the sliding pages, not inside one: it
             measures itself against the screen, and only here does it know where
             it stands. */}
-        <KeyboardAvoidingView
-          behavior="padding"
-          onLayout={(e) => setPageHeight(e.nativeEvent.layout.height)}
-          style={{ flex: 1 }}
-        >
+        <KeyboardAvoidingView behavior="padding" style={styles.fill}>
           {currentExercise && draftKey ? (
             <PageSlide page={draftKey} rowId={currentExercise.session_exercise.id} index={safeIndex}>
               <ExercisePage
@@ -504,6 +507,7 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
                 isRestRunning={isRestRunning}
                 onStartRest={handleStartRest}
                 onNext={nextIndex != null ? handleNext : undefined}
+                onSwap={() => handleSwap(currentExercise)}
                 pageHeight={pageHeight}
                 covered={covered}
                 room={room}
@@ -539,12 +543,13 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
             variant="primary"
             onPress={handleFinish}
             loading={completeSession.isPending}
-            style={{ marginHorizontal: SESSION_DOCK.paddingX }}
+            style={{ marginHorizontal: SCREEN.paddingX }}
           />
         }
       />
 
       <ExerciseOptionsMenu
+        name={menuExercise?.session_exercise.exercise?.name ?? 'Exercise'}
         visible={menuExercise != null}
         onClose={() => setMenuExercise(null)}
         onClosed={handleMenuClosed}
@@ -600,3 +605,15 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
     </View>
   )
 }
+
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  loading: { paddingHorizontal: SCREEN.paddingX, paddingTop: SCREEN.paddingTop, gap: 14 },
+  // Over the name, which folds away under it while someone types.
+  bar: { height: WORKOUT_TOP.bar, flexDirection: 'row', alignItems: 'center', paddingHorizontal: SCREEN.paddingX, zIndex: 1 },
+  side: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 },
+  right: { justifyContent: 'flex-end' },
+  sideLabel: { fontSize: 15, fontWeight: '600' },
+  clock: { alignItems: 'center' },
+  count: { ...TYPE.second, fontSize: 12, lineHeight: 15 },
+})

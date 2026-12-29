@@ -1,151 +1,89 @@
 import { memo } from 'react'
-import { View, Text, TouchableOpacity, type ViewStyle } from 'react-native'
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { formatWeight } from '@fit-nation/shared'
-import { MoreVertical } from 'lucide-react-native'
-import { useTheme } from '../../context/ThemeContext'
-import type { AppColors } from '../../constants/theme'
 import type { WeightUnit } from '@fit-nation/shared'
+import { Check, MoreVertical } from 'lucide-react-native'
+import { TYPE } from '../../constants/type'
+import { useTheme } from '../../context/ThemeContext'
 
 /**
- * Logged and pending sets share one shell. A logged set is distinguished by
- * carrying real values where a pending one shows placeholders — it does not
- * also need its own colour.
+ * A set that is done, or one still waiting: a line on the page with a hairline
+ * under it. A logged set carries real values and a check, a waiting one
+ * placeholders and an empty ring.
  *
  * Both are drawn again only when something in them changes: logging a set
  * changes one row, and the open card waits with its glide for all of them.
  */
-const rowShell = (colors: AppColors): ViewStyle => ({
-  flexDirection: 'row',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  paddingHorizontal: 16,
-  paddingVertical: 14,
-  borderRadius: 14,
-  borderWidth: 1,
-  borderColor: colors.borderSubtle,
-  backgroundColor: colors.bgElevated,
-})
+interface SetLineProps {
+  setNumber: number
+  done: boolean
+  /** Null where the exercise takes no weight. */
+  weight: string | null
+  reps: string
+  /** Required so a missed call site is a compile error. */
+  weightUnit: WeightUnit
+  onOpenMenu: (setNumber: number) => void
+}
+
+function SetLine({ setNumber, done, weight, reps, weightUnit, onOpenMenu }: SetLineProps) {
+  const { colors } = useTheme()
+  const quiet = done ? colors.textSecondary : colors.textMuted
+  return (
+    <View style={[styles.row, { borderBottomColor: colors.borderSubtle }]}>
+      {done ? <Check size={18} color={colors.done} /> : <View style={[styles.ring, { borderColor: colors.border }]} />}
+      <Text style={[styles.set, { color: quiet }]}>Set {setNumber}</Text>
+      <Text style={[styles.values, { color: done ? colors.textPrimary : colors.textMuted }]}>
+        {weight != null && (
+          <>
+            {weight}
+            <Text style={[styles.unit, { color: quiet }]}>{` ${weightUnit} × `}</Text>
+          </>
+        )}
+        {reps}
+        <Text style={[styles.unit, { color: quiet }]}> reps</Text>
+      </Text>
+      <TouchableOpacity
+        onPress={() => onOpenMenu(setNumber)}
+        activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel={`Set ${setNumber} Options`}
+        style={styles.dots}
+      >
+        <MoreVertical size={20} color={quiet} />
+      </TouchableOpacity>
+    </View>
+  )
+}
 
 interface CompletedSetRowProps {
   setNumber: number
   weight: number | null
   reps: number
   allowWeightLogging: boolean
-  /** Required so a missed call site is a compile error. */
   weightUnit: WeightUnit
   onOpenMenu: (setNumber: number) => void
 }
 
-export const CompletedSetRow = memo(function CompletedSetRow({
-  setNumber,
-  weight,
-  reps,
-  allowWeightLogging,
-  weightUnit,
-  onOpenMenu,
-}: CompletedSetRowProps) {
-  const { colors } = useTheme()
-
-  return (
-    <View style={rowShell(colors)}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, flex: 1 }}>
-        <Text
-          style={{
-            fontSize: 13,
-            fontWeight: '700',
-            color: colors.textSecondary,
-          }}
-        >
-          Set {setNumber}
-        </Text>
-        {allowWeightLogging && (
-          <>
-            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
-              <Text style={{ fontSize: 18, fontWeight: '700', color: colors.textPrimary }}>
-                {weight != null ? formatWeight(weight) : '--'}
-              </Text>
-              <Text style={{ fontSize: 11, color: colors.textMuted }}>{weightUnit}</Text>
-            </View>
-            <Text style={{ color: colors.textMuted, fontSize: 16 }}>×</Text>
-          </>
-        )}
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
-          <Text style={{ fontSize: 18, fontWeight: '700', color: colors.textPrimary }}>
-            {reps}
-          </Text>
-          <Text style={{ fontSize: 11, color: colors.textMuted }}>reps</Text>
-        </View>
-      </View>
-
-      <TouchableOpacity
-        onPress={() => onOpenMenu(setNumber)}
-        activeOpacity={0.7}
-        style={{
-          padding: 8,
-          borderRadius: 10,
-          backgroundColor: colors.bgSurface,
-        }}
-      >
-        <MoreVertical size={18} color={colors.textSecondary} />
-      </TouchableOpacity>
-    </View>
-  )
+export const CompletedSetRow = memo(function CompletedSetRow({ weight, reps, allowWeightLogging, ...line }: CompletedSetRowProps) {
+  return <SetLine {...line} done weight={allowWeightLogging ? (weight != null ? formatWeight(weight) : '--') : null} reps={String(reps)} />
 })
 
 interface PendingSetRowProps {
   setNumber: number
   allowWeightLogging: boolean
-  /** Required so a missed call site is a compile error. */
   weightUnit: WeightUnit
   onOpenMenu: (setNumber: number) => void
 }
 
-export const PendingSetRow = memo(function PendingSetRow({
-  setNumber,
-  allowWeightLogging,
-  weightUnit,
-  onOpenMenu,
-}: PendingSetRowProps) {
-  const { colors } = useTheme()
+export const PendingSetRow = memo(function PendingSetRow({ allowWeightLogging, ...line }: PendingSetRowProps) {
+  return <SetLine {...line} done={false} weight={allowWeightLogging ? '--' : null} reps="--" />
+})
 
-  return (
-    <View style={rowShell(colors)}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, flex: 1 }}>
-        <Text
-          style={{
-            fontSize: 13,
-            fontWeight: '700',
-            color: colors.textSecondary,
-          }}
-        >
-          Set {setNumber}
-        </Text>
-        {allowWeightLogging && (
-          <>
-            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
-              <Text style={{ fontSize: 18, fontWeight: '700', color: colors.textMuted }}>--</Text>
-              <Text style={{ fontSize: 11, color: colors.textMuted }}>{weightUnit}</Text>
-            </View>
-            <Text style={{ color: colors.textMuted, fontSize: 16 }}>×</Text>
-          </>
-        )}
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
-          <Text style={{ fontSize: 18, fontWeight: '700', color: colors.textMuted }}>--</Text>
-          <Text style={{ fontSize: 11, color: colors.textMuted }}>reps</Text>
-        </View>
-      </View>
-
-      <TouchableOpacity
-        onPress={() => onOpenMenu(setNumber)}
-        activeOpacity={0.7}
-        style={{
-          padding: 8,
-          borderRadius: 10,
-          backgroundColor: colors.bgSurface,
-        }}
-      >
-        <MoreVertical size={18} color={colors.textSecondary} />
-      </TouchableOpacity>
-    </View>
-  )
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, paddingLeft: 14, borderBottomWidth: 1 },
+  ring: { width: 14, height: 14, margin: 2, borderRadius: 7, borderWidth: 2 },
+  set: { ...TYPE.name, fontWeight: '500', minWidth: 46 },
+  values: { ...TYPE.name, flex: 1, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  unit: { fontSize: 14, fontWeight: '400' },
+  dots: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
 })

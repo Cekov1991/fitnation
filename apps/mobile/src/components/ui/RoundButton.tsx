@@ -3,7 +3,7 @@ import type { LucideIcon } from 'lucide-react-native'
 import { RADIUS } from '../../constants/layout'
 import { useTheme } from '../../context/ThemeContext'
 
-export const ROUND_BUTTON = { size: 46, icon: 20, back: 24 } as const
+export const ROUND_BUTTON = { size: 46, icon: 20, back: 24, /** Beside a main button: as tall as it, with its corners. */ beside: 54 } as const
 
 interface RoundButtonProps extends Omit<TouchableOpacityProps, 'children'> {
   icon: LucideIcon
@@ -12,10 +12,12 @@ interface RoundButtonProps extends Omit<TouchableOpacityProps, 'children'> {
   iconSize?: number
   /** On a surface (the rest timer, a menu) it is the darker one of the two. */
   onSurface?: boolean
+  /** Next to a main button, which it then matches: the timer beside Log Set. */
+  beside?: boolean
 }
 
 /** A button that only has an icon: back, edit, add, plus and minus. */
-export function RoundButton({ icon: Icon, label, iconSize = ROUND_BUTTON.icon, onSurface, disabled, style, ...props }: RoundButtonProps) {
+export function RoundButton({ icon: Icon, label, iconSize = ROUND_BUTTON.icon, onSurface, beside, disabled, style, ...props }: RoundButtonProps) {
   const { colors } = useTheme()
   return (
     <TouchableOpacity
@@ -26,6 +28,7 @@ export function RoundButton({ icon: Icon, label, iconSize = ROUND_BUTTON.icon, o
       accessibilityState={{ disabled: !!disabled }}
       style={[
         styles.round,
+        beside && styles.beside,
         { backgroundColor: onSurface ? colors.bgElevated : colors.bgSurface, borderColor: colors.border, opacity: disabled ? 0.4 : 1 },
         style,
       ]}
@@ -45,4 +48,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  beside: { width: ROUND_BUTTON.beside, height: 'auto', minHeight: ROUND_BUTTON.beside, borderRadius: RADIUS.row },
 })

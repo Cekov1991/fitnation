@@ -1,9 +1,9 @@
 import { useState, useCallback, useMemo, useEffect, useRef } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Keyboard } from 'react-native'
+import { Keyboard, ScrollView, StyleSheet, View } from 'react-native'
 import { useReducedMotion } from 'react-native-reanimated'
 import * as Haptics from 'expo-haptics'
-import { ArrowRight, Info, Plus } from 'lucide-react-native'
+import { ArrowRight, ArrowUpDown, Info, Plus } from 'lucide-react-native'
 import {
   useLogSet,
   useUpdateSet,
@@ -19,12 +19,13 @@ import {
   queryKeys,
   removeSet,
   suggestedWeight,
-  withAlpha,
   formatWeight,
 } from '@fit-nation/shared'
+import { SCREEN } from '../../constants/layout'
 import { DEAF_MS } from '../../constants/motion'
 import { useTheme } from '../../context/ThemeContext'
 import { BUTTON, Button, useButtonContentColor } from '../ui/Button'
+import { RoundButton } from '../ui/RoundButton'
 import { SoftList, type SoftItem } from '../ui/SoftList'
 import type { Rest } from '../ui/softListMoves'
 import { CompletedSetRow, PendingSetRow } from './SetRow'
@@ -56,8 +57,8 @@ const autoFixedSessionExerciseIds = new Set<number>()
 type ProgressionChoice = { kind: 'lowered'; weight: number } | { kind: 'kept' }
 const progressionChoices = new Map<string, ProgressionChoice>()
 
-/** The list of sets: where it starts on the page, and the space between two of its rows. */
-const LIST = { top: 28, gap: 10 } as const
+/** The list of sets: where it starts on the page, and the air kept around what is scrolled into view. The rows stand on each other's lines. */
+const LIST = { top: 10, air: 10 } as const
 
 /** A set's place in the list, whatever it shows there. */
 const placeOfSet = (setNumber: number) => `set-${setNumber}`
@@ -75,6 +76,8 @@ interface ExercisePageProps {
   /** `nextSet`: the set after the rest, for the phone's alert. Null once this exercise is done. */
   onStartRest: (seconds: number, nextSet: string | null) => void
   onNext?: () => void
+  /** Another exercise in its place: offered beside Add Set until the first set is logged. */
+  onSwap: () => void
   /** Height of the page, also while the keyboard makes it shorter. */
   pageHeight: number
   /** How much of its bottom the rest timer and the Finish button cover right now. */
@@ -93,6 +96,7 @@ export function ExercisePage({
   isRestRunning,
   onStartRest,
   onNext,
+  onSwap,
   pageHeight,
   covered,
   room,
@@ -111,7 +115,7 @@ export function ExercisePage({
   const [editReps, setEditReps] = useState('')
 
   const [setMenuSetNumber, setSetMenuSetNumber] = useState<number | null>(null)
-  // PROTOTYPE (variant D): the reference blocks moved behind the ⓘ sheet.
+  // The reference blocks (progression, best set, last session) are behind the ⓘ.
   const [infoOpen, setInfoOpen] = useState(false)
 
   const { session_exercise, logged_sets, previous_sets } = exerciseDetail
@@ -216,11 +220,11 @@ export function ExercisePage({
     const rest = nextPlace != null ? restsRef.current?.[nextPlace] : undefined
     if (!rest || pageHeight <= 0) return
     const to = scrollToShow({
-      block: { top: LIST.top + rest.top, bottom: LIST.top + rest.bottom - LIST.gap },
+      block: { top: LIST.top + rest.top, bottom: LIST.top + rest.bottom },
       scrolled: scrolledRef.current,
       height: pageHeight,
       covered,
-      air: LIST.gap,
+      air: LIST.air,
     })
     if (to !== null) scrollRef.current?.scrollTo({ y: to, animated: animated && !still })
   }
@@ -509,7 +513,6 @@ export function ExercisePage({
             allowWeightLogging={allowWeightLogging}
             goalMinReps={minReps}
             goalMaxReps={maxReps}
-            roomForLast={previous_sets.length > 0}
             weightBadge={weightBadge}
             previousWeight={slot.previousWeight}
             previousReps={slot.previousReps}
@@ -544,61 +547,44 @@ export function ExercisePage({
       place: 'add',
       face: 'add',
       node: (
-        <TouchableOpacity
-          onPress={handleAddSet}
-          disabled={anyLoading}
-          activeOpacity={0.75}
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 8,
-            padding: 16,
-            borderRadius: 14,
-            borderWidth: 1,
-            borderColor: withAlpha(colors.primary, 0.314),
-            backgroundColor: withAlpha(colors.primary, 0.082),
-            opacity: anyLoading ? 0.5 : 1,
-          }}
-        >
-          {updateSessionExercise.isPending ? (
-            <ActivityIndicator size="small" color={colors.primary} />
-          ) : (
-            <Plus size={18} color={colors.primary} />
+        <View style={styles.adds}>
+          <Button
+            variant="plain"
+            label="Add Set"
+            icon={<Plus size={BUTTON.md.icon} color={colors.primary} />}
+            onPress={handleAddSet}
+            disabled={anyLoading}
+            loading={updateSessionExercise.isPending}
+          />
+          {/* In sight while it costs nothing; later it is still in the exercise's menu, which says what goes with it. */}
+          {logged_sets.length === 0 && (
+            <Button
+              variant="plain"
+              label="Swap Exercise"
+              icon={<ArrowUpDown size={BUTTON.md.icon} color={colors.primary} />}
+              onPress={onSwap}
+            />
           )}
-          <Text style={{ color: colors.primary, fontSize: 14, fontWeight: '700' }}>
-            {updateSessionExercise.isPending ? 'Adding...' : 'Add Set'}
-          </Text>
-        </TouchableOpacity>
+        </View>
       ),
     })
   }
 
-  // Next exercise — tabs are the only other way to move, so the linear
+  // Next exercise: the photos are the only other way to move, so the linear
   // case gets a button. Filled once this exercise is done.
   if (!editingLogId && onNext && !isComplete) {
     items.push({
       place: 'next',
       face: 'outline',
       node: (
-        <TouchableOpacity
-          onPress={onNext}
-          activeOpacity={0.75}
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 8,
-            padding: 16,
-            borderRadius: 14,
-            borderWidth: 1,
-            borderColor: colors.borderSubtle,
-            backgroundColor: colors.bgSurface,
-          }}
-        >
-          <Text style={{ color: colors.textSecondary, fontSize: 14, fontWeight: '700' }}>Next Exercise</Text>
-          <ArrowRight size={18} color={colors.textSecondary} />
-        </TouchableOpacity>
+        <View style={styles.next}>
+          <Button
+            variant="secondary"
+            label="Next Exercise"
+            iconRight={<ArrowRight size={BUTTON.md.icon} color={colors.textPrimary} />}
+            onPress={onNext}
+          />
+        </View>
       ),
     })
   }
@@ -607,28 +593,14 @@ export function ExercisePage({
       place: 'next',
       face: 'filled',
       node: (
-        <View style={{ flexDirection: 'row', gap: 10 }}>
+        <View style={[styles.next, styles.beside]}>
           <Button
             label="Next Exercise"
             iconRight={<ArrowRight size={BUTTON.md.icon} color={nextColor} />}
             onPress={onNext}
-            style={{ flex: 1 }}
+            style={styles.fill}
           />
-          <TouchableOpacity
-            onPress={() => setInfoOpen(true)}
-            activeOpacity={0.75}
-            style={{
-              width: 52,
-              alignItems: 'center',
-              justifyContent: 'center',
-              borderRadius: 14,
-              borderWidth: 1,
-              borderColor: colors.borderSubtle,
-              backgroundColor: colors.bgSurface,
-            }}
-          >
-            <Info size={18} color={colors.textSecondary} />
-          </TouchableOpacity>
+          <RoundButton beside icon={Info} iconSize={22} label="Exercise Info" onPress={() => setInfoOpen(true)} />
         </View>
       ),
     })
@@ -638,26 +610,14 @@ export function ExercisePage({
       place: 'next',
       face: 'info',
       node: (
-        <TouchableOpacity
-          onPress={() => setInfoOpen(true)}
-          activeOpacity={0.75}
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 8,
-            padding: 16,
-            borderRadius: 14,
-            borderWidth: 1,
-            borderColor: colors.borderSubtle,
-            backgroundColor: colors.bgSurface,
-          }}
-        >
-          <Info size={18} color={colors.textSecondary} />
-          <Text style={{ color: colors.textSecondary, fontSize: 14, fontWeight: '700' }}>
-            Exercise Info
-          </Text>
-        </TouchableOpacity>
+        <View style={styles.next}>
+          <Button
+            variant="secondary"
+            label="Exercise Info"
+            icon={<Info size={BUTTON.md.icon} color={colors.textPrimary} />}
+            onPress={() => setInfoOpen(true)}
+          />
+        </View>
       ),
     })
   }
@@ -665,8 +625,8 @@ export function ExercisePage({
   return (
     <ScrollView
       ref={scrollRef}
-      style={{ flex: 1, backgroundColor: colors.bgBase }}
-      contentContainerStyle={{ paddingBottom: room + LIST.gap, paddingTop: LIST.top }}
+      style={[styles.fill, { backgroundColor: colors.bgBase }]}
+      contentContainerStyle={{ paddingBottom: room + LIST.air, paddingTop: LIST.top }}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
       // An iPhone would stop at the end the list has now, while it is still unfolding.
@@ -678,8 +638,8 @@ export function ExercisePage({
     >
       {/* Sets — the progression banner, best set and last session now live in
           the ⓘ sheet (ExerciseInfoSheet), so the scroll holds only the sets. */}
-      <View style={{ paddingHorizontal: 20 }}>
-        <SoftList items={items} gap={LIST.gap} stepping="open" onMeasured={handleMeasured} />
+      <View style={styles.sets}>
+        <SoftList items={items} gap={0} stepping="open" onMeasured={handleMeasured} />
       </View>
 
       <ExerciseInfoSheet
@@ -719,6 +679,7 @@ export function ExercisePage({
       />
 
       <SetOptionsMenu
+        setNumber={setMenuSetNumber}
         visible={setMenuSetNumber != null}
         onClose={() => setSetMenuSetNumber(null)}
         onEditSet={handleEditFromMenu}
@@ -730,3 +691,12 @@ export function ExercisePage({
     </ScrollView>
   )
 }
+
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  sets: { paddingHorizontal: SCREEN.paddingX },
+  // In line with the checks of the sets above.
+  adds: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 28, paddingLeft: 14, paddingVertical: 6 },
+  next: { paddingTop: 4 },
+  beside: { flexDirection: 'row', gap: 10 },
+})

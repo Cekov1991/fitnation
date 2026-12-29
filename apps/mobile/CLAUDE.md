@@ -54,8 +54,10 @@ spellings of the same caption.
 | A row from an `ExerciseResource` in a FlatList | `exercises/ExerciseCard` (thin `ExerciseRow` wrapper) |
 | The Swap / Add button on a picker's row | `exercises/PickExerciseButton`; what a swap offers, and in which order, in `lib/swapCandidates.ts` |
 | The line above a list that says its rows swipe | `SwipeHint` in `ui/SwipeAction` |
-| A − / + value control on a gradient set card (weight, reps) — tappable centre for keyboard entry, suggestion as placeholder | `workout-session/StepperField` |
-| The exercise's reference blocks behind the set card's ⓘ button — progression story (with its Use/Keep choice), all-time best, last-session table | `workout-session/ExerciseInfoSheet` |
+| The top of the live session: the exercise's photo, its name, the strip of small photos | `workout-session/WorkoutTop`, `ExerciseNavTabs`; how high it is in `topSizes.ts`. It folds away under the keyboard |
+| The open set (to log or to edit), the one surface on that page | `workout-session/SetBox` |
+| A number of a set with its − and + (weight, reps) — tappable for keyboard entry, suggestion as placeholder | `workout-session/StepperField` |
+| The exercise's reference blocks behind the open set's ⓘ button — progression story (with its Use/Keep choice), all-time best, last-session table | `workout-session/ExerciseInfoSheet` |
 | A surface block in a stack | `ui/Card` |
 | The headline card of a screen, an auth form, a notes card (radius 24, hairline border) | `ui/Card variant="summary"` |
 | Loading placeholder | `ui/SkeletonBox` |
@@ -123,8 +125,6 @@ mark); `shadowColor: '#000'`.
 | `ghost` | text only | Skip, a Cancel under a primary |
 | `destructive` | the same outline, `error` words | Cancel Workout, Delete, Remove |
 | `destructiveSolid` | solid `error` fill, `textButton` | the final confirmation of an irreversible action: Delete Account in the delete sheet |
-| `onBrand` | solid `textButton` fill, brand text | the main action on a brand-gradient card: Log Set, Save |
-| `onBrandGhost` | translucent `textButton` fill | the secondary action on a brand card: Cancel, Generate Smart Workout |
 
 Labels are Title Case ("Start Workout", "Save Changes", "Back to Sign In"), never
 shouted ("START WORKOUT"). A retry is `ErrorState`'s "Try Again"; a screen never

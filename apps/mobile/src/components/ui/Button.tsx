@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import type { TouchableOpacityProps } from 'react-native'
-import { readableOn, withAlpha } from '@fit-nation/shared'
+import { readableOn } from '@fit-nation/shared'
 import { useTheme } from '../../context/ThemeContext'
 import { RADIUS } from '../../constants/layout'
 
@@ -22,8 +22,6 @@ import { RADIUS } from '../../constants/layout'
  * - destructive    the same outline with red words ("Cancel Workout", "Delete")
  * - destructiveSolid  solid error fill, textButton text — the final confirmation of an irreversible action ("Delete Account" in the delete sheet)
  * - plain          words with a coloured icon, as wide as they are ("Add Exercise", "Overview")
- * - onBrand        solid textButton fill with brand text — the main action on a brand-gradient card ("Log Set")
- * - onBrandGhost   translucent textButton fill — the secondary action on a brand-gradient card ("Cancel", "Generate Smart Workout")
  *
  * Sizes: md is the full-width CTA; sm is for a pair of buttons inside a card
  * or a dialog row.
@@ -33,7 +31,7 @@ export const BUTTON = {
   sm: { minHeight: 44, paddingVertical: 10, fontSize: 14, radius: RADIUS.control, icon: 16 },
 } as const
 
-export type ButtonVariant = 'primary' | 'accent' | 'secondary' | 'ghost' | 'destructive' | 'destructiveSolid' | 'plain' | 'onBrand' | 'onBrandGhost'
+export type ButtonVariant = 'primary' | 'accent' | 'secondary' | 'ghost' | 'destructive' | 'destructiveSolid' | 'plain'
 export type ButtonSize = 'md' | 'sm'
 
 export interface ButtonProps extends Omit<TouchableOpacityProps, 'children'> {
@@ -48,7 +46,7 @@ export interface ButtonProps extends Omit<TouchableOpacityProps, 'children'> {
 }
 
 /** The buttons with a fill of their own; the others are quieter, in words too. */
-const SOLID: ReadonlySet<ButtonVariant> = new Set(['primary', 'accent', 'destructiveSolid', 'onBrand', 'onBrandGhost'])
+const SOLID: ReadonlySet<ButtonVariant> = new Set(['primary', 'accent', 'destructiveSolid'])
 
 /** The colour of text and icons on each variant, for callers rendering an `icon`. On a `plain` one the icon is the brand's colour instead. */
 export function useButtonContentColor(variant: ButtonVariant = 'primary'): string {
@@ -59,10 +57,7 @@ export function useButtonContentColor(variant: ButtonVariant = 'primary'): strin
     case 'accent':
       return readableOn(colors.secondary, colors.textButton, colors.textButtonDark)
     case 'destructiveSolid':
-    case 'onBrandGhost':
       return colors.textButton
-    case 'onBrand':
-      return colors.primary
     case 'destructive':
       return colors.error
     case 'ghost':
@@ -95,12 +90,6 @@ export function Button({
     destructive: { borderWidth: 1, borderColor: colors.border },
     destructiveSolid: { backgroundColor: colors.error },
     plain: styles.plain,
-    onBrand: { backgroundColor: colors.textButton },
-    onBrandGhost: {
-      backgroundColor: withAlpha(colors.textButton, 0.15),
-      borderWidth: 1,
-      borderColor: withAlpha(colors.textButton, 0.25),
-    },
   }
 
   return (

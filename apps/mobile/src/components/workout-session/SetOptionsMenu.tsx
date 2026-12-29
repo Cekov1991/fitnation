@@ -7,6 +7,8 @@ import { MenuRow } from '../ui/MenuRow'
 import { SlideUpSheet } from '../ui/SlideUpSheet'
 
 interface SetOptionsMenuProps {
+  /** Null once the menu closes. */
+  setNumber: number | null
   visible: boolean
   onClose: () => void
   onEditSet: () => void
@@ -17,6 +19,7 @@ interface SetOptionsMenuProps {
 }
 
 export function SetOptionsMenu({
+  setNumber,
   visible,
   onClose,
   onEditSet,
@@ -28,7 +31,7 @@ export function SetOptionsMenu({
   const { colors } = useTheme()
 
   return (
-    <SlideUpSheet visible={visible} onClose={onClose} title="Set Options">
+    <SlideUpSheet visible={visible} onClose={onClose} title={`Set ${setNumber}`}>
       <View style={styles.actions}>
         {canEdit && <MenuRow label="Edit Set" description="Modify weight and reps" icon={Pencil} onPress={onEditSet} />}
         {canRemove && (

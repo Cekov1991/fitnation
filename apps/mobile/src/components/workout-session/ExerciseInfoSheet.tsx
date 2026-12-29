@@ -10,8 +10,7 @@ import type { ProgressionCopy } from './progressionCopy'
 import type { LastSessionTargets } from './lastSession'
 
 /**
- * PROTOTYPE (variant D of the logging-screen prototype): every reference block
- * that used to sit in the exercise scroll — the progression story (with its
+ * Every reference block of the exercise — the progression story (with its
  * Use/Keep choice), the all-time best and the last-session table — behind the
  * ⓘ button on the set-log card, so the scroll holds only the sets.
  */
@@ -89,6 +88,6 @@ export function ExerciseInfoSheet({
 
 const styles = StyleSheet.create({
   scroll: { flexGrow: 0, marginTop: 16 },
-  content: { gap: 10, paddingBottom: 8 },
+  content: { gap: 24, paddingBottom: 8 },
   nothing: TYPE.body,
 })

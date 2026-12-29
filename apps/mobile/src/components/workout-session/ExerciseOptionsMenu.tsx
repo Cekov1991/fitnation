@@ -5,6 +5,8 @@ import { MenuRow } from '../ui/MenuRow'
 import { SlideUpSheet } from '../ui/SlideUpSheet'
 
 interface ExerciseOptionsMenuProps {
+  /** Whose menu it is. */
+  name: string
   visible: boolean
   onClose: () => void
   /** The menu has slid away: the moment to go where the tapped row leads. */
@@ -19,6 +21,7 @@ interface ExerciseOptionsMenuProps {
 }
 
 export function ExerciseOptionsMenu({
+  name,
   visible,
   onClose,
   onClosed,
@@ -30,7 +33,7 @@ export function ExerciseOptionsMenu({
   loggedSets,
 }: ExerciseOptionsMenuProps) {
   return (
-    <SlideUpSheet visible={visible} onClose={onClose} onClosed={onClosed} title="Exercise Options">
+    <SlideUpSheet visible={visible} onClose={onClose} onClosed={onClosed} title={name}>
       <View style={styles.actions}>
         <MenuRow label="View Exercise" description="See instructions and video" icon={Eye} onPress={onView} />
         <MenuRow

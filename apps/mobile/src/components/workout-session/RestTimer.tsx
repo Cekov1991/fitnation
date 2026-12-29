@@ -1,18 +1,22 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { withAlpha } from '@fit-nation/shared'
-import { AppState, AppStateStatus, Text, TextInput, View, TouchableOpacity } from 'react-native'
-import Svg, { Circle } from 'react-native-svg'
-import {
+import { AppState, AppStateStatus, StyleSheet, Text, TextInput, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import Animated, {
   createAnimatedComponent,
   useAnimatedProps,
   useAnimatedReaction,
+  useAnimatedStyle,
   useFrameCallback,
   useSharedValue,
   runOnJS,
 } from 'react-native-reanimated'
-import { LinearGradient } from 'expo-linear-gradient'
-import { Timer, X } from 'lucide-react-native'
+import { X } from 'lucide-react-native'
+import { SCREEN } from '../../constants/layout'
+import { TYPE } from '../../constants/type'
 import { useTheme } from '../../context/ThemeContext'
+import { Pill } from '../ui/Pill'
+import { RoundButton } from '../ui/RoundButton'
 
 interface RestTimerProps {
   seconds: number
@@ -23,12 +27,6 @@ interface RestTimerProps {
   onAdjust?: (remaining: number) => void
 }
 
-const SIZE = 48
-const STROKE = 3
-const RADIUS = (SIZE - STROKE) / 2
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS
-
-const AnimatedCircle = createAnimatedComponent(Circle)
 const AnimatedTextInput = createAnimatedComponent(TextInput)
 
 function formatTime(s: number) {
@@ -39,8 +37,10 @@ function formatTime(s: number) {
   return `${sec}s`
 }
 
+/** The rest between two sets, along the bottom edge: what is left of it, and more or less of it. */
 export function RestTimer({ seconds, onComplete, onSkip, onAdjust }: RestTimerProps) {
   const { colors } = useTheme()
+  const { bottom } = useSafeAreaInsets()
   const onAdjustRef = useRef(onAdjust)
   onAdjustRef.current = onAdjust
 
@@ -100,10 +100,9 @@ export function RestTimer({ seconds, onComplete, onSkip, onAdjust }: RestTimerPr
     [onComplete]
   )
 
-  // SVG ring progress
-  const circleAnimatedProps = useAnimatedProps(() => ({
-    strokeDashoffset:
-      CIRCUMFERENCE * (1 - (totalSV.value > 0 ? remainingSV.value / totalSV.value : 0)),
+  // What is left of the rest, as a line along the top edge
+  const left = useAnimatedStyle(() => ({
+    transform: [{ scaleX: totalSV.value > 0 ? remainingSV.value / totalSV.value : 0 }],
   }))
 
   // Countdown text
@@ -139,129 +138,46 @@ export function RestTimer({ seconds, onComplete, onSkip, onAdjust }: RestTimerPr
   }, [])
 
   return (
-    <LinearGradient
-      colors={[colors.primary, colors.secondary]}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={{
-        marginHorizontal: 20,
-        borderRadius: 18,
-        padding: 14,
-        shadowColor: colors.primary,
-        shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.25,
-        shadowRadius: 20,
-        elevation: 6,
-      }}
-    >
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          {/* SVG progress ring */}
-          <View style={{ width: SIZE, height: SIZE, alignItems: 'center', justifyContent: 'center' }}>
-            <Svg
-              width={SIZE}
-              height={SIZE}
-              style={{ transform: [{ rotate: '-90deg' }], position: 'absolute' }}
-            >
-              <Circle
-                cx={SIZE / 2}
-                cy={SIZE / 2}
-                r={RADIUS}
-                stroke={withAlpha(colors.textButton, 0.251)}
-                strokeWidth={STROKE}
-                fill="none"
-              />
-              <AnimatedCircle
-                animatedProps={circleAnimatedProps}
-                cx={SIZE / 2}
-                cy={SIZE / 2}
-                r={RADIUS}
-                stroke={colors.textButton}
-                strokeWidth={STROKE}
-                fill="none"
-                strokeDasharray={CIRCUMFERENCE}
-                strokeLinecap="round"
-              />
-            </Svg>
-            <Timer size={20} color={colors.textButton} />
-          </View>
-
-          {/* Label + countdown */}
-          <View>
-            <Text
-              style={{
-                fontSize: 10,
-                fontWeight: '700',
-                color: withAlpha(colors.textButton, 0.749),
-                letterSpacing: 1.2,
-              }}
-            >
-              REST TIMER
-            </Text>
-            <AnimatedTextInput
-              animatedProps={countdownAnimatedProps}
-              editable={false}
-              underlineColorAndroid="transparent"
-              defaultValue={formatTime(seconds)}
-              style={{
-                fontSize: 26,
-                fontWeight: '700',
-                color: colors.textButton,
-                letterSpacing: 1,
-                padding: 0,
-                margin: 0,
-              }}
-            />
-          </View>
-        </View>
-
-        {/* Controls */}
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <TouchableOpacity
-            onPress={() => subTime(15)}
-            activeOpacity={0.75}
-            style={{
-              paddingHorizontal: 10,
-              height: 32,
-              borderRadius: 10,
-              alignItems: 'center',
-              justifyContent: 'center',
-              backgroundColor: withAlpha(colors.textButton, 0.18),
-            }}
-          >
-            <Text style={{ color: colors.textButton, fontSize: 11, fontWeight: '700' }}>-15s</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => addTime(15)}
-            activeOpacity={0.75}
-            style={{
-              paddingHorizontal: 10,
-              height: 32,
-              borderRadius: 10,
-              alignItems: 'center',
-              justifyContent: 'center',
-              backgroundColor: withAlpha(colors.textButton, 0.18),
-            }}
-          >
-            <Text style={{ color: colors.textButton, fontSize: 11, fontWeight: '700' }}>+15s</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={onSkip}
-            activeOpacity={0.75}
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: 10,
-              alignItems: 'center',
-              justifyContent: 'center',
-              backgroundColor: withAlpha(colors.textButton, 0.18),
-              marginLeft: 4,
-            }}
-          >
-            <X size={16} color={colors.textButton} />
-          </TouchableOpacity>
-        </View>
+    <View style={[styles.panel, { backgroundColor: colors.bgElevated, paddingBottom: REST_PANEL.air + bottom }]}>
+      <View style={[styles.track, { backgroundColor: withAlpha(colors.textPrimary, 0.08) }]}>
+        <Animated.View style={[styles.left, { backgroundColor: colors.primary }, left]} />
       </View>
-    </LinearGradient>
+      <View style={styles.time}>
+        <Text maxFontSizeMultiplier={1} style={[styles.label, { color: colors.textSecondary }]}>Rest timer</Text>
+        <AnimatedTextInput
+          animatedProps={countdownAnimatedProps}
+          editable={false}
+          underlineColorAndroid="transparent"
+          defaultValue={formatTime(seconds)}
+          maxFontSizeMultiplier={1}
+          style={[styles.countdown, { color: colors.textPrimary }]}
+        />
+      </View>
+      <Pill small label="-15s" spoken="15 seconds less" onPress={() => subTime(15)} style={styles.step} />
+      <Pill small label="+15s" spoken="15 seconds more" onPress={() => addTime(15)} style={styles.step} />
+      <RoundButton icon={X} label="Skip rest" onPress={onSkip} />
+    </View>
   )
 }
+
+/** The panel along the bottom edge: its line of words and buttons, and the air above and below it. */
+export const REST_PANEL = { content: 58, air: 14 } as const
+
+const styles = StyleSheet.create({
+  panel: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: SCREEN.paddingX,
+    paddingTop: REST_PANEL.air,
+    borderTopLeftRadius: 26,
+    borderTopRightRadius: 26,
+    overflow: 'hidden',
+  },
+  track: { position: 'absolute', top: 0, left: 0, right: 0, height: 4 },
+  left: { height: '100%', transformOrigin: 'left' },
+  time: { flex: 1, minWidth: 0, height: REST_PANEL.content },
+  label: TYPE.label,
+  countdown: { height: 38, padding: 0, margin: 0, fontSize: 32, fontWeight: '800', fontVariant: ['tabular-nums'], includeFontPadding: false },
+  step: { minHeight: 46 },
+})

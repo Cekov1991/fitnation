@@ -76,9 +76,6 @@ describe('ui standards', () => {
       'components/ui/GradientText.tsx',
       // The start chat's reply bubble and progress line.
       'components/start/BrandGradient.tsx',
-      'components/workout-session/RestTimer.tsx',
-      'components/workout-session/SetLogCard.tsx',
-      'components/workout-session/SetEditCard.tsx',
       'components/progress/BalanceModal.tsx',
       'components/progress/StrengthScoreModal.tsx',
       'components/progress/WeeklyProgressModal.tsx',
