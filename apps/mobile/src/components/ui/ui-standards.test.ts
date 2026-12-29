@@ -96,6 +96,17 @@ describe('ui standards', () => {
     expect([...offenders(screens(), retry), ...offenders(screens(), empty)]).toEqual([]);
   });
 
+  it('a menu at the bottom of the screen is <SlideUpSheet>, and how things move lives in constants/motion.ts', () => {
+    // A Modal that pushes its content to the bottom edge is such a menu, drawn by hand.
+    const menus = everything().filter((file) => {
+      const source = readFileSync(file, 'utf8');
+      return /<Modal\b/.test(source) && /justifyContent:\s*'flex-end'|\bjustify-end\b/.test(source);
+    });
+    expect(menus.map((file) => relative(SRC, file))).toEqual(['components/ui/SlideUpSheet.tsx']);
+    // The Modal's own "slide" drags the dark backdrop along; a curve of its own makes one thing feel unlike the rest.
+    expect(offenders(everything(), /animationType=(?:"slide"|\{['"]slide['"]\})|Easing\.bezier\(/g)).toEqual([]);
+  });
+
   it('screens do not hand-roll a dashed "add" tile or a 24-radius card (use <Button variant="dashed"> / <Card variant="summary">)', () => {
     const dashed = /border-dashed|borderStyle:\s*'dashed'/g;
     const bigRadius = /\bborderRadius:\s*24\b|\brounded-3xl\b/g;

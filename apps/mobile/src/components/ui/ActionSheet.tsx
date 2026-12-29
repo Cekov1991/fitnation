@@ -1,8 +1,9 @@
-import { Modal, View, Text, TouchableOpacity, Pressable, StyleSheet } from 'react-native'
+import { useRef } from 'react'
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native'
 import { withAlpha } from '@fit-nation/shared'
-import { SafeAreaView } from 'react-native-safe-area-context'
 import { X, type LucideIcon } from 'lucide-react-native'
 import { useTheme } from '../../context/ThemeContext'
+import { SlideUpSheet } from './SlideUpSheet'
 
 export interface Action {
   label: string
@@ -28,126 +29,115 @@ export function ActionSheet({
 }: ActionSheetProps) {
   const { colors } = useTheme()
 
+  // The tapped action runs once the sheet has slid away: some open a box of
+  // their own ("Delete Plan"), and on an iPhone that one can't open before.
+  const pickedRef = useRef<Action | null>(null)
+  const runPicked = () => {
+    const picked = pickedRef.current
+    pickedRef.current = null
+    picked?.onPress()
+  }
+
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="fade"
-      onRequestClose={onClose}
-      statusBarTranslucent
-    >
-      <Pressable style={[styles.backdrop, { backgroundColor: colors.scrim }]} onPress={onClose}>
-        <SafeAreaView edges={['bottom']}>
-          <Pressable onPress={() => {}} style={styles.container}>
-            <View style={[styles.card, { backgroundColor: colors.bgSurface, borderWidth: 1, borderColor: colors.border }]}>
-              {/* Header row — title left, X button right */}
-              {!!title && (
-                <View style={styles.headerRow}>
-                  <Text
-                    style={[styles.title, { color: colors.textPrimary }]}
-                    numberOfLines={1}
-                  >
-                    {title}
-                  </Text>
-                  <TouchableOpacity
-                    onPress={onClose}
-                    activeOpacity={0.7}
-                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                    style={[styles.closeBtn, { backgroundColor: colors.bgElevated }]}
-                  >
-                    <X size={16} color={colors.textSecondary} />
-                  </TouchableOpacity>
-                </View>
-              )}
+    <SlideUpSheet visible={visible} onClose={onClose} onClosed={runPicked}>
+      <View style={[styles.card, { backgroundColor: colors.bgSurface, borderWidth: 1, borderColor: colors.border }]}>
+        {/* Header row — title left, X button right */}
+        {!!title && (
+          <View style={styles.headerRow}>
+            <Text
+              style={[styles.title, { color: colors.textPrimary }]}
+              numberOfLines={1}
+            >
+              {title}
+            </Text>
+            <TouchableOpacity
+              onPress={onClose}
+              activeOpacity={0.7}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              style={[styles.closeBtn, { backgroundColor: colors.bgElevated }]}
+            >
+              <X size={16} color={colors.textSecondary} />
+            </TouchableOpacity>
+          </View>
+        )}
 
-              {/* Action rows */}
-              <View style={styles.actionsContainer}>
-                {actions.map((action, i) => {
-                  const Icon = action.icon
-                  const iconBg = action.iconColor
-                    ? `${action.iconColor}22`
-                    : action.destructive
-                      ? withAlpha(colors.error, 0.133)
-                      : withAlpha(colors.primary, 0.133)
-                  const iconColor = action.iconColor
-                    ? action.iconColor
-                    : action.destructive
-                      ? colors.error
-                      : colors.primary
+        {/* Action rows */}
+        <View style={styles.actionsContainer}>
+          {actions.map((action, i) => {
+            const Icon = action.icon
+            const iconBg = action.iconColor
+              ? `${action.iconColor}22`
+              : action.destructive
+                ? withAlpha(colors.error, 0.133)
+                : withAlpha(colors.primary, 0.133)
+            const iconColor = action.iconColor
+              ? action.iconColor
+              : action.destructive
+                ? colors.error
+                : colors.primary
 
-                  return (
-                    <TouchableOpacity
-                      key={i}
-                      onPress={() => {
-                        action.onPress()
-                        onClose()
-                      }}
-                      activeOpacity={0.7}
-                      style={[
-                        styles.actionRow,
-                        {
-                          backgroundColor: colors.bgElevated,
-                          borderWidth: 1,
-                          borderColor: colors.border,
-                        },
-                      ]}
-                    >
-                      {Icon && (
-                        <View style={[styles.iconWrap, { backgroundColor: iconBg }]}>
-                          <Icon size={20} color={iconColor} />
-                        </View>
-                      )}
-                      <View style={styles.actionText}>
-                        <Text
-                          style={[
-                            styles.actionLabel,
-                            {
-                              color: action.destructive ? colors.error : colors.textPrimary,
-                            },
-                          ]}
-                        >
-                          {action.label}
-                        </Text>
-                        {!!action.description && (
-                          <Text
-                            style={[styles.actionDesc, { color: colors.textSecondary }]}
-                          >
-                            {action.description}
-                          </Text>
-                        )}
-                      </View>
-                    </TouchableOpacity>
-                  )
-                })}
-              </View>
-
-              {/* Cancel row inside the card */}
+            return (
               <TouchableOpacity
-                onPress={onClose}
-                activeOpacity={0.6}
-                style={styles.cancelRow}
+                key={i}
+                onPress={() => {
+                  pickedRef.current = action
+                  onClose()
+                }}
+                activeOpacity={0.7}
+                style={[
+                  styles.actionRow,
+                  {
+                    backgroundColor: colors.bgElevated,
+                    borderWidth: 1,
+                    borderColor: colors.border,
+                  },
+                ]}
               >
-                <Text style={[styles.cancelLabel, { color: colors.textSecondary }]}>
-                  Cancel
-                </Text>
+                {Icon && (
+                  <View style={[styles.iconWrap, { backgroundColor: iconBg }]}>
+                    <Icon size={20} color={iconColor} />
+                  </View>
+                )}
+                <View style={styles.actionText}>
+                  <Text
+                    style={[
+                      styles.actionLabel,
+                      {
+                        color: action.destructive ? colors.error : colors.textPrimary,
+                      },
+                    ]}
+                  >
+                    {action.label}
+                  </Text>
+                  {!!action.description && (
+                    <Text
+                      style={[styles.actionDesc, { color: colors.textSecondary }]}
+                    >
+                      {action.description}
+                    </Text>
+                  )}
+                </View>
               </TouchableOpacity>
-            </View>
-          </Pressable>
-        </SafeAreaView>
-      </Pressable>
-    </Modal>
+            )
+          })}
+        </View>
+
+        {/* Cancel row inside the card */}
+        <TouchableOpacity
+          onPress={onClose}
+          activeOpacity={0.6}
+          style={styles.cancelRow}
+        >
+          <Text style={[styles.cancelLabel, { color: colors.textSecondary }]}>
+            Cancel
+          </Text>
+        </TouchableOpacity>
+      </View>
+    </SlideUpSheet>
   )
 }
 
 const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    justifyContent: 'flex-end',
-  },
-  container: {
-    paddingHorizontal: 12,
-    paddingBottom: 8,
-  },
   card: {
     borderRadius: 20,
     paddingTop: 8,

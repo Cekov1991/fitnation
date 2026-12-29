@@ -53,6 +53,8 @@ interface SetLogCardProps {
   previousReps?: number | null
   totalRepsTarget?: number | null
   showTimerButton?: boolean
+  /** A rest is running: the timer button stays in its place, but has nothing to start. */
+  timerRunning?: boolean
   /** Required so a missed call site is a compile error. */
   weightUnit: WeightUnit
 }
@@ -79,6 +81,7 @@ export function SetLogCard({
   previousReps,
   totalRepsTarget,
   showTimerButton = false,
+  timerRunning = false,
   weightUnit,
 }: SetLogCardProps) {
   const { colors } = useTheme()
@@ -304,8 +307,10 @@ export function SetLogCard({
         {showTimerButton && onStartTimer && (
           <TouchableOpacity
             onPress={onStartTimer}
+            disabled={timerRunning}
             activeOpacity={0.75}
             style={{
+              opacity: timerRunning ? 0.5 : 1,
               paddingHorizontal: 18,
               paddingVertical: 16,
               borderRadius: 18,

@@ -1,8 +1,10 @@
 import { memo, useCallback, useEffect, useRef } from 'react'
 import { countCompletedSlots, isExerciseComplete, withAlpha } from '@fit-nation/shared'
 import { FlatList, View, Text, TouchableOpacity, useWindowDimensions } from 'react-native'
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { Image } from 'expo-image'
 import { Check, MoreVertical, Plus } from 'lucide-react-native'
+import { MOVE } from '../../constants/motion'
 import { useTheme } from '../../context/ThemeContext'
 import type { SessionExerciseDetail } from '@fit-nation/shared'
 
@@ -46,6 +48,16 @@ const TAB_GAP = 8
 const NAME_LINE_HEIGHT = 19
 const NAME_LINES = 2
 const MENU_BTN = 28
+
+/** The bar under "1/3 sets": it grows to the next set instead of jumping there. */
+function SetsBar({ progress, color }: { progress: number; color: string }) {
+  const done = useSharedValue(progress)
+  useEffect(() => {
+    done.value = withTiming(progress, MOVE.in)
+  }, [progress, done])
+  const fill = useAnimatedStyle(() => ({ width: `${done.value * 100}%` }))
+  return <Animated.View style={[{ height: '100%', borderRadius: 2, backgroundColor: color }, fill]} />
+}
 
 function ExerciseNavTabsComponent({
   exercises,
@@ -222,17 +234,9 @@ function ExerciseNavTabsComponent({
                 backgroundColor: isActive ? withAlpha(colors.textButton, 0.251) : colors.borderSubtle,
               }}
             >
-              <View
-                style={{
-                  width: `${progress * 100}%`,
-                  height: '100%',
-                  borderRadius: 2,
-                  backgroundColor: isActive
-                    ? colors.textButton
-                    : isComplete
-                      ? colors.done
-                      : colors.primary,
-                }}
+              <SetsBar
+                progress={progress}
+                color={isActive ? colors.textButton : isComplete ? colors.done : colors.primary}
               />
             </View>
           </View>

@@ -1,9 +1,9 @@
-import { Modal, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { Check, X } from 'lucide-react-native'
 import { withAlpha } from '@fit-nation/shared'
 import { useTheme } from '../../context/ThemeContext'
 import { Button } from './Button'
+import { SlideUpSheet } from './SlideUpSheet'
 
 export interface OptionSheetOption<T> {
   value: T
@@ -49,85 +49,77 @@ export function OptionSheet<T extends string | number>({
   }
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
-      <Pressable style={[styles.backdrop, { backgroundColor: colors.scrim }]} onPress={onClose}>
-        <SafeAreaView edges={['bottom']}>
-          <Pressable onPress={() => {}} style={styles.container}>
-            <View style={[styles.card, { backgroundColor: colors.bgSurface, borderColor: colors.border }]}>
-              <View style={styles.headerRow}>
-                <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
-                  {title}
-                </Text>
-                <TouchableOpacity
-                  onPress={onClose}
-                  activeOpacity={0.7}
-                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                  style={[styles.closeBtn, { backgroundColor: withAlpha(colors.textPrimary, 0.06) }]}
+    <SlideUpSheet visible={visible} onClose={onClose}>
+      <View style={[styles.card, { backgroundColor: colors.bgSurface, borderColor: colors.border }]}>
+        <View style={styles.headerRow}>
+          <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
+            {title}
+          </Text>
+          <TouchableOpacity
+            onPress={onClose}
+            activeOpacity={0.7}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            style={[styles.closeBtn, { backgroundColor: withAlpha(colors.textPrimary, 0.06) }]}
+          >
+            <X size={16} color={colors.textSecondary} />
+          </TouchableOpacity>
+        </View>
+
+        <ScrollView bounces={false} style={styles.list} contentContainerStyle={styles.listContent}>
+          {options.map((option) => {
+            const isSelected = selectedValues.includes(option.value)
+            return (
+              <TouchableOpacity
+                key={String(option.value)}
+                onPress={() => handlePress(option.value)}
+                activeOpacity={0.7}
+                accessibilityRole={multi ? 'checkbox' : 'radio'}
+                accessibilityState={{ checked: isSelected }}
+                style={[
+                  styles.optionRow,
+                  {
+                    backgroundColor: isSelected ? withAlpha(colors.primary, 0.1) : withAlpha(colors.textPrimary, 0.04),
+                    borderColor: isSelected ? withAlpha(colors.primary, 0.4) : 'transparent',
+                  },
+                ]}
+              >
+                <View style={styles.optionText}>
+                  <Text style={[styles.optionLabel, { color: isSelected ? colors.primary : colors.textPrimary }]}>
+                    {option.label}
+                  </Text>
+                  {!!option.detail && (
+                    <Text style={[styles.optionDetail, { color: colors.textSecondary }]}>{option.detail}</Text>
+                  )}
+                </View>
+                <View
+                  style={[
+                    styles.checkWrap,
+                    {
+                      backgroundColor: isSelected ? colors.primary : 'transparent',
+                      borderColor: isSelected ? colors.primary : colors.border,
+                    },
+                  ]}
                 >
-                  <X size={16} color={colors.textSecondary} />
-                </TouchableOpacity>
-              </View>
+                  {isSelected && <Check size={14} color={colors.textButton} strokeWidth={3} />}
+                </View>
+              </TouchableOpacity>
+            )
+          })}
+        </ScrollView>
 
-              <ScrollView bounces={false} style={styles.list} contentContainerStyle={styles.listContent}>
-                {options.map((option) => {
-                  const isSelected = selectedValues.includes(option.value)
-                  return (
-                    <TouchableOpacity
-                      key={String(option.value)}
-                      onPress={() => handlePress(option.value)}
-                      activeOpacity={0.7}
-                      accessibilityRole={multi ? 'checkbox' : 'radio'}
-                      accessibilityState={{ checked: isSelected }}
-                      style={[
-                        styles.optionRow,
-                        {
-                          backgroundColor: isSelected ? withAlpha(colors.primary, 0.1) : withAlpha(colors.textPrimary, 0.04),
-                          borderColor: isSelected ? withAlpha(colors.primary, 0.4) : 'transparent',
-                        },
-                      ]}
-                    >
-                      <View style={styles.optionText}>
-                        <Text style={[styles.optionLabel, { color: isSelected ? colors.primary : colors.textPrimary }]}>
-                          {option.label}
-                        </Text>
-                        {!!option.detail && (
-                          <Text style={[styles.optionDetail, { color: colors.textSecondary }]}>{option.detail}</Text>
-                        )}
-                      </View>
-                      <View
-                        style={[
-                          styles.checkWrap,
-                          {
-                            backgroundColor: isSelected ? colors.primary : 'transparent',
-                            borderColor: isSelected ? colors.primary : colors.border,
-                          },
-                        ]}
-                      >
-                        {isSelected && <Check size={14} color={colors.textButton} strokeWidth={3} />}
-                      </View>
-                    </TouchableOpacity>
-                  )
-                })}
-              </ScrollView>
-
-              <Button
-                label={multi ? 'Done' : 'Cancel'}
-                variant={multi ? 'primary' : 'ghost'}
-                size={multi ? 'md' : 'sm'}
-                onPress={onClose}
-                style={styles.footerBtn}
-              />
-            </View>
-          </Pressable>
-        </SafeAreaView>
-      </Pressable>
-    </Modal>
+        <Button
+          label={multi ? 'Done' : 'Cancel'}
+          variant={multi ? 'primary' : 'ghost'}
+          size={multi ? 'md' : 'sm'}
+          onPress={onClose}
+          style={styles.footerBtn}
+        />
+      </View>
+    </SlideUpSheet>
   )
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, justifyContent: 'flex-end' },
-  container: { paddingHorizontal: 12, paddingBottom: 8 },
   card: { borderRadius: 20, borderWidth: 1, paddingTop: 8, paddingBottom: 8 },
   headerRow: {
     flexDirection: 'row',
