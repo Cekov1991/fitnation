@@ -12,10 +12,12 @@ export type ProfileField = keyof UpdateProfileInput
 export type SectionErrors = Partial<Record<ProfileField, string>>
 
 export interface ProfileSectionMeta {
-  /** Row label on the Profile tab and the page's header title. */
+  /** Row label on the Profile tab. */
   title: string
-  /** The page's subtitle. */
+  /** The page's big line. */
   question: string
+  /** The words of it in the brand's colour. */
+  key?: string
   /** One line under the question. */
   hint: string
   fields: readonly ProfileField[]
@@ -31,6 +33,7 @@ export const PROFILE_SECTIONS: Record<ProfileSectionKey, ProfileSectionMeta> = {
   goal: {
     title: 'Goal',
     question: 'What do you want to train for?',
+    key: 'train for',
     hint: 'This shapes your whole program. You can change it later.',
     fields: ['fitness_goal'],
   },
@@ -43,6 +46,7 @@ export const PROFILE_SECTIONS: Record<ProfileSectionKey, ProfileSectionMeta> = {
   training: {
     title: 'Training',
     question: 'How do you train?',
+    key: 'train',
     hint: 'How experienced you are, how often, and for how long.',
     fields: ['training_experience', 'training_days_per_week', 'workout_duration_minutes', 'split_focus'],
   },

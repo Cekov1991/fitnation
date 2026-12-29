@@ -63,7 +63,8 @@ spellings of the same caption.
 | A question a new person is asked before they have a plan | `start/StartChat`; what it asks, in which order and every sentence it says live in `screens/Onboarding/startQuestions.ts` |
 | A screen of the start: first page, chat, sign-up, the climbing weight, the plan page | `start/StartScene`; sizes in `START`, movement in `start/motion.ts` |
 | A body weight picked on a ruler (the start chat; the Profile tab types it) | `start/WeightPicker` |
-| A settings-style row on the Profile hub or the Account page (icon tile, title, optional summary, chevron — or a control such as a Switch in its place; `tone="danger"` for Delete account) | `profile/ProfileSectionRow` |
+| A settings row on Profile or the Account page: icon, title, summary (`tone="danger"` for Delete account) | `profile/ProfileSectionRow` |
+| The way into something as big as the page it is on (Nutrition) | `ui/DoorButton` |
 | The Profile hub's subscription status (plan or gym, renewal date, Manage Subscription / See Plans) | `profile/SubscriptionCard` |
 | An exercise with its thumbnail, name, second line, trailing control | `exercises/ExerciseRow` |
 | A row from an `ExerciseResource` in a FlatList | `exercises/ExerciseCard` (thin `ExerciseRow` wrapper) |

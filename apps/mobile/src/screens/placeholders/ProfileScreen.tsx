@@ -1,7 +1,6 @@
 import { useState } from 'react'
-import { Linking, ScrollView, View, Text } from 'react-native'
+import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native'
 import * as Application from 'expo-application'
-import { SafeAreaView } from 'react-native-safe-area-context'
 import { useNavigation } from '@react-navigation/native'
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
 import { User, Ruler, Target, Dumbbell, LogOut, Building2, Utensils } from 'lucide-react-native'
@@ -20,9 +19,11 @@ import {
 import { useAuth } from '../../context/AuthContext'
 import { useTheme } from '../../context/ThemeContext'
 import { SCREEN } from '../../constants/layout'
+import { TYPE } from '../../constants/type'
+import { DoorButton } from '../../components/ui/DoorButton'
+import { Page } from '../../components/ui/Page'
 import { PageTitle } from '../../components/ui/ScreenHeader'
 import { SectionLabel } from '../../components/ui/SectionLabel'
-import { Card } from '../../components/ui/Card'
 import { SkeletonBox } from '../../components/ui/SkeletonBox'
 import { ErrorState } from '../../components/ui/ErrorState'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
@@ -118,24 +119,24 @@ export function ProfileScreen() {
 
   if (isLoading) {
     return (
-      <SafeAreaView edges={['top']} className="flex-1" style={{ backgroundColor: colors.bgBase }}>
-        <View className="pt-8" style={{ paddingHorizontal: SCREEN.paddingX }}>
-          <SkeletonBox height={40} className="mb-4" width="50%" />
-          <SkeletonBox height={52} className="mb-4" />
-          <SkeletonBox height={52} className="mb-4" />
-          <SkeletonBox height={52} className="mb-4" />
-          <SkeletonBox height={52} className="mb-4" />
-          <SkeletonBox height={200} className="mb-4" />
+      <Page inTabs>
+        <View style={[styles.content, styles.loading]}>
+          <SkeletonBox height={40} width="50%" />
+          <SkeletonBox height={52} />
+          <SkeletonBox height={52} />
+          <SkeletonBox height={52} />
+          <SkeletonBox height={52} />
+          <SkeletonBox height={120} />
         </View>
-      </SafeAreaView>
+      </Page>
     )
   }
 
   if (isError) {
     return (
-      <SafeAreaView edges={['top']} className="flex-1" style={{ backgroundColor: colors.bgBase }}>
+      <Page inTabs>
         <ErrorState message="Failed to load profile" onRetry={refetch} />
-      </SafeAreaView>
+      </Page>
     )
   }
 
@@ -156,56 +157,49 @@ export function ProfileScreen() {
   }
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1" style={{ backgroundColor: colors.bgBase }}>
-      <ScrollView
-        className="flex-1"
-        contentContainerStyle={{ paddingHorizontal: SCREEN.paddingX, paddingBottom: SCREEN.paddingBottom }}
-        showsVerticalScrollIndicator={false}
-      >
+    <Page inTabs>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <PageTitle title="Profile" />
 
         {/* One row per section; each opens its own edit page. */}
-        <SectionLabel>Your Details</SectionLabel>
-        <Card style={{ padding: 0, overflow: 'hidden' }}>
-          {SECTION_ROWS.map(({ key, icon }, index) => (
-            <ProfileSectionRow
-              key={key}
-              icon={icon}
-              title={PROFILE_SECTIONS[key].title}
-              summary={summaries[key]}
-              first={index === 0}
-              onPress={() => navigation.navigate('EditProfileSection', { section: key })}
-            />
-          ))}
-        </Card>
+        <SectionLabel style={styles.first}>Your Details</SectionLabel>
+        {SECTION_ROWS.map(({ key, icon }, index) => (
+          <ProfileSectionRow
+            key={key}
+            icon={icon}
+            title={PROFILE_SECTIONS[key].title}
+            summary={summaries[key]}
+            last={index === SECTION_ROWS.length - 1}
+            onPress={() => navigation.navigate('EditProfileSection', { section: key })}
+          />
+        ))}
 
         {/* Nutrition (Deficit inside the app, app #113): only while the server
             says this member can open it, fail-closed on a missing flag. */}
         {showsNutrition(profile) && (
-          <Card style={{ padding: 0, overflow: 'hidden' }}>
-            <ProfileSectionRow
+          <View style={styles.door}>
+            <DoorButton
               icon={Utensils}
               title="Nutrition"
-              summary="Food, calories and weight"
-              first
+              detail="Food, calories and weight"
               onPress={() => navigation.navigate('Nutrition')}
             />
-          </Card>
+          </View>
         )}
 
         {/* Subscribing is one tap from here: without access, and through the
-            Signup Trial, whose days left show on the card. A plan that exists
-            is managed — changed, cancelled — under Account → Subscription, not
-            on the hub. */}
-        {/* No card at all while subscriptions are not enforced (026). */}
+            Signup Trial, whose days left show here. A plan that exists is
+            managed — changed, cancelled — under Account → Subscription, not on
+            the hub. */}
+        {/* Nothing at all while subscriptions are not enforced (026). */}
         {plan.shown && plan.offersPlans && (
           <>
-            <SectionLabel style={{ marginTop: 8 }}>Subscription</SectionLabel>
+            <SectionLabel style={styles.part}>Subscription</SectionLabel>
             <SubscriptionCard manage={false} onSeePlans={() => navigation.navigate('SubscriptionPlans')} />
           </>
         )}
 
-        <SectionLabel style={{ marginTop: 8 }}>Notifications</SectionLabel>
+        <SectionLabel style={styles.part}>Notifications</SectionLabel>
         <NotificationsCard
           pushEnabled={pushEnabled}
           onToggle={handlePushToggle}
@@ -219,31 +213,29 @@ export function ProfileScreen() {
             as on a real gym (is_house === false); fails quiet on a missing flag. */}
         {showsChangeGymLine(profile?.partner?.is_house) && (
           <>
-            <SectionLabel style={{ marginTop: 8 }}>Your Gym</SectionLabel>
-            <Card style={{ padding: 0, overflow: 'hidden' }}>
-              <ProfileSectionRow
-                icon={Building2}
-                title={profile?.partner?.name ?? 'Your gym'}
-                summary="To change gyms, contact support"
-                first
-                chevron={false}
-                onPress={() =>
-                  Linking.openURL(
-                    `mailto:${privacyPolicy.contactEmail}?subject=${encodeURIComponent('Gym change request')}`
-                  )
-                }
-              />
-            </Card>
+            <SectionLabel style={styles.part}>Your Gym</SectionLabel>
+            <ProfileSectionRow
+              icon={Building2}
+              title={profile?.partner?.name ?? 'Your gym'}
+              summary="To change gyms, contact support"
+              last
+              chevron={false}
+              onPress={() =>
+                Linking.openURL(
+                  `mailto:${privacyPolicy.contactEmail}?subject=${encodeURIComponent('Gym change request')}`
+                )
+              }
+            />
           </>
         )}
 
         {/* Log out: a row like the ones above, confirmed before it runs. */}
-        <Card style={{ padding: 0, overflow: 'hidden' }}>
-          <ProfileSectionRow icon={LogOut} title="Log out" first chevron={false} onPress={handleLogout} />
-        </Card>
+        <View style={styles.logOut}>
+          <ProfileSectionRow icon={LogOut} title="Log out" last chevron={false} onPress={handleLogout} />
+        </View>
 
         {/* App version */}
-        <Text className="text-xs text-center mb-8" style={{ color: colors.textMuted }}>
+        <Text style={[styles.version, { color: colors.textMuted }]}>
           v{Application.nativeApplicationVersion} ({Application.nativeBuildVersion})
         </Text>
       </ScrollView>
@@ -257,7 +249,7 @@ export function ProfileScreen() {
         destructive
         onConfirm={performLogout}
       />
-    </SafeAreaView>
+    </Page>
   )
 }
 
@@ -266,3 +258,13 @@ function joinParts(parts: Array<string | null>): string {
   const set = parts.filter((p): p is string => !!p)
   return set.length > 0 ? set.join(' · ') : NOT_SET
 }
+
+const styles = StyleSheet.create({
+  content: { paddingHorizontal: SCREEN.paddingX, paddingBottom: SCREEN.paddingBottom },
+  loading: { gap: 16, paddingTop: SCREEN.paddingTop },
+  first: { marginBottom: 0 },
+  door: { marginTop: 20 },
+  part: { marginTop: 28, marginBottom: 4 },
+  logOut: { marginTop: 20 },
+  version: { ...TYPE.label, marginTop: 8 },
+})

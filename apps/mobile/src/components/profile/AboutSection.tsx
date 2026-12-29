@@ -1,8 +1,12 @@
 import { useState } from 'react'
-import { View } from 'react-native'
-import { heightUnitLabel, weightUnitLabel, parseDecimalText, sanitizeDecimalText } from '@fit-nation/shared'
+import { StyleSheet, Text, View } from 'react-native'
+import { heightUnitLabel, weightUnitLabel, parseDecimalText, sanitizeDecimalText, UNIT_OPTIONS } from '@fit-nation/shared'
 import type { UnitSystem } from '@fit-nation/shared'
-import { Chip, FeetInchesField, FieldError, FieldLabel, NumberField, UnitSwitch, fieldStyles } from './fields'
+import { useTheme } from '../../context/ThemeContext'
+import { Input } from '../ui/Input'
+import { PillRow } from '../ui/PillRow'
+import { SectionLabel } from '../ui/SectionLabel'
+import { FeetInchesField } from './FeetInchesField'
 import type { ProfileDraft, SectionErrors } from './profileSections'
 
 const GENDERS = [
@@ -11,6 +15,9 @@ const GENDERS = [
   { value: 'other', label: 'Other' },
 ] as const
 
+// The app asks for a height in feet and inches; the web still asks in inches, which is what the hint says.
+const UNITS = UNIT_OPTIONS.map(({ value, hint }) => ({ value, label: value === 'imperial' ? 'lbs · ft' : hint }))
+
 interface AboutSectionProps {
   draft: ProfileDraft
   onChange: (patch: ProfileDraft) => void
@@ -18,15 +25,17 @@ interface AboutSectionProps {
 }
 
 /**
- * "A bit about you" — units, age, height, weight, gender. Headline is the shell's.
+ * "A bit about you" — units, age, height, weight, gender. The
+ * question is the page's title.
  *
  * Height and weight are typed in the unit shown and sent with `unit_system` in
  * the same request; the API converts. Weight is held as raw text so a
  * half-pound ("154.5") survives typing. Units come before the numbers in the
  * layout because they decide what the numbers mean; an imperial height is asked
- * in feet and inches, on a row of its own.
+ * in feet and inches.
  */
 export function AboutSection({ draft, onChange, errors = {} }: AboutSectionProps) {
+  const { colors } = useTheme()
   const unitSystem: UnitSystem = draft.unit_system ?? 'metric'
   const isImperial = unitSystem === 'imperial'
   const [weightText, setWeightText] = useState(() => (draft.weight != null ? String(draft.weight) : ''))
@@ -49,50 +58,51 @@ export function AboutSection({ draft, onChange, errors = {} }: AboutSectionProps
 
   return (
     <View>
-      <UnitSwitch value={unitSystem} onChange={(unit_system) => onChange({ unit_system })} />
-
-      <View style={fieldStyles.numberRow}>
-        <NumberField
-          label="Age"
-          value={draft.age?.toString() ?? ''}
-          onChangeText={(v) => onChange({ age: parseInt(v) || undefined })}
-          placeholder="25"
-          keyboardType="numeric"
-          error={errors.age}
-        />
-        {!isImperial && (
-          <NumberField
-            label="Height"
-            suffix={heightUnitLabel(unitSystem)}
-            value={draft.height?.toString() ?? ''}
-            onChangeText={(v) => onChange({ height: parseInt(v) || undefined })}
-            placeholder="175"
-            keyboardType="numeric"
-            error={errors.height}
-          />
-        )}
-        <NumberField
-          label="Weight"
-          suffix={weightUnitLabel(unitSystem)}
-          value={weightText}
-          onChangeText={handleWeightChange}
-          placeholder={isImperial ? '154' : '70'}
-          keyboardType="decimal-pad"
-          error={errors.weight}
-        />
+      <View style={styles.pills}>
+        <SectionLabel>Units</SectionLabel>
+        <PillRow options={UNITS} selected={unitSystem} onSelect={(unit_system) => onChange({ unit_system })} />
       </View>
 
-      {isImperial && (
+      <Input
+        label="Age"
+        accessibilityLabel="Age"
+        value={draft.age?.toString() ?? ''}
+        onChangeText={(v) => onChange({ age: parseInt(v) || undefined })}
+        placeholder="25"
+        keyboardType="numeric"
+        error={errors.age}
+      />
+      {isImperial ? (
         <FeetInchesField label="Height" value={draft.height} onChange={(height) => onChange({ height })} error={errors.height} />
+      ) : (
+        <Input
+          label={`Height (${heightUnitLabel(unitSystem)})`}
+          accessibilityLabel="Height"
+          value={draft.height?.toString() ?? ''}
+          onChangeText={(v) => onChange({ height: parseInt(v) || undefined })}
+          placeholder="175"
+          keyboardType="numeric"
+          error={errors.height}
+        />
       )}
+      <Input
+        label={`Weight (${weightUnitLabel(unitSystem)})`}
+        accessibilityLabel="Weight"
+        value={weightText}
+        onChangeText={handleWeightChange}
+        placeholder={isImperial ? '154' : '70'}
+        keyboardType="decimal-pad"
+        error={errors.weight}
+      />
 
-      <FieldLabel style={{ marginBottom: 8 }}>Gender</FieldLabel>
-      <View style={fieldStyles.chipRow}>
-        {GENDERS.map((g) => (
-          <Chip key={g.value} label={g.label} selected={draft.gender === g.value} onPress={() => onChange({ gender: g.value })} size="lg" />
-        ))}
-      </View>
-      <FieldError message={errors.gender} />
+      <SectionLabel>Gender</SectionLabel>
+      <PillRow options={GENDERS} selected={draft.gender ?? null} onSelect={(gender) => onChange({ gender })} />
+      {!!errors.gender && <Text style={[styles.error, { color: colors.error }]}>{errors.gender}</Text>}
     </View>
   )
 }
+
+const styles = StyleSheet.create({
+  pills: { marginBottom: 18 },
+  error: { fontSize: 13, lineHeight: 18, marginTop: 6 },
+})

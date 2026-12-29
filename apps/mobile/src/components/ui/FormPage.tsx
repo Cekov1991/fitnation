@@ -37,5 +37,5 @@ export function FormPage({ title, subtitle, onBack, footer, children }: FormPage
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   bar: { paddingHorizontal: SCREEN.paddingX },
-  content: { paddingHorizontal: SCREEN.paddingX, paddingBottom: SCREEN.paddingBottom },
+  content: { flexGrow: 1, paddingHorizontal: SCREEN.paddingX, paddingBottom: SCREEN.paddingBottom },
 })
