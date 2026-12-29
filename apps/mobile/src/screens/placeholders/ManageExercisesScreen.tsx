@@ -62,7 +62,7 @@ export function ManageExercisesScreen({ route, navigation }: Props) {
   const removeExercise = useRemoveTemplateExercise()
   const reorderExercises = useReorderTemplateExercises()
   const updateExercise = useUpdateTemplateExercise()
-  const startSession = useStartWorkout()
+  const startWorkout = useStartWorkout()
   const isDraggingRef = useRef(false)
   const pendingOrderRef = useRef<ExerciseItem[] | null>(null)
   const openRows = useRef<OpenRows>(new Map())
@@ -166,22 +166,6 @@ export function ManageExercisesScreen({ route, navigation }: Props) {
     }
   }
 
-  async function handleStartWorkout() {
-    try {
-      const response = await startSession.mutateAsync(templateId)
-      const session = (response as any)?.data?.session || (response as any)?.data
-      if (session?.id) {
-        if (!session.performed_at) {
-          navigation.navigate('WorkoutPreview', { sessionId: String(session.id) })
-        } else {
-          navigation.navigate('WorkoutSession', { sessionId: String(session.id) })
-        }
-      }
-    } catch (e: any) {
-      showToast(e?.message || 'Failed to start workout', 'error')
-    }
-  }
-
   const openExercise = (item: ExerciseItem) => navigation.navigate('ExerciseDetail', { exerciseName: item.name })
   const templateExercises = template?.exercises ?? []
 
@@ -272,12 +256,7 @@ export function ManageExercisesScreen({ route, navigation }: Props) {
       )}
 
       <PageFooter>
-        <Button
-          label={startSession.isPending ? 'Starting...' : 'Start Workout'}
-          loading={startSession.isPending}
-          disabled={startSession.isPending}
-          onPress={handleStartWorkout}
-        />
+        <Button label="Start Workout" onPress={() => startWorkout(templateId)} />
       </PageFooter>
 
       <ActionSheet

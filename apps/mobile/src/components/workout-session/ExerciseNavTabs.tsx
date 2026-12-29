@@ -34,6 +34,42 @@ function SetsBar({ progress, color }: { progress: number; color: string }) {
   return <Animated.View style={[styles.fill, { backgroundColor: color }, fill]} />
 }
 
+function Thumb({ image }: { image?: string | null }) {
+  const { colors } = useTheme()
+  return image ? (
+    <Image source={{ uri: image }} style={styles.thumb} contentFit="cover" cachePolicy="memory-disk" transition={0} />
+  ) : (
+    <View style={[styles.thumb, styles.middle, { backgroundColor: colors.bgSurface }]}>
+      <Dumbbell size={20} color={colors.primary} />
+    </View>
+  )
+}
+
+/**
+ * The strip as a picture, before the workout is there: the first exercise open
+ * and nothing logged. It looks the same and does nothing, which makes it twice
+ * as quick to draw while the page has to come up with the tap.
+ */
+export function ExerciseStripStill({ exercises }: { exercises: SessionExerciseDetail[] }) {
+  const { colors } = useTheme()
+  return (
+    <View pointerEvents="none" style={[styles.row, styles.still]}>
+      {exercises.map(({ session_exercise: row }, index) => (
+        <View key={row.id}>
+          <View style={index > 0 && styles.resting}>
+            <Thumb image={row.exercise?.image} />
+          </View>
+          <View style={[styles.line, { backgroundColor: withAlpha(colors.textPrimary, 0.12) }]} />
+        </View>
+      ))}
+      <View style={[styles.thumb, styles.middle, styles.add, { backgroundColor: colors.bgSurface, borderColor: colors.border }]}>
+        <Plus size={20} color={colors.textPrimary} />
+      </View>
+      <View style={[styles.ring, { borderColor: colors.primary }]} />
+    </View>
+  )
+}
+
 interface ExerciseTabProps {
   detail: SessionExerciseDetail
   index: number
@@ -63,13 +99,7 @@ const ExerciseTab = memo(function ExerciseTab({ detail, index, isActive, onSelec
       accessibilityState={{ selected: isActive }}
     >
       <View style={!isActive && styles.resting}>
-        {exercise?.image ? (
-          <Image source={{ uri: exercise.image }} style={styles.thumb} contentFit="cover" cachePolicy="memory-disk" transition={0} />
-        ) : (
-          <View style={[styles.thumb, styles.middle, { backgroundColor: colors.bgSurface }]}>
-            <Dumbbell size={20} color={colors.primary} />
-          </View>
-        )}
+        <Thumb image={exercise?.image} />
       </View>
       <View style={[styles.line, { backgroundColor: withAlpha(colors.textPrimary, 0.12) }]}>
         <SetsBar progress={target > 0 ? Math.min(1, logged / target) : 0} color={colors.done} />
@@ -161,6 +191,7 @@ const RING_OUT = (EXERCISE_STRIP.ring - EXERCISE_STRIP.thumb) / 2
 const styles = StyleSheet.create({
   strip: { flexGrow: 0 },
   row: { alignItems: 'flex-start', gap: EXERCISE_STRIP.gap, paddingHorizontal: SCREEN.paddingX, paddingTop: 14 },
+  still: { flexDirection: 'row' },
   thumb: { width: EXERCISE_STRIP.thumb, height: EXERCISE_STRIP.thumb, borderRadius: EXERCISE_STRIP.radius },
   middle: { alignItems: 'center', justifyContent: 'center' },
   resting: { opacity: 0.62 },

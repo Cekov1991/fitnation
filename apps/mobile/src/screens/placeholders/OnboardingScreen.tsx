@@ -11,7 +11,6 @@ import {
   queryKeys,
   submitOnboarding,
 } from '@fit-nation/shared'
-import { useStartWorkout } from '../../hooks/useStartWorkout'
 import { ClimbScene } from '../../components/start/ClimbScene'
 import { PlanReady } from '../../components/start/PlanReady'
 import { StartChat } from '../../components/start/StartChat'
@@ -23,8 +22,6 @@ import { useAuth } from '../../context/AuthContext'
 import { isOnline } from '../../lib/connectivity'
 import { currentTimezone } from '../../lib/notifications'
 import { useStartAnswers } from '../../lib/startAnswersStore'
-import { startedSessionRoute } from '../../lib/startedSession'
-import { showToast } from '../../lib/toast'
 import { gateRoute, hasBackendAppAccess } from '../../navigation/gate'
 import type { AppScreenProps } from '../../navigation/types'
 import { planPage, type PlanPage } from '../Onboarding/planPage'
@@ -51,7 +48,6 @@ type Phase = 'chat' | 'build' | 'ready'
 function Onboarding({ navigation, onPhone }: AppScreenProps<'Onboarding'> & { onPhone: StartAnswers | null }) {
   const { user, refreshUser } = useAuth()
   const queryClient = useQueryClient()
-  const startSession = useStartWorkout()
 
   // Both read once: the finish drops the answers from the phone, and grants the
   // Signup Trial this user then no longer qualifies for.
@@ -122,16 +118,9 @@ function Onboarding({ navigation, onPhone }: AppScreenProps<'Onboarding'> & { on
 
   const notice = useWaitNotice(phase === 'build' && build.isPending)
 
-  async function startFirstWorkout(templateId: number) {
-    try {
-      const route = startedSessionRoute(await startSession.mutateAsync(templateId))
-      if (!route) return leave()
-      // Back from the workout is the dashboard, not this page.
-      navigation.reset({ index: 1, routes: [{ name: 'Tabs' }, route] })
-    } catch {
-      showToast("Couldn't start the workout. Check your connection and try again.", 'error')
-    }
-  }
+  // Back from the workout is the dashboard, not this page.
+  const startFirstWorkout = (templateId: number) =>
+    navigation.reset({ index: 1, routes: [{ name: 'Tabs' }, { name: 'WorkoutSession', params: { templateId } }] })
 
   if (phase === 'chat') {
     return (
@@ -178,8 +167,7 @@ function Onboarding({ navigation, onPhone }: AppScreenProps<'Onboarding'> & { on
           answers={answers}
           freeDays={made.route === 'Tabs' ? freeDays : null}
           hasAccess={made.route === 'Tabs'}
-          isStarting={startSession.isPending}
-          onStart={() => void startFirstWorkout(made.plan!.days[0].templateId)}
+          onStart={() => startFirstWorkout(made.plan!.days[0].templateId)}
           onLeave={leave}
         />
       ) : (

@@ -39,7 +39,6 @@ import { PageTitle, ScreenBar } from '../../components/ui/ScreenHeader'
 import { SectionHeader } from '../../components/ui/SectionHeader'
 import { SkeletonBox } from '../../components/ui/SkeletonBox'
 import { ExerciseRow, EXERCISE_ROW } from '../../components/exercises/ExerciseRow'
-import { showToast } from '../../lib/toast'
 import type { AppScreenProps } from '../../navigation/types'
 import type { SessionExerciseDetail, SetLogResource } from '@fit-nation/shared'
 
@@ -59,7 +58,7 @@ export function SessionDetailScreen({ route, navigation }: Props) {
 
   const { data: session, isLoading, isError, refetch } = useSession(numericSessionId)
   const { data: template } = useTemplate(session?.workout_template_id ?? 0)
-  const startSession = useStartWorkout()
+  const startWorkout = useStartWorkout()
   const unit = useWeightUnit()
   const [expanded, setExpanded] = useState<Record<number, boolean>>({})
 
@@ -125,21 +124,8 @@ export function SessionDetailScreen({ route, navigation }: Props) {
   const canRepeat = session.workout_template_id != null
   const isActive = state === 'active'
 
-  async function handleRepeat() {
-    if (session?.workout_template_id == null) return
-    try {
-      const response = await startSession.mutateAsync(session.workout_template_id)
-      const started = (response as any)?.data?.session || (response as any)?.data
-      if (started?.id) {
-        if (!started.performed_at) {
-          navigation.navigate('WorkoutPreview', { sessionId: String(started.id) })
-        } else {
-          navigation.navigate('WorkoutSession', { sessionId: String(started.id) })
-        }
-      }
-    } catch (e: any) {
-      showToast(e?.message || "Couldn't start the workout. Check your connection and try again.", 'error')
-    }
+  function handleRepeat() {
+    if (session?.workout_template_id != null) startWorkout(session.workout_template_id)
   }
 
   return (
@@ -204,8 +190,6 @@ export function SessionDetailScreen({ route, navigation }: Props) {
             <Button
               label="Repeat This Session"
               variant="secondary"
-              loading={startSession.isPending}
-              disabled={startSession.isPending}
               onPress={handleRepeat}
             />
           )}

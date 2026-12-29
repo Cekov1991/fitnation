@@ -65,7 +65,7 @@ export function PlansScreen() {
   const updatePlan = useUpdatePlan()
   const updateProgram = useUpdateProgram()
   const deleteProgram = useDeleteProgram()
-  const startSession = useStartWorkout()
+  const startWorkout = useStartWorkout()
 
   // ── Custom Plans ──
   const activePlan = useMemo(
@@ -100,18 +100,6 @@ export function PlansScreen() {
   )
 
   // ── Handlers ──
-  const handleStartWorkout = async (templateId: number) => {
-    try {
-      const response = await startSession.mutateAsync(templateId)
-      const session = (response as any).data?.session || (response as any).data
-      if (session?.id) {
-        navigation.navigate('WorkoutSession', { sessionId: String(session.id) })
-      }
-    } catch (e) {
-      console.error('Start workout failed', e)
-    }
-  }
-
   const handleTogglePlanActive = async (plan: PlanResource) => {
     try {
       await updatePlan.mutateAsync({
@@ -197,7 +185,7 @@ export function PlansScreen() {
         label: 'Start Workout',
         description: 'Begin a live session now',
         icon: Play,
-        onPress: () => handleStartWorkout(workoutSheet.id),
+        onPress: () => startWorkout(workoutSheet.id),
       },
       {
         label: 'Manage Exercises',

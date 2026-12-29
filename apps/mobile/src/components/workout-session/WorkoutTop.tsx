@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { StyleSheet, TouchableOpacity, View } from 'react-native'
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
 import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller'
@@ -13,8 +13,16 @@ import { Big } from '../ui/Big'
 import { PageFade } from '../ui/PageFade'
 import { WORKOUT_TOP, type TopSizes } from './topSizes'
 
+interface WorkoutPhotoProps {
+  image: string | null
+  sizes: TopSizes
+  /** The first photo is on the screen already, in what this takes over from: it must be there at once. */
+  takesOver?: boolean
+}
+
 /** The exercise's photo behind the top of the page, fading out into it. The next one fades in over it. */
-export function WorkoutPhoto({ image, sizes }: { image: string | null; sizes: TopSizes }) {
+export function WorkoutPhoto({ image, sizes, takesOver = false }: WorkoutPhotoProps) {
+  const [atOnce, setAtOnce] = useState(takesOver)
   const { top } = useSafeAreaInsets()
   const { progress } = useReanimatedKeyboardAnimation()
   // With the keyboard up the sets come to the top, and stand on black.
@@ -27,7 +35,8 @@ export function WorkoutPhoto({ image, sizes }: { image: string | null; sizes: To
         contentFit="cover"
         contentPosition="top"
         cachePolicy="memory-disk"
-        transition={MOVE.in.duration}
+        transition={atOnce ? 0 : MOVE.in.duration}
+        onDisplay={atOnce ? () => setAtOnce(false) : undefined}
       />
       {image && <PageFade kind="photoTop" />}
       {image && <PageFade kind="photo" />}

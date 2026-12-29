@@ -1,4 +1,4 @@
-import type { ProgramResource, WorkoutTemplateResource } from '@fit-nation/shared'
+import type { ProgramResource, SessionExerciseDetail, WorkoutSessionResource, WorkoutTemplateResource } from '@fit-nation/shared'
 
 type WithWorkouts = Pick<ProgramResource, 'id' | 'is_auto_generated' | 'workout_templates'>
 
@@ -18,4 +18,24 @@ export function workoutIn(lists: Array<WithWorkouts[] | undefined>, templateId: 
     if (workout) return { ...workout, plan: workout.plan ?? (owner as unknown as WorkoutTemplateResource['plan']) }
   }
   return undefined
+}
+
+/**
+ * A workout's exercises as its live page shows them before the server has
+ * answered: names and photos, no numbers. None when another workout is still
+ * open today, because the server hands out that one.
+ */
+export function openingExercises(
+  workout: Pick<WorkoutTemplateResource, 'id' | 'exercises'> | undefined,
+  today?: Pick<WorkoutSessionResource, 'performed_at' | 'completed_at' | 'workout_template_id'> | null
+): SessionExerciseDetail[] {
+  const isOpen = today?.performed_at != null && today.completed_at == null
+  if (!workout?.exercises || (isOpen && today.workout_template_id !== workout.id)) return []
+  return workout.exercises.map(
+    ({ id, name, image, pivot }) =>
+      ({
+        session_exercise: { id: pivot.id, exercise_id: id, target_sets: pivot.target_sets, exercise: { id, name, image } },
+        logged_sets: [],
+      }) as unknown as SessionExerciseDetail
+  )
 }
