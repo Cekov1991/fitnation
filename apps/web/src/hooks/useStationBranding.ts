@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react';
-import { usePartnerBranding, partnerBrandColors } from '@fit-nation/shared';
+import { usePartnerBranding } from '@fit-nation/shared';
+import { brandColors, writeBrandColors } from '../utils/brandColors';
 import { useBranding } from './useBranding';
 
 /**
@@ -7,7 +8,7 @@ import { useBranding } from './useBranding';
  * domain, so BrandingProvider's subdomain detection finds no Partner there —
  * instead the slug comes from the Station the QR named, once its fetch lands.
  *
- * Writes the same two CSS variables BrandingProvider owns and hands them back
+ * Writes the same CSS variables BrandingProvider owns and hands them back
  * on unmount, so leaving the Station pages restores the session's own brand.
  */
 export function useStationBranding(partnerSlug: string | null | undefined) {
@@ -15,17 +16,12 @@ export function useStationBranding(partnerSlug: string | null | undefined) {
   const branding = usePartnerBranding(partnerSlug ?? null);
 
   const colors = useMemo(
-    () => ({ ...baseColors, ...partnerBrandColors(branding.data?.visual_identity, effectiveTheme) }),
+    () => brandColors(branding.data?.visual_identity, effectiveTheme, baseColors),
     [baseColors, branding.data?.visual_identity, effectiveTheme]
   );
 
   useEffect(() => {
-    const root = document.documentElement;
-    root.style.setProperty('--color-primary', colors.primary);
-    root.style.setProperty('--color-secondary', colors.secondary);
-    return () => {
-      root.style.setProperty('--color-primary', baseColors.primary);
-      root.style.setProperty('--color-secondary', baseColors.secondary);
-    };
+    writeBrandColors(colors);
+    return () => writeBrandColors(baseColors);
   }, [colors, baseColors]);
 }

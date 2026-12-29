@@ -6,6 +6,10 @@ import type { ProfileSectionKey } from '../components/profile/profileSections'
 
 // Auth stack
 export type AuthStackParamList = {
+  /** What the app does, for a phone nobody has signed in on. */
+  Welcome: undefined
+  /** The start as a chat: the questions first, the account last. */
+  Start: undefined
   Login: undefined
   Register: undefined
   ForgotPassword: undefined
@@ -32,8 +36,6 @@ export interface SwappedOut {
 export type AppStackParamList = {
   Tabs: NavigatorScreenParams<TabParamList> | undefined
   EmailVerification: undefined
-  /** The Join Prompt step (ticket #94): only ever stands where Onboarding would. */
-  JoinPrompt: undefined
   Onboarding: undefined
   Paywall: undefined
   /** The paywall opened by choice (See Plans during the Signup Trial): not the gate, so it can be left. */

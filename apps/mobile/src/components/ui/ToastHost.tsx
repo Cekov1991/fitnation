@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { View, Text, TouchableOpacity, Animated, StyleSheet } from 'react-native'
+import { LinearGradient } from 'expo-linear-gradient'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { X } from 'lucide-react-native'
 import { useTheme } from '../../context/ThemeContext'
@@ -17,15 +18,21 @@ function ToastItem({ toast }: { toast: Toast }) {
     }).start()
   }, [opacity])
 
-  const bgColor =
-    toast.kind === 'error'
-      ? colors.error
-      : toast.kind === 'success'
-        ? colors.success
-        : colors.warning
+  // Good news wears the brand gradient, like the main buttons. A flat brand
+  // colour could pass for the yellow or the red beside it.
+  const isGood = toast.kind === 'success'
+  const bgColor = toast.kind === 'error' ? colors.error : isGood ? colors.primary : colors.warning
 
   return (
     <Animated.View style={[styles.item, { backgroundColor: bgColor, opacity }]}>
+      {isGood && (
+        <LinearGradient
+          colors={[colors.primary, colors.secondary]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={styles.gradient}
+        />
+      )}
       <Text style={[styles.message, { color: colors.textButton }]} numberOfLines={3}>
         {toast.message}
       </Text>
@@ -85,6 +92,10 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.15,
     shadowRadius: 8,
     elevation: 6,
+  },
+  gradient: {
+    ...StyleSheet.absoluteFillObject,
+    borderRadius: 12,
   },
   message: {
     flex: 1,

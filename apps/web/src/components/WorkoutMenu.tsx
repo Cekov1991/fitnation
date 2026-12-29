@@ -42,7 +42,7 @@ export function WorkoutMenu({
     label: isCurrentWorkoutActive ? 'Continue Workout' : 'Start Workout',
     icon: Play,
     onClick: onStartWorkout,
-    color: 'text-green-400',
+    color: 'text-primary',
     isLoading: isStartLoading,
     disabled: isStartLoading || (hasActiveSession && !isCurrentWorkoutActive)
   }, {

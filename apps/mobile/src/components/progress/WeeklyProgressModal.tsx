@@ -5,6 +5,7 @@ import { TrendingUp, Calendar, Dumbbell } from 'lucide-react-native'
 import { useFitnessMetrics, useProfile, useWeightUnit, withAlpha, getWeeklyGoalMessage, formatVolume, formatVolumeFull, signPrefix } from '@fit-nation/shared'
 import { useTheme } from '../../context/ThemeContext'
 import { ProgressDetailModal, InfoBlock, Pill } from './ProgressDetailModal'
+import { TREND_ICONS } from './trendIcons'
 
 const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 // Height of the tallest bar in "Workouts per week". The count above a bar and the week label
@@ -53,6 +54,7 @@ export function WeeklyProgressModal({ visible, onClose }: WeeklyProgressModalPro
   const trendColor = isPositive ? colors.success : isNeutral ? colors.primary : colors.error
   const trendBg = withAlpha(trendColor, 0.2)
   const trendBorder = withAlpha(trendColor, 0.3)
+  const TrendIcon = TREND_ICONS[trend]
   const trendLabel = isPositive ? 'IMPROVING' : isNeutral ? 'STEADY' : 'DECLINING'
 
   const chartData = dailyBreakdown.map((day: { day_of_week: number; volume: number; workouts: number }) => ({
@@ -86,7 +88,7 @@ export function WeeklyProgressModal({ visible, onClose }: WeeklyProgressModalPro
             className="w-16 h-16 rounded-full items-center justify-center"
             style={{ backgroundColor: trendBg }}
           >
-            <TrendingUp size={32} color={trendColor} />
+            <TrendIcon size={32} color={trendColor} />
           </View>
           <View className="items-end">
             <Text className="text-5xl font-black" style={{ color: trendColor }}>
@@ -122,7 +124,7 @@ export function WeeklyProgressModal({ visible, onClose }: WeeklyProgressModalPro
           </Text>
         </InfoBlock>
         <InfoBlock style={{ flex: 1 }}>
-          <TrendingUp size={18} color={colors.success} style={{ marginBottom: 8 }} />
+          <TrendingUp size={18} color={colors.primary} style={{ marginBottom: 8 }} />
           <Text className="text-2xl font-bold" style={{ color: colors.textPrimary }}>
             {minutesToHours(currentWeekTimeMinutes)}
           </Text>
@@ -237,7 +239,7 @@ export function WeeklyProgressModal({ visible, onClose }: WeeklyProgressModalPro
                     {day.workouts > 0 ? `${formatVolumeFull(day.value)} ${weightUnit}` : 'Rest'}
                   </Text>
                   {day.workouts > 0 && (
-                    <View className="w-2 h-2 rounded-full" style={{ backgroundColor: colors.success }} />
+                    <View className="w-2 h-2 rounded-full" style={{ backgroundColor: colors.primary }} />
                   )}
                 </View>
               </View>

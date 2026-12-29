@@ -157,7 +157,7 @@ export function CreatePlanPage({
                       type="button" 
                       onClick={() => setValue('is_active', !isActive)} 
                       className="relative w-14 h-8 rounded-full transition-colors duration-300"
-                      style={{ backgroundColor: isActive ? '#22c55e' : 'var(--color-bg-elevated)' }}
+                      style={{ backgroundColor: isActive ? 'var(--color-done)' : 'var(--color-bg-elevated)' }}
                     >
                       <div 
                         className="absolute top-1 w-6 h-6 rounded-full shadow-lg transition-transform duration-200"

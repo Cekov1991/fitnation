@@ -12,9 +12,10 @@ import type { PartnerVisualIdentityResource, UserResource } from '../types/api';
  * derivations that follow. Each platform keeps its own rendering mechanism
  * (AppColors on mobile, CSS variables on web); what matters is one owner.
  *
- * A Partner may override `primary` and `secondary` only, deliberately. The
- * semantic colours — success, warning, error — are never a Partner's to change:
- * "this set failed" reads the same under every brand.
+ * A Partner may override `primary` and `secondary` only, deliberately. Two more
+ * colours follow from those: `done` and `success` (brandMarks.ts). `warning`
+ * and `error` are never a Partner's to change: "this set failed" reads the same
+ * under every brand.
  */
 
 export type ColorScheme = 'light' | 'dark';

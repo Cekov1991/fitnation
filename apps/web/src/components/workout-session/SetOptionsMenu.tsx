@@ -93,14 +93,13 @@ interface MenuButtonProps {
   title: string;
   subtitle: string;
   onClick: () => void;
-  variant?: 'default' | 'success' | 'danger';
+  variant?: 'default' | 'danger';
   isLoading?: boolean;
 }
 
 function MenuButton({ icon, iconBg, title, subtitle, onClick, variant = 'default', isLoading = false }: MenuButtonProps) {
   const styles = {
     default: 'card-hover border',
-    success: 'bg-green-500/10 hover:bg-green-500/20 border border-green-500/20',
     danger: 'bg-red-500/10 hover:bg-red-500/20 border border-red-500/20',
   };
   
@@ -117,7 +116,7 @@ function MenuButton({ icon, iconBg, title, subtitle, onClick, variant = 'default
       <div className="p-2 rounded-lg" style={{ backgroundColor: iconBg }}>
         {isLoading ? (
           <div className="w-5 h-5 border-2 border-t-transparent border-current rounded-full animate-spin" style={{ 
-            color: variant === 'success' ? '#4ade80' : variant === 'danger' ? '#f87171' : 'var(--color-text-primary)' 
+            color: variant === 'danger' ? '#f87171' : 'var(--color-text-primary)' 
           }} />
         ) : (
           icon
@@ -125,12 +124,12 @@ function MenuButton({ icon, iconBg, title, subtitle, onClick, variant = 'default
       </div>
       <div className="flex-1 text-left">
         <p className="text-sm font-bold" style={{ 
-          color: variant === 'success' ? '#4ade80' : variant === 'danger' ? '#f87171' : 'var(--color-text-primary)' 
+          color: variant === 'danger' ? '#f87171' : 'var(--color-text-primary)' 
         }}>
           {isLoading ? 'Processing...' : title}
         </p>
         <p className="text-xs" style={{ 
-          color: variant === 'success' ? 'rgb(74 222 128 / 0.7)' : variant === 'danger' ? 'rgb(248 113 113 / 0.7)' : 'var(--color-text-secondary)' 
+          color: variant === 'danger' ? 'rgb(248 113 113 / 0.7)' : 'var(--color-text-secondary)' 
         }}>
           {subtitle}
         </p>

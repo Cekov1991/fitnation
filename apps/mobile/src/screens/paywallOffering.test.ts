@@ -27,18 +27,18 @@ describe('paywallPlans', () => {
     expect(paywallPlans(offerings(STANDARD, DISCOUNT_30), 'discount-30')).toEqual({
       packages: DISCOUNT_30.availablePackages,
       standardPackages: STANDARD.availablePackages,
-      discounted: true,
+      named: true,
     })
   })
 
   it('sells the default offering to everyone else', () => {
-    const standard = { packages: STANDARD.availablePackages, standardPackages: [], discounted: false }
+    const standard = { packages: STANDARD.availablePackages, standardPackages: [], named: false }
     expect(paywallPlans(offerings(STANDARD, DISCOUNT_30), null)).toEqual(standard)
     expect(paywallPlans(offerings(STANDARD, DISCOUNT_30), undefined)).toEqual(standard)
   })
 
   it('falls back to the default offering while RevenueCat lacks the discount one or its products', () => {
-    const standard = { packages: STANDARD.availablePackages, standardPackages: [], discounted: false }
+    const standard = { packages: STANDARD.availablePackages, standardPackages: [], named: false }
     expect(paywallPlans(offerings(STANDARD), 'discount-30')).toEqual(standard)
     expect(paywallPlans(offerings(STANDARD, offering('discount-30', [])), 'discount-30')).toEqual(standard)
   })

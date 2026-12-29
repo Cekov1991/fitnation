@@ -1,15 +1,11 @@
 import { useEffect, createContext, useContext, ReactNode, useState, useCallback, useMemo } from 'react';
 import { useAuth } from './useAuth';
-import { usePartnerBranding, resolvePartnerIdentity, partnerBrandColors, type ColorScheme } from '@fit-nation/shared';
+import { usePartnerBranding, resolvePartnerIdentity, type ColorScheme } from '@fit-nation/shared';
+import { brandColors, writeBrandColors, type BrandColors } from '../utils/brandColors';
 import { getPartnerSlugFromSubdomain } from '../utils/subdomain';
 import { updatePWAManifest } from '../utils/pwa';
 
 export type Theme = 'light' | 'dark' | 'system';
-
-export interface BrandColors {
-  primary: string;
-  secondary: string;
-}
 
 interface BrandingContextType {
   logo: string | null;
@@ -27,12 +23,6 @@ interface BrandingContextType {
 }
 
 const BrandingContext = createContext<BrandingContextType | undefined>(undefined);
-
-// Default colors (must match index.css)
-const DEFAULT_COLORS: BrandColors = {
-  primary: '#00B4C5',   // Fit Nation teal
-  secondary: '#F97316', // Fit Nation orange
-};
 
 // Theme storage key
 const THEME_STORAGE_KEY = 'fit-nation-theme';
@@ -90,17 +80,13 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
     [user, subdomainBranding.data, detectedSlug]
   );
 
-  const colors = useMemo<BrandColors>(
-    () => ({ ...DEFAULT_COLORS, ...partnerBrandColors(identity.visualIdentity, effectiveTheme) }),
+  const colors = useMemo(
+    () => brandColors(identity.visualIdentity, effectiveTheme),
     [identity.visualIdentity, effectiveTheme]
   );
 
   // The CSS variables are written from the same object the context exposes.
-  useEffect(() => {
-    const root = document.documentElement;
-    root.style.setProperty('--color-primary', colors.primary);
-    root.style.setProperty('--color-secondary', colors.secondary);
-  }, [colors]);
+  useEffect(() => writeBrandColors(colors), [colors]);
 
   useEffect(() => {
     updatePWAManifest(identity.slug);

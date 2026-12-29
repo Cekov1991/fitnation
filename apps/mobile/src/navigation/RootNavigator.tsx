@@ -9,14 +9,15 @@ import Animated, {
 } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
 import * as SplashScreen from 'expo-splash-screen'
+import { StatusBar } from 'expo-status-bar'
 import LottieView from 'lottie-react-native'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
+import { useDarkScene } from '../lib/darkScene'
 import { AuthNavigator } from './AuthNavigator'
 import { AppNavigator } from './AppNavigator'
 import { linking } from './linking'
 import { EntitlementWatcher } from './EntitlementWatcher'
-import { ForegroundJoinPrompt } from '../components/partners/ForegroundJoinPrompt'
 import type { AppStackParamList } from './types'
 
 // The native splash is background-colour only (a transparent image in app.json —
@@ -36,6 +37,7 @@ export function RootNavigator() {
   const { user, isLoading } = useAuth()
   const { colors } = useTheme()
   const scheme = useColorScheme()
+  const isDarkScene = useDarkScene()
   const navRef = useNavigationContainerRef<AppStackParamList>()
 
   const [showOverlay, setShowOverlay] = useState(true)
@@ -80,6 +82,15 @@ export function RootNavigator() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bgBase }}>
+      {/* The clock and battery icons, once for every screen: dark on light,
+          light on dark, and light on the start, which is dark in both themes.
+          Android puts the theme's white ones back when the native splash
+          leaves, so this mounts again after the overlay.
+          Screens never render their own: react-native's <StatusBar> also
+          pushes the whole app below the bar, and the light window behind it
+          showed as a strip above the workout in dark mode. */}
+      <StatusBar key={showOverlay ? 'splash' : 'app'} style={scheme === 'dark' || (isDarkScene && !showOverlay) ? 'light' : 'dark'} />
+
       {/* Mounted only once auth resolves — rendering it earlier would flash the
           auth stack at users who turn out to be logged in. */}
       {!isLoading && (
@@ -88,9 +99,6 @@ export function RootNavigator() {
             <>
               <AppNavigator launchReady={!showOverlay} />
               <EntitlementWatcher navRef={navRef} />
-              {/* Ticket #95: the Join Prompt's foreground re-check — presents
-                  its sheet only over Tabs, decided via the same navRef. */}
-              <ForegroundJoinPrompt navRef={navRef} ready={!showOverlay} />
             </>
           ) : (
             <AuthNavigator />

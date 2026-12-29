@@ -11,7 +11,7 @@ import {
   useProfile,
   useUpdateNotificationSettings,
   useWeightUnit,
-  useHeightUnit,
+  formatHeight,
   setPushEnabled,
   labelFor,
   FITNESS_GOAL_OPTIONS,
@@ -33,7 +33,7 @@ import { subscriptionCopy } from '../../components/profile/subscriptionCopy'
 import { PROFILE_SECTIONS } from '../../components/profile'
 import type { ProfileSectionKey } from '../../components/profile'
 import { grantPushPermission } from '../../lib/notifications'
-import { showsChangeGymLine } from '../../lib/joinPrompt'
+import { showsChangeGymLine } from '../../lib/changeGymLine'
 import { showsNutrition } from '../../lib/nutrition'
 import { usePushPermissionStatus } from '../../hooks/usePushPermissionStatus'
 import { Entitlement, useEntitlements } from '../../hooks/useEntitlements'
@@ -67,10 +67,9 @@ export function ProfileScreen() {
   const [optimisticPush, setOptimisticPush] = useState<boolean | null>(null)
   const pushEnabled = optimisticPush ?? profile?.push_enabled ?? true
 
-  // The backend formats height/weight for the stored unit_system, so these
-  // are label-only. Never convert on the client.
+  // The backend formats height/weight for the stored unit_system, so this is
+  // label-only. Never convert on the client.
   const weightLabel = useWeightUnit()
-  const heightLabel = useHeightUnit()
 
   // Permission grant then setting save, as one named action (0026). The flip is
   // optimistic while the save runs and reverts if it fails; the failed save
@@ -145,7 +144,7 @@ export function ProfileScreen() {
     account: profile?.email || NOT_SET,
     about: joinParts([
       details?.age != null ? String(details.age) : null,
-      details?.height != null ? `${details.height} ${heightLabel}` : null,
+      details?.height != null ? formatHeight(details.height, details.unit_system) : null,
       details?.weight != null ? `${details.weight} ${weightLabel}` : null,
     ]),
     goal: labelFor(FITNESS_GOAL_OPTIONS, details?.fitness_goal) || NOT_SET,
@@ -215,7 +214,7 @@ export function ProfileScreen() {
           onAllow={handleAllowPush}
         />
 
-        {/* The one-way Gym Join's only in-app mention of the way out (ADR 0006):
+        {/* Joining a gym is one-way, and this is the way out (backend ADR 0006):
             a low-prominence support line, shown only to customers the API marks
             as on a real gym (is_house === false); fails quiet on a missing flag. */}
         {showsChangeGymLine(profile?.partner?.is_house) && (

@@ -26,6 +26,17 @@ function files(dir: string): string[] {
   return out
 }
 
+// "Find your gym" read the phone's location until 1.0.15 and came out in
+// 1.0.16. Coming back means Google's location form and the privacy policy too.
+describe('privacy: the app never asks where someone is', () => {
+  it('declares no location permission and carries no location library', () => {
+    const { expo } = JSON.parse(readFileSync(join(ROOT, 'apps/mobile/app.json'), 'utf8'))
+    const { dependencies } = JSON.parse(readFileSync(join(ROOT, 'apps/mobile/package.json'), 'utf8'))
+    expect(JSON.stringify(expo)).not.toMatch(/location/i)
+    expect(Object.keys(dependencies).filter((name) => /location/i.test(name))).toEqual([])
+  })
+})
+
 describe('privacy: the product never claims to use AI', () => {
   it('no front-end source mentions AI', () => {
     const hits: string[] = []

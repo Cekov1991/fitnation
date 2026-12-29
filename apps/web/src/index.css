@@ -15,9 +15,13 @@
   --color-primary: #00B4C5;      /* Fit Nation teal */
   --color-secondary: #F97316;    /* Fit Nation orange */
 
+  /* Follow from the two above (brandMarks in @fit-nation/shared): what is done,
+     active or a best, and a good result. */
+  --color-done: #F97316;
+  --color-success: #00B4C5;
+
   /* Semantic colours — never a Partner's to override: "this set failed" reads
      the same under every brand. */
-  --color-success: #22c55e;
   --color-warning: #f59e0b;
   --color-danger: #ef4444;
   

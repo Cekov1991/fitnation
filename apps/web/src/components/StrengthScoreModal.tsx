@@ -35,18 +35,6 @@ export function StrengthScoreModal({
   // Map level to color classes
   const getLevelColorClasses = (level: string) => {
     switch (level) {
-      case 'ADVANCED':
-        return {
-          bg: 'bg-green-500/20',
-          border: 'border-green-500/30',
-          text: 'text-green-400',
-        }
-      case 'INTERMEDIATE':
-        return {
-          bg: 'bg-blue-500/20',
-          border: 'border-blue-500/30',
-          text: 'text-blue-400',
-        }
       case 'BEGINNER':
         return {
           bg: 'bg-yellow-500/20',
@@ -55,9 +43,9 @@ export function StrengthScoreModal({
         }
       default:
         return {
-          bg: 'bg-blue-500/20',
-          border: 'border-blue-500/30',
-          text: 'text-blue-400',
+          bg: 'bg-success/20',
+          border: 'border-success/30',
+          text: 'text-success',
         }
     }
   }
@@ -69,7 +57,7 @@ export function StrengthScoreModal({
     const nameLower = name.toLowerCase()
     if (nameLower.includes('chest')) return 'var(--color-primary)'
     if (nameLower.includes('back')) return 'var(--color-secondary)'
-    if (nameLower.includes('legs') || nameLower.includes('quad') || nameLower.includes('hamstring') || nameLower.includes('glute') || nameLower.includes('calve')) return '#10b981'
+    if (nameLower.includes('legs') || nameLower.includes('quad') || nameLower.includes('hamstring') || nameLower.includes('glute') || nameLower.includes('calve')) return 'var(--color-primary)'
     if (nameLower.includes('shoulder') || nameLower.includes('delt')) return '#f97316'
     if (nameLower.includes('arm') || nameLower.includes('bicep') || nameLower.includes('tricep') || nameLower.includes('forearm')) return '#06b6d4'
     return 'var(--color-primary)'
@@ -165,7 +153,7 @@ export function StrengthScoreModal({
                     }}
                   >
                     <p className="text-sm mb-1" style={{ color: 'var(--color-text-secondary)' }}>Recent Change</p>
-                    <p className={`text-2xl font-bold ${isPositive ? 'text-green-400' : 'text-red-400'}`}>
+                    <p className={`text-2xl font-bold ${isPositive ? 'text-success' : 'text-red-400'}`}>
                       {isPositive ? '+' : ''}{Math.round(recentGain)}
                     </p>
                   </div>

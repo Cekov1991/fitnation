@@ -171,7 +171,7 @@ export function ProgramPlansView({
                       {activeProgram.duration_weeks} WEEKS
                     </span>
                   </div>
-                  <span className="text-[10px] font-medium" style={{ color: '#4ade80' }}>
+                  <span className="text-[10px] font-medium" style={{ color: 'var(--color-done)' }}>
                     ACTIVE
                   </span>
                 </div>

@@ -103,7 +103,7 @@ export function SessionDetailScreen({ route, navigation }: Props) {
     : 'Not started yet'
 
   const pill = {
-    completed: { label: 'Completed', color: colors.success, check: true },
+    completed: { label: 'Completed', color: colors.done, check: true },
     active: { label: 'In progress', color: colors.warning, check: false },
     cancelled: { label: 'Cancelled', color: colors.textMuted, check: false },
   }[state]

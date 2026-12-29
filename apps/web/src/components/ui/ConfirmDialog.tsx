@@ -43,9 +43,9 @@ export function ConfirmDialog({
       Icon: AlertTriangle,
     },
     success: {
-      iconBg: 'rgb(34 197 94 / 0.2)',
-      iconColor: '#4ade80',
-      buttonBg: 'bg-green-600 hover:bg-green-700',
+      iconBg: 'color-mix(in srgb, var(--color-done) 20%, transparent)',
+      iconColor: 'var(--color-done)',
+      buttonBg: 'bg-gradient-to-r from-primary to-secondary hover:opacity-90',
       buttonText: 'text-white',
       Icon: CheckCircle,
     },

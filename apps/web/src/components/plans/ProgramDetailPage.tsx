@@ -172,7 +172,7 @@ export function ProgramDetailPage({ programId, onBack, onNavigateToWorkout }: Pr
                     {program.is_active && (
                       <span
                         className="text-[10px] font-bold uppercase px-3 py-1 rounded-full"
-                        style={{ backgroundColor: 'rgba(74,222,128,0.15)', color: '#4ade80' }}
+                        style={{ backgroundColor: 'color-mix(in srgb, var(--color-done) 15%, transparent)', color: 'var(--color-done)' }}
                       >
                         Active
                       </span>

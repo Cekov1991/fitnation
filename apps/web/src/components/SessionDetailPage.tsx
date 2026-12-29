@@ -144,18 +144,18 @@ export function SessionDetailPage({ sessionId, onBack }: SessionDetailPageProps)
                 </div>
                 <div
                   className={`flex items-center gap-2 px-3 py-1 rounded-full ${
-                    sessionData.completed_at ? 'bg-green-500/20' : 'bg-amber-500/20'
+                    sessionData.completed_at ? 'bg-done/20' : 'bg-amber-500/20'
                   }`}
                 >
                   {sessionData.completed_at ? (
-                    <CheckCircle2 className="w-4 h-4 text-green-400" />
+                    <CheckCircle2 className="w-4 h-4 text-done" />
                   ) : (
                     <Circle className="w-4 h-4 text-amber-400" />
                   )}
                   <span
                     className="text-xs font-bold"
                     style={{
-                      color: sessionData.completed_at ? '#10b981' : '#f59e0b',
+                      color: sessionData.completed_at ? 'var(--color-done)' : '#f59e0b',
                     }}
                   >
                     {sessionData.completed_at ? 'Completed' : 'Incomplete'}
@@ -270,24 +270,16 @@ export function SessionDetailPage({ sessionId, onBack }: SessionDetailPageProps)
                   <button
                     type="button"
                     onClick={() => setShowNotesInput(true)}
-                    className="w-full flex items-center gap-3 p-4 rounded-xl transition-colors border bg-green-500/10 hover:bg-green-500/20"
-                    style={{
-                      borderColor: 'rgba(34, 197, 94, 0.2)',
-                    }}
+                    className="w-full flex items-center gap-3 p-4 rounded-xl transition-colors border bg-done/10 hover:bg-done/20 border-done/20"
                   >
-                    <div
-                      className="p-2 rounded-lg"
-                      style={{
-                        backgroundColor: 'rgb(34 197 94 / 0.2)',
-                      }}
-                    >
-                      <Check className="w-5 h-5 text-green-400" />
+                    <div className="p-2 rounded-lg bg-done/20">
+                      <Check className="w-5 h-5 text-done" />
                     </div>
                     <div className="flex-1 text-left">
-                      <p className="text-sm font-bold" style={{ color: '#4ade80' }}>
+                      <p className="text-sm font-bold text-done">
                         Complete Session
                       </p>
-                      <p className="text-xs" style={{ color: 'rgb(74 222 128 / 0.7)' }}>
+                      <p className="text-xs text-done/70">
                         Mark this session as completed
                       </p>
                     </div>
@@ -345,7 +337,7 @@ export function SessionDetailPage({ sessionId, onBack }: SessionDetailPageProps)
                         isLoading={completeSession.isPending}
                         className="flex-1 px-4 py-2 rounded-lg font-bold text-white transition-colors"
                         style={{
-                          background: 'linear-gradient(to right, #10b981, #059669)',
+                          background: 'linear-gradient(to right, var(--color-primary), var(--color-secondary))',
                         }}
                       >
                         Complete
@@ -427,7 +419,7 @@ export function SessionDetailPage({ sessionId, onBack }: SessionDetailPageProps)
                           </div>
                           <div className="flex items-center gap-1.5 flex-shrink-0">
                             {exerciseDetail.is_completed && (
-                              <CheckCircle2 className="w-4 h-4 text-green-400" aria-hidden />
+                              <CheckCircle2 className="w-4 h-4 text-done" aria-hidden />
                             )}
                             {canOpenExercise && (
                               <ChevronRight

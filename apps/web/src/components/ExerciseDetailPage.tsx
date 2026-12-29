@@ -518,7 +518,7 @@ export function ExerciseDetailPage({
                         style={{ backgroundColor: 'var(--color-bg-elevated)' }}
                       >
                         <p className="text-xs mb-1" style={{ color: 'var(--color-text-secondary)' }}>Best</p>
-                        <p className="text-lg font-bold text-green-400">
+                        <p className="text-lg font-bold text-done">
                           {allowWeightLogging 
                             ? `${bestVolume}`
                             : `${historyData.stats.best_set_reps} reps`

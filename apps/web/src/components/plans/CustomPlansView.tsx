@@ -340,7 +340,7 @@ export function CustomPlansView({
                   </span>
                 </div>
                 {activePlan?.is_active && (
-                  <span className="text-[10px] font-medium" style={{ color: '#4ade80' }}>
+                  <span className="text-[10px] font-medium" style={{ color: 'var(--color-done)' }}>
                     ACTIVE
                   </span>
                 )}

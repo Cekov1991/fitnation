@@ -1,7 +1,7 @@
-// The permission explainer shown before the OS prompt — after onboarding and,
-// since 0013 R10–R12, from the launch check at most once every 7 days. Showing
-// it stamps `pushPromptLastShownAt`, whatever the user picks. Styled like
-// ConfirmDialog.
+// The permission explainer shown before the OS prompt, from the launch check at
+// most once every 7 days (0013 R10–R12); the start chat asks in its own words
+// and starts the same clock. Showing it stamps `pushPromptLastShownAt`,
+// whatever the user picks. Styled like ConfirmDialog.
 import { useEffect, useState } from 'react'
 import { withAlpha } from '@fit-nation/shared'
 import { Modal, View, Text, Pressable, StyleSheet, Linking } from 'react-native'

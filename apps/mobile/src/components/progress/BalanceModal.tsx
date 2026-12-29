@@ -19,16 +19,10 @@ interface LevelColors {
   iconText: string
 }
 
-/** Status tint for a balance level: excellent → success, fair → warning, needs improvement → error, good → info. */
+/** Status tint for a balance level: excellent and good → success, fair → warning, needs improvement → error. */
 function getLevelColors(level: string, colors: AppColors): LevelColors {
   const tone =
-    level === 'EXCELLENT'
-      ? colors.success
-      : level === 'FAIR'
-        ? colors.warning
-        : level === 'NEEDS_IMPROVEMENT'
-          ? colors.error
-          : colors.info
+    level === 'FAIR' ? colors.warning : level === 'NEEDS_IMPROVEMENT' ? colors.error : colors.success
   return {
     bg: withAlpha(tone, 0.2),
     border: withAlpha(tone, 0.3),
@@ -42,7 +36,7 @@ function getMuscleGroupColor(name: string, colors: AppColors): string {
   const n = name.toLowerCase()
   if (n.includes('chest')) return colors.primary
   if (n.includes('lats') || n.includes('upper back') || n.includes('lower back')) return colors.secondary
-  if (n.includes('quad') || n.includes('hamstring') || n.includes('glute') || n.includes('calve')) return colors.success
+  if (n.includes('quad') || n.includes('hamstring') || n.includes('glute') || n.includes('calve')) return colors.primary
   if (n.includes('delt') || n.includes('shoulder') || n.includes('trap')) return colors.secondary
   if (n.includes('bicep') || n.includes('tricep') || n.includes('forearm')) return colors.primary
   if (n.includes('abs') || n.includes('oblique') || n.includes('core')) return colors.warning
@@ -70,7 +64,7 @@ export function BalanceModal({ visible, onClose }: BalanceModalProps) {
   const activeGroups = sortedMuscleGroups.filter((g) => g.percentage > 0)
   const totalGroups = sortedMuscleGroups.length
 
-  const recentChangeColor = isPositive ? colors.success : isNeutral ? colors.info : colors.error
+  const recentChangeColor = isPositive ? colors.success : isNeutral ? colors.primary : colors.error
 
   return (
     <ProgressDetailModal visible={visible} onClose={onClose} title="Strength Balance Details">

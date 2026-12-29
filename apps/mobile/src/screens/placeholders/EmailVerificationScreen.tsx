@@ -6,8 +6,8 @@ import { authApi, failureOf, withAlpha } from '@fit-nation/shared'
 import { useAuth } from '../../context/AuthContext'
 import { useEntitlements, Entitlement } from '../../hooks/useEntitlements'
 import { entryRoute } from '../../navigation/gate'
-import { offersJoinPromptStepFor } from '../../lib/joinPromptSession'
 import { useTheme } from '../../context/ThemeContext'
+import { DarkScene } from '../../components/start/DarkScene'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { SectionLabel } from '../../components/ui/SectionLabel'
@@ -26,10 +26,19 @@ const EMAIL_CARD = { tile: 36, icon: 18 } as const
  * emailed. The brand header, the message and the "sent to" card sit centred
  * in the free space; the two buttons and the sign-out link are pinned at the
  * bottom (mock of 2026-10-02).
+ * Dark on every phone: it stands in the middle of the start.
  * Verification is detected by polling and by the foreground refresh; the
  * primary button is only the impatient way to check now.
  */
-export function EmailVerificationScreen({ navigation }: AppScreenProps<'EmailVerification'>) {
+export function EmailVerificationScreen(props: AppScreenProps<'EmailVerification'>) {
+  return (
+    <DarkScene>
+      <EmailVerification {...props} />
+    </DarkScene>
+  )
+}
+
+function EmailVerification({ navigation }: AppScreenProps<'EmailVerification'>) {
   const { user, refreshUser, logout } = useAuth()
   const { colors } = useTheme()
 
@@ -44,12 +53,9 @@ export function EmailVerificationScreen({ navigation }: AppScreenProps<'EmailVer
   // manual refresh): on to onboarding, or past the subscription gate.
   useEffect(() => {
     if (user?.email_verified_at) {
-      // Ticket #94: a just-verified registration is "between registration and
-      // Onboarding" — exactly where the Join Prompt step may stand.
-      const offerJoinPrompt = offersJoinPromptStepFor(user)
       navigation.reset({
         index: 0,
-        routes: [{ name: entryRoute(user, has(Entitlement.AppAccess), offerJoinPrompt) }],
+        routes: [{ name: entryRoute(user, has(Entitlement.AppAccess)) }],
       })
     }
   }, [user?.email_verified_at])

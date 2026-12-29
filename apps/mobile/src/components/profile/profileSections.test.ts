@@ -1,21 +1,18 @@
 import { describe, it, expect } from 'vitest'
 import {
   PROFILE_SECTIONS,
-  ONBOARDING_SECTIONS,
-  isSectionComplete,
   isSectionDirty,
   pickSection,
   validateSection,
 } from './profileSections'
 
 /**
- * The section registry is what lets onboarding and the profile pages share
- * one body. These pin the contract the shells rely on.
+ * What the profile pages save, and what they check before they do.
  */
 describe('profile sections', () => {
-  it('partitions the onboarding fields without overlap', () => {
+  it('partitions the training profile without overlap', () => {
     const seen = new Set<string>()
-    for (const key of ONBOARDING_SECTIONS) {
+    for (const key of ['goal', 'about', 'training'] as const) {
       for (const f of PROFILE_SECTIONS[key].fields) {
         expect(seen.has(f), `${f} appears in two sections`).toBe(false)
         seen.add(f)
@@ -24,30 +21,6 @@ describe('profile sections', () => {
     expect([...seen].sort()).toEqual(
       ['age', 'fitness_goal', 'gender', 'height', 'split_focus', 'training_days_per_week', 'training_experience', 'unit_system', 'weight', 'workout_duration_minutes'].sort()
     )
-  })
-
-  // Split Focus is asked in the training step rather than a step of its own,
-  // and it is required — but every draft is seeded with 'balanced', so the
-  // requirement never costs anyone a tap. Dropping it from `required` would
-  // let a member reach the plan build with no focus at all.
-  it('asks for the split focus in the training section, and requires it', () => {
-    expect(PROFILE_SECTIONS.training.fields).toContain('split_focus')
-    expect(PROFILE_SECTIONS.training.required).toContain('split_focus')
-    expect(ONBOARDING_SECTIONS).toEqual(['goal', 'about', 'training'])
-  })
-
-  it('a seeded split focus does not block Continue, and a missing one does', () => {
-    const training = { training_experience: 'beginner' as const, training_days_per_week: 3, workout_duration_minutes: 60 }
-    expect(isSectionComplete('training', training)).toBe(false)
-    expect(isSectionComplete('training', { ...training, split_focus: 'balanced' })).toBe(true)
-    expect(pickSection('training', { ...training, split_focus: 'upper_focus' }).split_focus).toBe('upper_focus')
-  })
-
-  it('isSectionComplete gates on every required field', () => {
-    expect(isSectionComplete('goal', {})).toBe(false)
-    expect(isSectionComplete('goal', { fitness_goal: 'strength' })).toBe(true)
-    expect(isSectionComplete('about', { unit_system: 'metric', age: 30, height: 180, weight: 80 })).toBe(false)
-    expect(isSectionComplete('about', { unit_system: 'metric', age: 30, height: 180, weight: 80, gender: 'other' })).toBe(true)
   })
 
   it('pickSection sends only the section, and drops unset fields', () => {

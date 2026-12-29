@@ -1,4 +1,4 @@
-import Purchases, { LOG_LEVEL } from 'react-native-purchases'
+import Purchases, { INTRO_ELIGIBILITY_STATUS, LOG_LEVEL } from 'react-native-purchases'
 import { Platform } from 'react-native'
 import { Entitlement } from './entitlements'
 
@@ -56,6 +56,30 @@ export const revenueCatIdentity = {
   logIn: async (userId: string) => {
     await Purchases.logIn(userId)
   },
+}
+
+const TRIAL_CHECK_TIMEOUT_MS = 3_000
+
+/**
+ * Which of these App Store products this account can still start with a free
+ * trial (Apple gives one per subscription group). RevenueCat's answer is best
+ * effort, so only a clear yes counts; unknown, slow or failed reads as no. The
+ * paywall then promises nothing, and Apple's own sheet still shows the trial.
+ */
+export const trialEligibleProducts = async (productIds: string[]): Promise<Set<string>> => {
+  if (!configured || productIds.length === 0) return new Set()
+  try {
+    const answer = await Promise.race([
+      Purchases.checkTrialOrIntroductoryPriceEligibility(productIds),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), TRIAL_CHECK_TIMEOUT_MS)),
+    ])
+    return new Set(
+      productIds.filter((id) => answer?.[id]?.status === INTRO_ELIGIBILITY_STATUS.INTRO_ELIGIBILITY_STATUS_ELIGIBLE)
+    )
+  } catch (e) {
+    console.warn('[RC] trial eligibility check failed', e)
+    return new Set()
+  }
 }
 
 /** Whether RevenueCat's customerInfo grants `app_access`. Throws when it can't be read. */
