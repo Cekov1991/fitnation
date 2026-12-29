@@ -154,7 +154,7 @@ export function LoginScreen({ navigation }: AuthScreenProps<'Login'>) {
               <Text style={{ color: colors.textSecondary }}>Don't have an account? </Text>
               <Text
                 style={{ color: colors.primary, fontWeight: '600' }}
-                onPress={() => navigation.navigate('Register', {})}
+                onPress={() => navigation.navigate('Start')}
               >
                 Sign up
               </Text>

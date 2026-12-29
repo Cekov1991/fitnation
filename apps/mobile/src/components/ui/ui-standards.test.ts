@@ -73,6 +73,8 @@ describe('ui standards', () => {
       'components/ui/Button.tsx',
       // Brand-gradient surfaces (cards, the tab strip's active pill, the timer ring), not buttons.
       'components/ui/GradientText.tsx',
+      // The start chat's reply bubble and progress line.
+      'components/start/BrandGradient.tsx',
       'components/ui/ToastHost.tsx',
       'components/ui/WorkoutTemplateSelector.tsx',
       'components/workout-session/RestTimer.tsx',
@@ -106,10 +108,12 @@ describe('ui standards', () => {
 
   it('profile questions are asked by the sections in components/profile, not re-drawn in screens', () => {
     // Rendering the option lists directly is the signature of a re-drawn goal / experience / days / units picker.
-    const optionMap = /\b(?:FITNESS_GOAL_OPTIONS|TRAINING_EXPERIENCE_OPTIONS|WORKOUT_DURATION_OPTIONS|TRAINING_DAYS_OPTIONS|SPLIT_FOCUS_OPTIONS|UNIT_OPTIONS)\.map\(/g;
+    const optionMap = /\b(?:FITNESS_GOAL_OPTIONS|TRAINING_EXPERIENCE_OPTIONS|WORKOUT_DURATION_OPTIONS|TRAINING_DAYS_OPTIONS|SPLIT_FOCUS_OPTIONS|UNIT_OPTIONS|HEARD_FROM_OPTIONS)\.map\(/g;
     const allow = new Set<string>([
       // The plan-adjust sheet is a plan action, not a profile edit; it has its own compact pickers.
       'components/ui/AdjustPlanSheet.tsx',
+      // The start chat's ruler, with kg / lbs beside the number it changes.
+      'components/start/WeightPicker.tsx',
     ]);
     expect(offenders(everything().filter((f) => !f.includes('/components/profile/')), optionMap, allow)).toEqual([]);
   });
@@ -147,7 +151,7 @@ describe('ui standards', () => {
       'components/ui/error-boundary.tsx',
       // Google's brand mark; its colours are Google's.
       'components/ui/SocialAuthButtons.tsx',
-      // A single dark scene shared by onboarding and plan regeneration; owns its palette by design.
+      // A single dark scene for the plan refresh; owns its palette by design.
       'components/ui/PlanGeneratingOverlay.tsx',
     ]);
     const paths = everything().concat(files(SRC, '.ts').filter((f) => !f.endsWith('.test.ts')));

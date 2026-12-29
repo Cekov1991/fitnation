@@ -6,17 +6,14 @@ import { Check } from 'lucide-react-native'
 import { useTheme } from '../../context/ThemeContext'
 
 /**
- * The plan-building moment, shared by onboarding's last step and the dashboard's
- * plan refresh. It is a full-bleed moment rather than a themed surface: the navy
+ * The plan-building moment of the dashboard's plan refresh (a first plan has the
+ * climbing weight, start/ClimbScene). It is a full-bleed moment rather than a themed surface: the navy
  * holds in both colour schemes, and only the ticks take the partner colour.
  */
-export const PLAN_BUILD_BG = '#12233E'
+const PLAN_BUILD_BG = '#12233E'
 const TEXT = '#FFFFFF'
 const TEXT_DIM = '#8C9BB3'
 
-// The generator writes a fixed five-week program
-// (backend WelcomePlanGenerationService::DURATION_WEEKS).
-const PLAN_WEEKS = 5
 const ROW_COUNT = 4
 
 // The plan request is slow by nature (it writes twenty workouts), so a wait is
@@ -25,23 +22,23 @@ const ROW_COUNT = 4
 const SLOW_AFTER_MS = 10_000
 
 /**
- * 'preparing' — the request has not started (onboarding saves the profile first).
  * 'building'  — the plan request is in flight.
  * 'done'      — every row ticked.
  */
-export type PlanBuildStage = 'preparing' | 'building' | 'done'
+export type PlanBuildStage = 'building' | 'done'
 
-export interface PlanBuildingContentProps {
+interface PlanBuildingContentProps {
   stage: PlanBuildStage
-  /** 'Building your plan' on first run; 'Refreshing your plan' on a refresh. */
   title: string
   subtitle: string
   /** Named in the first row, so the list reads as this user's plan. */
   goalLabel: string
   daysPerWeek: number
+  /** How long the plan will be (lib/planShape). */
+  weeks: number
 }
 
-export function PlanBuildingContent({ stage, title, subtitle, goalLabel, daysPerWeek }: PlanBuildingContentProps) {
+function PlanBuildingContent({ stage, title, subtitle, goalLabel, daysPerWeek, weeks }: PlanBuildingContentProps) {
   const { colors } = useTheme()
   const netInfo = useNetInfo()
 
@@ -49,7 +46,7 @@ export function PlanBuildingContent({ stage, title, subtitle, goalLabel, daysPer
     `Matching exercises to ${goalLabel}`,
     `Splitting ${labelFor(TRAINING_DAYS_OPTIONS, daysPerWeek)} across the week`,
     'Setting starting weights',
-    `Scheduling ${PLAN_WEEKS} weeks of progression`,
+    `Scheduling ${weeks} weeks of progression`,
   ]
 
   // Only the ends of this list are real: the first row ticks when the request
@@ -59,7 +56,6 @@ export function PlanBuildingContent({ stage, title, subtitle, goalLabel, daysPer
   const [done, setDone] = useState(0)
   useEffect(() => {
     if (stage === 'done') { setDone(ROW_COUNT); return }
-    if (stage === 'preparing') { setDone(0); return }
     setDone(1)
     const timers = [
       setTimeout(() => setDone(2), 1100),

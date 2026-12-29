@@ -228,7 +228,8 @@ export function SupportPage() {
             <Section id="plans-programs" number={4} title="Plans & programs">
               <SubHeading>How is my personalized plan generated?</SubHeading>
               <p>
-                After onboarding, Fit Nation builds a <strong>5-week</strong> personalized plan using
+                After onboarding, Fit Nation builds an <strong>8-week</strong> personalized plan (6 weeks
+                if your goal is fat loss) using
                 your fitness goal, training experience, days per week, and preferred session length. The
                 split (Full Body, Push/Pull, PPL, etc.) is determined automatically from your training
                 days, and exercises are selected to fit within your available session time, with a 10%
@@ -240,7 +241,7 @@ export function SupportPage() {
               <SubHeading>Can I regenerate my plan?</SubHeading>
               <p>
                 Yes. Go to <strong>Plans</strong> and tap <strong>Regenerate plan</strong>. This creates
-                a new <strong>5-week</strong> personalized plan from your current profile. Your previous
+                a new personalized plan from your current profile. Your previous
                 auto-generated plan is deactivated, but its history remains in your session log.
               </p>
 
@@ -249,7 +250,7 @@ export function SupportPage() {
                 A <strong>routine</strong> is a flexible, repeatable collection of workouts with no
                 fixed duration. You can run any workout from it as many times as you like. A{' '}
                 <strong>program</strong> is a structured, time-bound plan with a set duration (your
-                personalized program is 5 weeks; programs you clone from your gym's library may have a
+                personalized program is 8 weeks, or 6 for fat loss; programs you clone from your gym's library may have a
                 different length) that tracks progress and suggests your next workout in sequence.
               </p>
 

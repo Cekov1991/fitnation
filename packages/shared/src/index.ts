@@ -33,6 +33,7 @@ export * from './utils/workoutHelpers'
 export * from './utils/repRange'
 export * from './utils/calendarWeek'
 export * from './utils/equipmentSelection'
+export * from './utils/usTimeZone'
 
 // The typed HTTP seam — one request function, one failure type (0025)
 export { request, publicGet, ApiFailure, isApiFailure, failureOf, firstFieldError, type ApiFailureKind } from './http'

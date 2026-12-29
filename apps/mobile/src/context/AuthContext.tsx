@@ -11,6 +11,8 @@ import { createSubscriptionRecovery } from '../lib/subscriptionRecovery'
 import { hasBackendAppAccess } from '../navigation/gate'
 import { restoreSession } from '../lib/session'
 import { readCachedUser, writeCachedUser } from '../lib/userCache'
+import { markSignedInBefore } from '../lib/signedInBefore'
+import { clearStartAnswers } from '../lib/startAnswersStore'
 
 // Wire up storage injection (called once at module load)
 initAuth({
@@ -85,6 +87,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
     // The last payload we saw, for booting offline (finding #4). Best effort.
     void writeCachedUser(nextUser)
+    if (nextUser) void markSignedInBefore()
+    // They have a plan: what the start chat was told has done its work.
+    if (nextUser?.onboarding_completed_at) void clearStartAnswers()
   }, [queryClient])
 
   // Server rejected the token (deleted user, revoked session, expired token).

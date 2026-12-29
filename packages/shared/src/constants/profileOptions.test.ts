@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DEFAULT_SPLIT_FOCUS, FITNESS_GOAL_OPTIONS, SPLIT_FOCUS_OPTIONS, TRAINING_DAYS_OPTIONS, TRAINING_EXPERIENCE_OPTIONS, WORKOUT_DURATION_OPTIONS, durationOptionFor, labelFor } from './profileOptions';
+import { DEFAULT_SPLIT_FOCUS, FITNESS_GOAL_OPTIONS, HEARD_FROM_OPTIONS, SPLIT_FOCUS_OPTIONS, TRAINING_DAYS_OPTIONS, TRAINING_EXPERIENCE_OPTIONS, WORKOUT_DURATION_OPTIONS, durationOptionFor, labelFor } from './profileOptions';
 
 describe('profile option tables', () => {
   it('cover every enum value exactly once', () => {
@@ -10,6 +10,10 @@ describe('profile option tables', () => {
     expect(TRAINING_EXPERIENCE_OPTIONS.map(o => o.value)).toEqual(['beginner', 'intermediate', 'advanced']);
     expect(TRAINING_DAYS_OPTIONS.map(o => o.value)).toEqual([1, 2, 3, 4, 5, 6, 7]);
     expect(SPLIT_FOCUS_OPTIONS.map(o => o.value)).toEqual(['balanced', 'upper_focus', 'lower_focus']);
+    // The server's enum, verbatim (App\\Enums\\HeardFrom).
+    expect(HEARD_FROM_OPTIONS.map(o => o.value).sort()).toEqual(
+      ['app_store', 'chatgpt', 'facebook', 'friend', 'google', 'gym', 'instagram', 'other', 'tiktok', 'youtube'],
+    );
   });
 
   it('describes a Split Focus as more of something, never only', () => {

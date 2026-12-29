@@ -1,14 +1,23 @@
 import { View, Text } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { TrendingUp } from 'lucide-react-native'
-import { useFitnessMetrics, withAlpha, signPrefix } from '@fit-nation/shared'
+import { useFitnessMetrics, useProfile, withAlpha, signPrefix } from '@fit-nation/shared'
+import type { UserResource } from '@fit-nation/shared'
 import { useTheme } from '../../context/ThemeContext'
 import type { AppColors } from '../../constants/theme'
+import { EmptyState } from '../ui/EmptyState'
 import { ProgressDetailModal, InfoBlock, Pill } from './ProgressDetailModal'
 
 interface StrengthScoreModalProps {
   visible: boolean
   onClose: () => void
+  /** The way to Personal Info, for someone the score has no body weight of. */
+  onAddWeight: () => void
+}
+
+/** Body weight can be skipped in the start chat; the score cannot do without. */
+export function needsBodyWeight(user: UserResource | undefined): boolean {
+  return !!user && !user.profile?.weight
 }
 
 interface LevelColors {
@@ -33,9 +42,10 @@ function getMuscleGroupColor(name: string, colors: AppColors): string {
   return colors.primary
 }
 
-export function StrengthScoreModal({ visible, onClose }: StrengthScoreModalProps) {
+export function StrengthScoreModal({ visible, onClose, onAddWeight }: StrengthScoreModalProps) {
   const { colors } = useTheme()
   const { data: metrics } = useFitnessMetrics()
+  const { data: user } = useProfile()
 
   const strengthScore = metrics?.strength_score
   const current = strengthScore?.current ?? 0
@@ -56,6 +66,20 @@ export function StrengthScoreModal({ visible, onClose }: StrengthScoreModalProps
     .map(([name, score]) => ({ name, score: score as number }))
     .sort((a, b) => b.score - a.score)
   const maxScore = sortedMuscleGroups[0]?.score ?? 0
+
+  // Without it the server answers 0 and "beginner", which says nothing about them.
+  if (needsBodyWeight(user)) {
+    return (
+      <ProgressDetailModal visible={visible} onClose={onClose} title="Strength Score Details">
+        <EmptyState
+          icon={TrendingUp}
+          title="Add Your Body Weight"
+          description="Your Strength Score compares what you lift with what you weigh."
+          action={{ label: 'Add My Weight', onPress: onAddWeight }}
+        />
+      </ProgressDetailModal>
+    )
+  }
 
   return (
     <ProgressDetailModal visible={visible} onClose={onClose} title="Strength Score Details">
@@ -128,6 +152,7 @@ export function StrengthScoreModal({ visible, onClose }: StrengthScoreModalProps
             : ` Your score has decreased by ${Math.round(Math.abs(recentGain))} points recently.`}
           {rankingDisplay ? ` You're performing in the ${rankingDisplay.toLowerCase()} of users with similar profiles.` : ''}
           {' '}Keep up the consistent training to maintain and improve this score.
+          {user?.profile?.age == null ? ' Add your age in Personal Info to have it counted in.' : ''}
         </Text>
       </InfoBlock>
 

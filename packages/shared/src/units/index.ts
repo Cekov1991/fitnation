@@ -127,3 +127,5 @@ export function parseDecimalText(text: string): number | null {
 
 // Display formatting for these values — one implementation each (0027).
 export * from './format';
+export * from './height';
+export * from './defaultUnitSystem';

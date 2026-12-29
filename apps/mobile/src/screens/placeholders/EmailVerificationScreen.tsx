@@ -7,6 +7,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useEntitlements, Entitlement } from '../../hooks/useEntitlements'
 import { entryRoute } from '../../navigation/gate'
 import { useTheme } from '../../context/ThemeContext'
+import { DarkScene } from '../../components/start/DarkScene'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { SectionLabel } from '../../components/ui/SectionLabel'
@@ -25,10 +26,19 @@ const EMAIL_CARD = { tile: 36, icon: 18 } as const
  * emailed. The brand header, the message and the "sent to" card sit centred
  * in the free space; the two buttons and the sign-out link are pinned at the
  * bottom (mock of 2026-10-02).
+ * Dark on every phone: it stands in the middle of the start.
  * Verification is detected by polling and by the foreground refresh; the
  * primary button is only the impatient way to check now.
  */
-export function EmailVerificationScreen({ navigation }: AppScreenProps<'EmailVerification'>) {
+export function EmailVerificationScreen(props: AppScreenProps<'EmailVerification'>) {
+  return (
+    <DarkScene>
+      <EmailVerification {...props} />
+    </DarkScene>
+  )
+}
+
+function EmailVerification({ navigation }: AppScreenProps<'EmailVerification'>) {
   const { user, refreshUser, logout } = useAuth()
   const { colors } = useTheme()
 
