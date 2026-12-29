@@ -43,8 +43,13 @@ export function planRowWeight(
   return pivot?.target_weight || null;
 }
 
-/** What the set card says while there is no weight to suggest: a line each, where line breaks show. */
-export function firstWeightHelp(minReps: number, maxReps: number): string {
+/**
+ * What the set card says while there is no weight to suggest, in two lines: how
+ * to pick the first one, and once a set is logged, that it can still be changed.
+ */
+export function firstWeightHelp(minReps: number, maxReps: number, started = false): string {
   const range = minReps === maxReps ? `${minReps}` : `${minReps}–${maxReps}`;
-  return `Pick a weight you can lift ${range} times.\nNot sure? Start light.`;
+  return started
+    ? `Go for a weight you can lift ${range} times.\nToo light or too heavy? Change it.`
+    : `Pick a weight you can lift ${range} times.\nNot sure? Start light.`;
 }

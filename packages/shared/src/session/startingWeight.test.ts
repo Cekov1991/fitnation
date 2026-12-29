@@ -50,6 +50,10 @@ describe('firstWeightHelp', () => {
     expect(firstWeightHelp(8, 12)).toBe('Pick a weight you can lift 8–12 times.\nNot sure? Start light.');
     expect(firstWeightHelp(5, 5)).toBe('Pick a weight you can lift 5 times.\nNot sure? Start light.');
   });
+  it('says after the first set that the weight can be changed, in as many lines', () => {
+    expect(firstWeightHelp(8, 12, true)).toBe('Go for a weight you can lift 8–12 times.\nToo light or too heavy? Change it.');
+    expect(firstWeightHelp(8, 12, true).split('\n')).toHaveLength(firstWeightHelp(8, 12).split('\n').length);
+  });
 });
 
 /**

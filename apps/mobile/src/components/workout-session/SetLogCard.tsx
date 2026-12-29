@@ -44,6 +44,8 @@ interface SetLogCardProps {
   infoAttention?: boolean
   /** Null when there is no weight to suggest: the card then asks for one, and does not log without it. */
   defaultWeight: number | null
+  /** Nothing to go on for this exercise: the card helps with the weight, all the first time through. */
+  choosesWeight?: boolean
   defaultReps: number
   /** One tap on − / + moves the weight by this much. */
   weightStep?: number | null
@@ -73,6 +75,7 @@ export function SetLogCard({
   onOpenInfo,
   infoAttention = false,
   defaultWeight,
+  choosesWeight = false,
   defaultReps,
   weightStep,
   allowWeightLogging,
@@ -95,7 +98,6 @@ export function SetLogCard({
   const parsedReps = parseInt(reps, 10)
   const currentReps = isNaN(parsedReps) || parsedReps <= 0 ? defaultReps : parsedReps
   const step = weightStep && weightStep > 0 ? weightStep : DEFAULT_WEIGHT_STEP
-  const firstWeight = allowWeightLogging && defaultWeight == null
   const needsWeight = allowWeightLogging && currentWeight == null
 
   const bumpWeight = (dir: 1 | -1) => {
@@ -302,9 +304,10 @@ export function SetLogCard({
         </View>
       </View>
 
-      {firstWeight && (
+      {/* Also after the first set: the card keeps its height on its way to the next one. */}
+      {allowWeightLogging && choosesWeight && (
         <Text style={{ marginTop: 12, fontSize: SET_LOG_HINT.text, fontWeight: '600', color: withAlpha(colors.textButton, 0.902) }}>
-          {firstWeightHelp(goalMinReps, goalMaxReps)}
+          {firstWeightHelp(goalMinReps, goalMaxReps, defaultWeight != null)}
         </Text>
       )}
 

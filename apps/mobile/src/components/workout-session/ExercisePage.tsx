@@ -401,6 +401,7 @@ export function ExercisePage({
                 onOpenInfo={() => setInfoOpen(true)}
                 infoAttention={banner?.offer != null && !progressionChoice && logged_sets.length === 0}
                 defaultWeight={defaultWeight}
+                choosesWeight={suggestion == null && previous_sets.length === 0}
                 defaultReps={defaultReps}
                 weightStep={session_exercise.weight_step}
                 allowWeightLogging={allowWeightLogging}
