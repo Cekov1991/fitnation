@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo, useEffect, useLayoutEffect, useRef } from 'react'
+import { useState, useCallback, useMemo, useEffect, useRef } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Keyboard } from 'react-native'
 import { useReducedMotion } from 'react-native-reanimated'
@@ -239,11 +239,15 @@ export function ExercisePage({
   const landed = loggingSet != null && loggingSet !== firstPendingSetNumber
   const typedWeight = landed ? '' : logWeight
   const typedReps = landed ? '' : logReps
-  useLayoutEffect(() => {
+  useEffect(() => {
     if (!landed) return
-    setLoggingSet(null)
-    onLogWeightChange('')
-    onLogRepsChange('')
+    // A moment later: changed right here, the page would be drawn a second
+    // time before the phone shows the first, and the card would start late.
+    setTimeout(() => {
+      setLoggingSet(null)
+      onLogWeightChange('')
+      onLogRepsChange('')
+    }, 0)
   }, [landed, onLogWeightChange, onLogRepsChange])
 
   // Started with the timer button, where no set was logged and nothing in the
@@ -272,6 +276,21 @@ export function ExercisePage({
     // waiting would leave the haptic and the rest timer trailing the row the
     // user is already looking at. Undone below if the log fails.
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+    // The set card stays the same view for the next set, so it would keep the keyboard too.
+    Keyboard.dismiss()
+    // The set first and the rest right after it: that way the page is drawn
+    // once with both, and the card moves with the tap and not a moment later.
+    const logging = logSet.mutateAsync({
+      sessionId,
+      data: {
+        workout_session_exercise_id: session_exercise.id,
+        exercise_id: session_exercise.exercise_id,
+        set_number: firstPendingSetNumber,
+        weight: weightToLog ?? 0,
+        reps: repsToLog,
+        rest_seconds: session_exercise.rest_seconds ?? undefined,
+      },
+    })
     setLoggingSet(firstPendingSetNumber)
     if (session_exercise.rest_seconds && session_exercise.rest_seconds > 0) {
       const logged = { setNumber: firstPendingSetNumber, weight: weightToLog, reps: repsToLog }
@@ -279,17 +298,7 @@ export function ExercisePage({
     }
 
     try {
-      await logSet.mutateAsync({
-        sessionId,
-        data: {
-          workout_session_exercise_id: session_exercise.id,
-          exercise_id: session_exercise.exercise_id,
-          set_number: firstPendingSetNumber,
-          weight: weightToLog ?? 0,
-          reps: repsToLog,
-          rest_seconds: session_exercise.rest_seconds ?? undefined,
-        },
-      })
+      await logging
     } catch (err) {
       console.error('Log set failed:', err)
       // The row has just rolled back out of the list, so hand the typed values
@@ -342,9 +351,9 @@ export function ExercisePage({
     }
   }, [sessionId, session_exercise.id, targetSets, updateSessionExercise])
 
-  const handleOpenSetMenu = (setNumber: number) => {
+  const handleOpenSetMenu = useCallback((setNumber: number) => {
     setSetMenuSetNumber(setNumber)
-  }
+  }, [])
 
   const activeSlot =
     setMenuSetNumber != null ? slots.find(s => s.setNumber === setMenuSetNumber) : null
@@ -469,7 +478,7 @@ export function ExercisePage({
             reps={slot.reps}
             allowWeightLogging={allowWeightLogging}
             weightUnit={weightUnit}
-            onOpenMenu={() => handleOpenSetMenu(slot.setNumber)}
+            onOpenMenu={handleOpenSetMenu}
           />
         ),
       }
@@ -496,6 +505,7 @@ export function ExercisePage({
             allowWeightLogging={allowWeightLogging}
             goalMinReps={minReps}
             goalMaxReps={maxReps}
+            roomForLast={previous_sets.length > 0}
             weightBadge={weightBadge}
             previousWeight={slot.previousWeight}
             previousReps={slot.previousReps}
@@ -519,7 +529,7 @@ export function ExercisePage({
           setNumber={slot.setNumber}
           allowWeightLogging={allowWeightLogging}
           weightUnit={weightUnit}
-          onOpenMenu={() => handleOpenSetMenu(slot.setNumber)}
+          onOpenMenu={handleOpenSetMenu}
         />
       ),
     }

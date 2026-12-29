@@ -107,6 +107,13 @@ describe('ui standards', () => {
     expect(offenders(everything(), /animationType=(?:"slide"|\{['"]slide['"]\})|Easing\.bezier\(/g)).toEqual([]);
   });
 
+  it('the parts of a live workout move with glide(), which waits for a busy phone', () => {
+    // withTiming counts the time the phone needs to draw the next set, and the card then jumps most of its way.
+    const live = everything().filter((file) => /components\/workout-session\/|components\/ui\/S(?:oftList|lideUpSheet)|hooks\/useInOut/.test(file));
+    expect(live.length).toBeGreaterThan(10);
+    expect(offenders(live, /\bwithTiming\(/g)).toEqual([]);
+  });
+
   it('screens do not hand-roll a dashed "add" tile or a 24-radius card (use <Button variant="dashed"> / <Card variant="summary">)', () => {
     const dashed = /border-dashed|borderStyle:\s*'dashed'/g;
     const bigRadius = /\bborderRadius:\s*24\b|\brounded-3xl\b/g;

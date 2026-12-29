@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useSharedValue, withTiming } from 'react-native-reanimated'
+import { useSharedValue } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
 import { MOVE } from '../constants/motion'
+import { glide } from '../lib/glide'
 
 /**
  * Something that slides in when it opens and out when it closes.
@@ -29,12 +30,12 @@ export function useInOut(open: boolean, ready = true) {
   useEffect(() => {
     if (open) {
       wasOpen.current = true
-      if (ready) at.value = withTiming(1, MOVE.in)
+      if (ready) at.value = glide(1, MOVE.in)
       return
     }
     if (!wasOpen.current) return
     wasOpen.current = false
-    at.value = withTiming(0, MOVE.out, (finished) => {
+    at.value = glide(0, MOVE.out, (finished) => {
       'worklet'
       if (finished) scheduleOnRN(out)
     })

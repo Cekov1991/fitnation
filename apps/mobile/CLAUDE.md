@@ -71,7 +71,7 @@ spellings of the same caption.
 | `BUTTON` | `ui/Button.tsx` | md: py 16, text 16/700, radius 16 · sm: py 10, text 14/700, radius 12 |
 | `HEADER` | `ui/ScreenHeader.tsx` | title 24/700 `textPrimary`; back = `ArrowLeft` 22 `textSecondary` in a `bgElevated` pill; page title 30/700 `primary` |
 | `SECTION_LABEL` | `ui/SectionLabel.tsx` | 12/700, letter-spacing 1, uppercase, `textSecondary` (`tone="muted"` inside cards), mb 12 |
-| `MOVE` / `EASE` | `constants/motion.ts` | one curve; `in` 340 ms, `out` 220, `fade` 160, a whole page 380. "Reduce motion" needs no rule of its own |
+| `MOVE` | `constants/motion.ts` | one curve; `in` 420 ms, `out` 260, `fade` 180, a whole page 440. Always with `glide` (`lib/glide.ts`), never a bare `withTiming`: it waits for a phone that is busy drawing. "Reduce motion" needs no rule of its own |
 | `EXERCISE_ROW` | `exercises/ExerciseRow.tsx` | thumb 56 r12; name 14/700; meta 12; padding 8; gap 12; radius 16; row gap 12 |
 
 A screen's scroll content is `contentContainerStyle={{ paddingHorizontal: SCREEN.paddingX, paddingBottom: SCREEN.paddingBottom }}`.

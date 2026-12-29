@@ -42,16 +42,22 @@ export function readCachedSession(queryClient: QueryClient, sessionId: number): 
  * Cancel any fetch in flight (so a stale response cannot land on top of the
  * patch), snapshot the session, apply `patch` to it. The snapshot is what
  * `restoreCachedSession` puts back on error.
+ *
+ * With nothing in flight it does not wait: the patch is in the cache before
+ * the screen draws what the same tap changed, so both are drawn at once.
  */
 export async function patchCachedSession(
   queryClient: QueryClient,
   sessionId: number,
   patch: SessionPatch
 ): Promise<SessionSnapshot> {
-  await queryClient.cancelQueries({ queryKey: queryKeys.sessions.detail(sessionId) });
+  const queryKey = queryKeys.sessions.detail(sessionId);
+  // Also one that waits for the connection to come back.
+  const inFlight = queryClient.getQueryCache().findAll({ queryKey }).some(query => query.state.fetchStatus !== 'idle');
+  if (inFlight) await queryClient.cancelQueries({ queryKey });
   const previous = readCachedSession(queryClient, sessionId);
   if (previous?.exercises) {
-    queryClient.setQueryData(queryKeys.sessions.detail(sessionId), patch(previous));
+    queryClient.setQueryData(queryKey, patch(previous));
   }
   return { sessionId, previous };
 }

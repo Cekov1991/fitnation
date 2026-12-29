@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { StyleSheet, View, useWindowDimensions } from 'react-native'
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated'
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
 import { MOVE } from '../../constants/motion'
+import { glide } from '../../lib/glide'
 import { sideOf, type Side } from './sessionMoves'
 
 /**
@@ -77,7 +78,7 @@ function Layer({ id, from, to, onGone, children }: LayerProps) {
   useEffect(() => {
     if (heading.current === to) return
     heading.current = to
-    at.value = withTiming(to, MOVE.page, (finished) => {
+    at.value = glide(to, MOVE.page, (finished) => {
       'worklet'
       if (finished && to !== 0) scheduleOnRN(onGone, id)
     })
