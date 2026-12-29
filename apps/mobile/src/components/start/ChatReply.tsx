@@ -2,14 +2,14 @@ import { useLayoutEffect, useRef } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated'
 import { useTheme } from '../../context/ThemeContext'
-import { PILL } from '../ui/Pill'
+import { PILL, usePillContentColor } from '../ui/Pill'
 import type { Spot } from './AnswerPill'
-import { BrandGradient } from './BrandGradient'
 import { EASE, MOTION } from './motion'
 
 /** What the person just said, at the top right. It glides there from the answer they tapped. */
 export function ChatReply({ text, from }: { text: string; from: Spot | null }) {
   const { colors } = useTheme()
+  const content = usePillContentColor(true)
   const ref = useRef<View>(null)
   const still = useReducedMotion()
   const shown = useSharedValue(still ? 1 : 0)
@@ -44,9 +44,9 @@ export function ChatReply({ text, from }: { text: string; from: Spot | null }) {
   return (
     <Animated.View style={[styles.place, glideStyle]}>
       <View ref={ref} collapsable={false}>
-        <BrandGradient style={styles.bubble}>
-          <Text style={[styles.text, { color: colors.textButton }]}>{text}</Text>
-        </BrandGradient>
+        <View style={[styles.bubble, { backgroundColor: colors.primary }]}>
+          <Text style={[styles.text, { color: content }]}>{text}</Text>
+        </View>
       </View>
     </Animated.View>
   )

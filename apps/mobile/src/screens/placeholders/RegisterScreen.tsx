@@ -1,18 +1,20 @@
 import { useRef, useState } from 'react'
-import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import * as SecureStore from 'expo-secure-store'
-import { AlertCircle, Eye, EyeOff, Lock, Mail, User } from 'lucide-react-native'
-import { AUTH_TOKEN_KEY, authApi, profileApi, registerSchema, withAlpha, type RegisterFormData } from '@fit-nation/shared'
+import { Mail, User } from 'lucide-react-native'
+import { AUTH_TOKEN_KEY, authApi, profileApi, registerSchema, type RegisterFormData } from '@fit-nation/shared'
 import { AgreeLine } from '../../components/start/SaveStep'
 import { Say } from '../../components/start/Say'
 import { StartScene } from '../../components/start/StartScene'
 import { Button } from '../../components/ui/Button'
+import { FormError } from '../../components/ui/FormError'
 import { Input } from '../../components/ui/Input'
-import { RADIUS, SCREEN, SECTION_GAP } from '../../constants/layout'
+import { PasswordInput } from '../../components/ui/PasswordInput'
+import { SCREEN, SECTION_GAP } from '../../constants/layout'
 import { useAuth } from '../../context/AuthContext'
 import { useTheme } from '../../context/ThemeContext'
 import { identifyRevenueCatUser } from '../../lib/revenuecat'
@@ -38,7 +40,6 @@ function RegisterForm({ onSignIn }: { onSignIn: () => void }) {
   const insets = useSafeAreaInsets()
 
   const [error, setError] = useState<string | null>(null)
-  const [showPassword, setShowPassword] = useState(false)
   // Someone who signed out to correct their email has typed it before.
   const answered = useStartAnswers()
   const [firstName, setFirstName] = useState(answered?.name ?? '')
@@ -82,12 +83,7 @@ function RegisterForm({ onSignIn }: { onSignIn: () => void }) {
           <Say>Where should we *save it*?</Say>
         </View>
 
-        {error && (
-          <View style={[styles.error, { backgroundColor: withAlpha(colors.error, 0.094), borderColor: withAlpha(colors.error, 0.188) }]}>
-            <AlertCircle color={colors.error} size={18} />
-            <Text style={[styles.errorText, { color: colors.error }]}>{error}</Text>
-          </View>
-        )}
+        <FormError message={error} />
 
         <Input
           {...inputs}
@@ -132,32 +128,20 @@ function RegisterForm({ onSignIn }: { onSignIn: () => void }) {
           control={control}
           name="password"
           render={({ field: { onChange, value } }) => (
-            <Input
+            <PasswordInput
               {...inputs}
               label="Password"
               value={value}
               onChangeText={onChange}
-              secureTextEntry={!showPassword}
               autoComplete="new-password"
               placeholder="At least 8 characters"
               error={errors.password?.message}
-              leftIcon={<Lock color={colors.textMuted} size={18} />}
               returnKeyType="done"
               onSubmitEditing={handleSubmit(onSubmit)}
               inputRef={passwordRef}
               onFocusScroll={() => {
                 setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 120)
               }}
-              rightElement={
-                <TouchableOpacity
-                  onPress={() => setShowPassword((v) => !v)}
-                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                  accessibilityRole="button"
-                  accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
-                >
-                  {showPassword ? <EyeOff color={colors.textMuted} size={18} /> : <Eye color={colors.textMuted} size={18} />}
-                </TouchableOpacity>
-              }
             />
           )}
         />
@@ -194,8 +178,6 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   content: { flexGrow: 1, paddingHorizontal: SCREEN.paddingX, paddingTop: 8 },
   title: { marginBottom: SECTION_GAP },
-  error: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, marginBottom: 16, borderRadius: RADIUS.control, borderWidth: 1 },
-  errorText: { flex: 1, fontSize: 14 },
   signIn: { flexDirection: 'row', justifyContent: 'center', marginTop: SECTION_GAP },
   text: { fontSize: 14, lineHeight: 20 },
   link: { fontWeight: '600' },

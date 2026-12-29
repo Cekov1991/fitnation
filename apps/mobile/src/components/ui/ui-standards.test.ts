@@ -69,8 +69,6 @@ describe('ui standards', () => {
     const gradientOwners = new Set<string>([
       // Brand-gradient surfaces (cards, the tab strip's active pill, the timer ring), not buttons.
       'components/ui/GradientText.tsx',
-      // The start chat's reply bubble and progress line.
-      'components/start/BrandGradient.tsx',
     ]);
     expect([...offenders(everything(), nativewind), ...offenders(everything(), gradient, gradientOwners)]).toEqual([]);
   });

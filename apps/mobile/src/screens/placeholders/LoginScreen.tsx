@@ -1,19 +1,18 @@
-import { useState, useRef } from 'react'
-import { privacyPolicy, termsOfService } from '@fit-nation/legal'
-import { View, Text, ScrollView, TouchableOpacity, TextInput, Linking } from 'react-native'
-import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { useRef, useState } from 'react'
+import { Linking, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Mail, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react-native'
-import { loginSchema, type LoginFormData, withAlpha } from '@fit-nation/shared'
+import { Mail } from 'lucide-react-native'
+import { privacyPolicy, termsOfService } from '@fit-nation/legal'
+import { loginSchema, type LoginFormData } from '@fit-nation/shared'
 import { useAuth } from '../../context/AuthContext'
 import { useTheme } from '../../context/ThemeContext'
-import { Card } from '../../components/ui/Card'
-import { SCREEN, SECTION_GAP } from '../../constants/layout'
-import { Input } from '../../components/ui/Input'
+import { TYPE } from '../../constants/type'
+import { AuthPage } from '../../components/ui/AuthPage'
 import { Button } from '../../components/ui/Button'
-import { AuthLogoHeader } from '../../components/ui/AuthLogoHeader'
+import { FormError } from '../../components/ui/FormError'
+import { Input } from '../../components/ui/Input'
+import { PasswordInput } from '../../components/ui/PasswordInput'
 import { SocialAuthButtons } from '../../components/ui/SocialAuthButtons'
 import type { AuthScreenProps } from '../../navigation/types'
 
@@ -21,10 +20,9 @@ export function LoginScreen({ navigation }: AuthScreenProps<'Login'>) {
   const { login, loginWithSocial } = useAuth()
   const { colors } = useTheme()
   const [error, setError] = useState<string | null>(null)
-  const [showPassword, setShowPassword] = useState(false)
   const scrollRef = useRef<ScrollView>(null)
   const passwordRef = useRef<TextInput>(null)
-  const passwordContainerRef = useRef<import('react-native').View>(null)
+  const passwordContainerRef = useRef<View>(null)
 
   const { control, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
@@ -42,152 +40,111 @@ export function LoginScreen({ navigation }: AuthScreenProps<'Login'>) {
   }
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1" style={{ backgroundColor: colors.bgBase }}>
-      <KeyboardAvoidingView
-        className="flex-1"
-        behavior="padding"
-      >
-        <ScrollView
-          ref={scrollRef}
-          className="flex-1"
-          contentContainerStyle={{ paddingHorizontal: SCREEN.paddingX, paddingVertical: SECTION_GAP, justifyContent: 'center', flexGrow: 1, paddingBottom: 80 }}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
-          <AuthLogoHeader
-            title="Welcome Back"
-            subtitle="Sign in to Fit Nation"
+    <AuthPage title="Welcome Back" subtitle="Sign in to Fit Nation" scrollRef={scrollRef}>
+      <FormError message={error} />
+
+      <Controller
+        control={control}
+        name="email"
+        render={({ field: { onChange, value } }) => (
+          <Input
+            label="Email Address"
+            value={value}
+            onChangeText={onChange}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="email"
+            placeholder="you@example.com"
+            error={errors.email?.message}
+            leftIcon={<Mail color={colors.textMuted} size={18} />}
+            returnKeyType="next"
+            onSubmitEditing={() => passwordRef.current?.focus()}
+            blurOnSubmit={false}
           />
+        )}
+      />
 
-          {/* Form card */}
-          <Card variant="summary">
-            {error && (
-              <View
-                className="flex-row items-center gap-3 p-4 rounded-xl mb-4"
-                style={{ backgroundColor: withAlpha(colors.error, 0.094), borderWidth: 1, borderColor: withAlpha(colors.error, 0.188) }}
-              >
-                <AlertCircle color={colors.error} size={18} />
-                <Text className="text-sm flex-1" style={{ color: colors.error }}>{error}</Text>
-              </View>
-            )}
-
-            <Controller
-              control={control}
-              name="email"
-              render={({ field: { onChange, value } }) => (
-                <Input
-                  label="Email Address"
-                  value={value}
-                  onChangeText={onChange}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  autoComplete="email"
-                  placeholder="you@example.com"
-                  error={errors.email?.message}
-                  leftIcon={<Mail color={colors.textMuted} size={18} />}
-                  returnKeyType="next"
-                  onSubmitEditing={() => passwordRef.current?.focus()}
-                  blurOnSubmit={false}
-                />
-              )}
-            />
-
-            <View ref={passwordContainerRef}>
-              <Controller
-                control={control}
-                name="password"
-                render={({ field: { onChange, value } }) => (
-                  <Input
-                    label="Password"
-                    value={value}
-                    onChangeText={onChange}
-                    secureTextEntry={!showPassword}
-                    autoComplete="password"
-                    placeholder="Enter your password"
-                    error={errors.password?.message}
-                    leftIcon={<Lock color={colors.textMuted} size={18} />}
-                    returnKeyType="done"
-                    onSubmitEditing={handleSubmit(onSubmit)}
-                    inputRef={passwordRef}
-                    onFocusScroll={() => {
-                      setTimeout(() => {
-                        passwordContainerRef.current?.measureLayout(
-                          scrollRef.current as any,
-                          (_x, y) => {
-                            scrollRef.current?.scrollTo({ y: y - 16, animated: true })
-                          },
-                          () => scrollRef.current?.scrollToEnd({ animated: true }),
-                        )
-                      }, 150)
-                    }}
-                    rightElement={
-                      <TouchableOpacity onPress={() => setShowPassword(v => !v)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-                        {showPassword
-                          ? <EyeOff color={colors.textMuted} size={18} />
-                          : <Eye color={colors.textMuted} size={18} />
-                        }
-                      </TouchableOpacity>
-                    }
-                  />
-                )}
-              />
-            </View>
-
-            <View className="flex-row justify-end mb-6">
-              <Text
-                className="text-sm"
-                style={{ color: colors.primary }}
-                onPress={() => navigation.navigate('ForgotPassword')}
-              >
-                Forgot password?
-              </Text>
-            </View>
-
-            <Button
-              label="Sign in"
-              loading={isSubmitting}
-              onPress={handleSubmit(onSubmit)}
-            />
-
-            <View className="flex-row justify-center mt-6">
-              <Text style={{ color: colors.textSecondary }}>Don't have an account? </Text>
-              <Text
-                style={{ color: colors.primary, fontWeight: '600' }}
-                onPress={() => navigation.navigate('Start')}
-              >
-                Sign up
-              </Text>
-            </View>
-
-            {/* Social login */}
-            <SocialAuthButtons
-              onSuccess={async (provider, token, name) => {
-                setError(null)
-                await loginWithSocial(provider, token, name)
+      <View ref={passwordContainerRef}>
+        <Controller
+          control={control}
+          name="password"
+          render={({ field: { onChange, value } }) => (
+            <PasswordInput
+              label="Password"
+              value={value}
+              onChangeText={onChange}
+              autoComplete="password"
+              placeholder="Enter your password"
+              error={errors.password?.message}
+              returnKeyType="done"
+              onSubmitEditing={handleSubmit(onSubmit)}
+              inputRef={passwordRef}
+              onFocusScroll={() => {
+                setTimeout(() => {
+                  passwordContainerRef.current?.measureLayout(
+                    scrollRef.current as any,
+                    (_x, y) => {
+                      scrollRef.current?.scrollTo({ y: y - 16, animated: true })
+                    },
+                    () => scrollRef.current?.scrollToEnd({ animated: true }),
+                  )
+                }, 150)
               }}
-              onError={(_, message) => setError(message ?? 'Social sign in failed.')}
             />
-          </Card>
+          )}
+        />
+      </View>
 
-          <Text className="text-xs text-center mt-8" style={{ color: colors.textMuted }}>
-            By signing in, you agree to our{' '}
-            <Text
-              onPress={() => Linking.openURL(termsOfService.canonicalUrl)}
-              style={{ color: colors.primary, textDecorationLine: 'underline' }}
-            >
-              Terms of Service
-            </Text>
-            {' '}and{' '}
-            <Text
-              onPress={() => Linking.openURL(privacyPolicy.canonicalUrl)}
-              style={{ color: colors.primary, textDecorationLine: 'underline' }}
-            >
-              Privacy Policy
-            </Text>
-          </Text>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+      <Text
+        accessibilityRole="button"
+        style={[styles.text, styles.link, styles.forgot, { color: colors.primary }]}
+        onPress={() => navigation.navigate('ForgotPassword')}
+      >
+        Forgot password?
+      </Text>
+
+      <Button label="Sign in" loading={isSubmitting} onPress={handleSubmit(onSubmit)} />
+
+      <SocialAuthButtons
+        onSuccess={async (provider, token, name) => {
+          setError(null)
+          await loginWithSocial(provider, token, name)
+        }}
+        onError={(_, message) => setError(message ?? 'Social sign in failed.')}
+      />
+
+      <View style={styles.signUp}>
+        <Text style={[styles.text, { color: colors.textSecondary }]}>Don't have an account? </Text>
+        <Text
+          accessibilityRole="button"
+          style={[styles.text, styles.link, { color: colors.primary }]}
+          onPress={() => navigation.navigate('Start')}
+        >
+          Sign up
+        </Text>
+      </View>
+
+      <Text style={[styles.agree, { color: colors.textSecondary }]}>
+        By signing in, you agree to our{' '}
+        <Text accessibilityRole="link" onPress={() => Linking.openURL(termsOfService.canonicalUrl)} style={[styles.under, { color: colors.primary }]}>
+          Terms of Service
+        </Text>
+        {' '}and{' '}
+        <Text accessibilityRole="link" onPress={() => Linking.openURL(privacyPolicy.canonicalUrl)} style={[styles.under, { color: colors.primary }]}>
+          Privacy Policy
+        </Text>
+      </Text>
+    </AuthPage>
   )
 }
+
+const styles = StyleSheet.create({
+  text: TYPE.second,
+  link: { fontWeight: '600' },
+  // As high as a finger needs.
+  forgot: { alignSelf: 'flex-end', paddingVertical: 12, marginTop: -14, marginBottom: 8 },
+  signUp: { flexDirection: 'row', justifyContent: 'center', marginTop: 24 },
+  agree: { fontSize: 13, lineHeight: 18, textAlign: 'center', marginTop: 'auto', paddingTop: 32 },
+  under: { textDecorationLine: 'underline' },
+})

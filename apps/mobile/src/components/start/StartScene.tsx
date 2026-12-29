@@ -5,7 +5,6 @@ import { ChevronLeft } from 'lucide-react-native'
 import { SCREEN, RADIUS } from '../../constants/layout'
 import { useTheme } from '../../context/ThemeContext'
 import { Page } from '../ui/Page'
-import { BrandGradient } from './BrandGradient'
 import { EASE, MOTION } from './motion'
 import { START } from './tokens'
 
@@ -50,9 +49,7 @@ function TopBar({ progress, onBack }: { progress: number; onBack?: () => void })
         <ChevronLeft size={24} color={colors.textPrimary} strokeWidth={2.5} />
       </TouchableOpacity>
       <View style={[styles.track, { backgroundColor: colors.border }]}>
-        <Animated.View style={[styles.fill, fill]}>
-          <BrandGradient style={styles.fill} />
-        </Animated.View>
+        <Animated.View style={[styles.fill, { backgroundColor: colors.primary }, fill]} />
       </View>
     </View>
   )

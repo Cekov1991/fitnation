@@ -1,9 +1,12 @@
-import { useState } from 'react'
-import { View, Text, TouchableOpacity, ActivityIndicator, Platform } from 'react-native'
+import { useState, type ReactNode } from 'react'
+import { Platform, StyleSheet, Text, View } from 'react-native'
 import { GoogleSignin, statusCodes } from '@react-native-google-signin/google-signin'
 import * as AppleAuthentication from 'expo-apple-authentication'
 import Svg, { Path } from 'react-native-svg'
+import { STACK_GAP } from '../../constants/layout'
+import { TYPE } from '../../constants/type'
 import { useTheme } from '../../context/ThemeContext'
+import { Button } from './Button'
 
 type Provider = 'google' | 'apple'
 
@@ -92,61 +95,27 @@ export function SocialAuthButtons({
 }: SocialAuthButtonsProps) {
   const { colors } = useTheme()
   const { loading, signInWith } = useSocialSignIn({ onSuccess, onError })
+  const one = (provider: Provider, label: string, icon: ReactNode) => (
+    <Button
+      variant="secondary"
+      label={label}
+      icon={icon}
+      loading={loading === provider}
+      disabled={loading !== null}
+      onPress={() => void signInWith(provider)}
+    />
+  )
 
   return (
-    <View style={{ marginTop: 24 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-        <View style={{ flex: 1, height: 1, backgroundColor: colors.bgElevated }} />
-        <Text style={{ fontSize: 12, color: colors.textMuted }}>{dividerLabel}</Text>
-        <View style={{ flex: 1, height: 1, backgroundColor: colors.bgElevated }} />
-      </View>
-
-      <TouchableOpacity
-        onPress={() => signInWith('google')}
-        disabled={loading !== null}
-        style={{
-          width: '100%',
-          height: 52,
-          borderRadius: 14,
-          backgroundColor: colors.bgBase,
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 10,
-          marginBottom: 12,
-        }}
-      >
-        {loading === 'google' ? (
-          <ActivityIndicator size="small" color={colors.textPrimary} />
-        ) : (
-          <GoogleMark />
-        )}
-        <Text style={{ fontSize: 15, fontWeight: '600', color: colors.textPrimary }}>Google</Text>
-      </TouchableOpacity>
-
-      {Platform.OS === 'ios' && (
-        <TouchableOpacity
-          onPress={() => signInWith('apple')}
-          disabled={loading !== null}
-          style={{
-            width: '100%',
-            height: 52,
-            borderRadius: 14,
-            backgroundColor: colors.bgBase,
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 10,
-          }}
-        >
-          {loading === 'apple' ? (
-            <ActivityIndicator size="small" color={colors.textPrimary} />
-          ) : (
-            <AppleMark />
-          )}
-          <Text style={{ fontSize: 15, fontWeight: '600', color: colors.textPrimary }}>Apple</Text>
-        </TouchableOpacity>
-      )}
+    <View style={styles.list}>
+      <Text style={[styles.divider, { color: colors.textSecondary }]}>{dividerLabel}</Text>
+      {one('google', 'Google', <GoogleMark />)}
+      {Platform.OS === 'ios' && one('apple', 'Apple', <AppleMark />)}
     </View>
   )
 }
+
+const styles = StyleSheet.create({
+  list: { gap: STACK_GAP, marginTop: 20 },
+  divider: { ...TYPE.second, textAlign: 'center' },
+})
