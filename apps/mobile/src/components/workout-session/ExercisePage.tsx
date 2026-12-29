@@ -66,6 +66,8 @@ const placeOfSet = (setNumber: number) => `set-${setNumber}`
 interface ExercisePageProps {
   exerciseDetail: SessionExerciseDetail
   sessionId: number
+  /** False while it is only drawn ahead: it does nothing by itself then. */
+  active: boolean
   /** Draft set input, owned by the screen so it survives an exercise switch. */
   logWeight: string
   logReps: string
@@ -92,6 +94,7 @@ interface ExercisePageProps {
 export function ExercisePage({
   exerciseDetail,
   sessionId,
+  active,
   logWeight,
   logReps,
   onLogWeightChange,
@@ -180,7 +183,7 @@ export function ExercisePage({
     (!session_exercise.min_target_reps && !session_exercise.max_target_reps)
 
   useEffect(() => {
-    if (!hasMissingTargets) return
+    if (!active || !hasMissingTargets) return
     if (autoFixedSessionExerciseIds.has(session_exercise.id)) return
     autoFixedSessionExerciseIds.add(session_exercise.id)
     updateSessionExercise.mutate({
@@ -193,7 +196,7 @@ export function ExercisePage({
       },
     })
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasMissingTargets, session_exercise.id])
+  }, [active, hasMissingTargets, session_exercise.id])
 
   // The rest timer lies over the bottom of the page. What the user needs next,
   // the open set or the way on once there is none, must not end up under it:

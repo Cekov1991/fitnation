@@ -101,9 +101,22 @@ export const ExerciseNavTabs = memo(function ExerciseNavTabs({
   }, [currentIndex, exercises.length, width])
 
   const at = useSharedValue(currentIndex)
+  // Where the ring is going. It leaves with the tap; the page needs a moment to be drawn.
+  const aim = useRef(currentIndex)
   useEffect(() => {
+    if (aim.current === currentIndex) return
+    aim.current = currentIndex
     at.value = glide(currentIndex, MOVE.in)
   }, [currentIndex, at])
+  const select = useCallback(
+    (index: number) => {
+      if (index === aim.current) return
+      aim.current = index
+      at.value = glide(index, MOVE.in)
+      onSelect(index)
+    },
+    [at, onSelect]
+  )
   const ring = useAnimatedStyle(() => ({ transform: [{ translateX: at.value * STEP }] }))
 
   const add = useCallback(() => onAddExercise(), [onAddExercise])
@@ -125,7 +138,7 @@ export const ExerciseNavTabs = memo(function ExerciseNavTabs({
           detail={detail}
           index={index}
           isActive={index === currentIndex}
-          onSelect={onSelect}
+          onSelect={select}
           onOpenMenu={onOpenMenu}
         />
       ))}

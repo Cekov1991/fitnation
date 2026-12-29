@@ -23,7 +23,7 @@ describe('every way into a swap names what it replaces', () => {
   it('during a workout, the button beside Add Set is the menu\'s own swap, until the first set', () => {
     const page = readFileSync(join(SCREENS, '..', '..', 'components', 'workout-session', 'ExercisePage.tsx'), 'utf8')
     expect(page).toMatch(/\{logged_sets\.length === 0 && \(\s*<Button\s+variant="plain"\s+label="Swap Exercise"/)
-    expect(read('WorkoutSessionScreen.tsx')).toMatch(/onSwap=\{\(\) => handleSwap\(currentExercise\)\}/)
+    expect(read('WorkoutSessionScreen.tsx')).toMatch(/onSwap=\{\(\) => handleSwap\(detail\)\}/)
     expect(read('WorkoutSessionScreen.tsx')).toMatch(/onSwap=\{\(\) => runOnMenuExercise\(handleSwap\)\}/)
   })
 

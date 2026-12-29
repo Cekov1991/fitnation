@@ -17,12 +17,13 @@ import {
 import { useTheme } from '../../context/ThemeContext'
 import { ExercisePage } from '../../components/workout-session/ExercisePage'
 import { ExerciseNavTabs } from '../../components/workout-session/ExerciseNavTabs'
-import { PageSlide } from '../../components/workout-session/PageSlide'
+import { PageOutline } from '../../components/workout-session/PageOutline'
+import { PageSlide, type Page } from '../../components/workout-session/PageSlide'
 import { SessionClock } from '../../components/workout-session/SessionClock'
 import { SessionDock, sessionDockHeight } from '../../components/workout-session/SessionDock'
 import { RestTimer } from '../../components/workout-session/RestTimer'
 import { nextExerciseName } from '../../components/workout-session/afterRest'
-import { landingIndex } from '../../components/workout-session/sessionMoves'
+import { aheadOf, landingIndex } from '../../components/workout-session/sessionMoves'
 import { ExerciseTitle, WorkoutHead, WorkoutPhoto } from '../../components/workout-session/WorkoutTop'
 import { WORKOUT_TOP, topSizes } from '../../components/workout-session/topSizes'
 import { SkeletonBox } from '../../components/ui/SkeletonBox'
@@ -48,6 +49,8 @@ interface SetDraft {
 }
 
 const EMPTY_DRAFT: SetDraft = { weight: '', reps: '' }
+
+const draftKeyOf = ({ session_exercise: row }: SessionExerciseDetail) => `${row.id}:${row.exercise_id}`
 
 export function WorkoutSessionScreen({ route, navigation }: Props) {
   useKeepAwake()
@@ -186,10 +189,7 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
 
   const currentExercise: SessionExerciseDetail | undefined =
     exerciseCount > 0 ? exercises[safeIndex] : undefined
-  const draftKey =
-    currentExercise != null
-      ? `${currentExercise.session_exercise.id}:${currentExercise.session_exercise.exercise_id}`
-      : null
+  const draftKey = currentExercise != null ? draftKeyOf(currentExercise) : null
 
   const goToPage = useCallback((idx: number) => {
     setCurrentIndex(idx)
@@ -228,8 +228,6 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
     cancelRestAlert()
   }, [])
 
-  const draft = (draftKey != null && drafts[draftKey]) || EMPTY_DRAFT
-
   const handleLogWeightChange = useCallback(
     (value: string) => {
       if (draftKey == null) return
@@ -256,12 +254,16 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
   // arrow. Wrapping back to an earlier incomplete exercise would contradict
   // that, and would trap the user on any exercise that can never read complete
   // (null/0 target_sets, or a log orphaned above target — specs 0005 / 0007).
-  const nextIndex = useMemo<number | null>(() => {
-    for (let i = safeIndex + 1; i < exerciseCount; i++) {
-      if (!isExerciseComplete(exercises[i])) return i
-    }
-    return safeIndex + 1 < exerciseCount ? safeIndex + 1 : null
-  }, [exercises, safeIndex, exerciseCount])
+  const nextFrom = useCallback(
+    (from: number): number | null => {
+      for (let i = from + 1; i < exerciseCount; i++) {
+        if (!isExerciseComplete(exercises[i])) return i
+      }
+      return from + 1 < exerciseCount ? from + 1 : null
+    },
+    [exercises, exerciseCount]
+  )
+  const nextIndex = useMemo(() => nextFrom(safeIndex), [nextFrom, safeIndex])
 
   const handleNext = useCallback(() => {
     if (nextIndex != null) setCurrentIndex(nextIndex)
@@ -435,6 +437,39 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
   })
   const pageHeight = screenHeight === 0 ? 0 : screenHeight - topInset - top.head - top.strip
 
+  // The open exercise, and the ones drawn before they are opened. Those get
+  // everything anew when they are, so what they are handed here only has to look right.
+  const pageOf = (detail: SessionExerciseDetail, index: number): Page => {
+    const key = draftKeyOf(detail)
+    const draft = drafts[key] ?? EMPTY_DRAFT
+    return {
+      key,
+      rowId: detail.session_exercise.id,
+      index,
+      node: (
+        <ExercisePage
+          exerciseDetail={detail}
+          sessionId={numericSessionId}
+          active={index === safeIndex}
+          logWeight={draft.weight}
+          logReps={draft.reps}
+          onLogWeightChange={handleLogWeightChange}
+          onLogRepsChange={handleLogRepsChange}
+          isRestRunning={isRestRunning}
+          onStartRest={handleStartRest}
+          onNext={nextFrom(index) != null ? handleNext : undefined}
+          onSwap={() => handleSwap(detail)}
+          onOpenHistory={() => handleView(detail, 'performance')}
+          onOpenHowTo={() => handleView(detail, 'guidance')}
+          pageHeight={pageHeight}
+          covered={covered}
+          room={room}
+        />
+      ),
+    }
+  }
+  const ahead = aheadOf(exerciseCount, safeIndex, nextIndex)
+
   return (
     <View style={[styles.fill, { backgroundColor: colors.bgBase }]} onLayout={(e) => setScreenHeight(e.nativeEvent.layout.height)}>
       {currentExercise && <WorkoutPhoto image={image} sizes={top} />}
@@ -502,24 +537,15 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
             it stands. */}
         <KeyboardAvoidingView behavior="padding" style={styles.fill}>
           {currentExercise && draftKey ? (
-            <PageSlide page={draftKey} rowId={currentExercise.session_exercise.id} index={safeIndex}>
-              <ExercisePage
-                exerciseDetail={currentExercise}
-                sessionId={numericSessionId}
-                logWeight={draft.weight}
-                logReps={draft.reps}
-                onLogWeightChange={handleLogWeightChange}
-                onLogRepsChange={handleLogRepsChange}
-                isRestRunning={isRestRunning}
-                onStartRest={handleStartRest}
-                onNext={nextIndex != null ? handleNext : undefined}
-                onSwap={() => handleSwap(currentExercise)}
-                onOpenHistory={() => handleView(currentExercise, 'performance')}
-                onOpenHowTo={() => handleView(currentExercise, 'guidance')}
-                pageHeight={pageHeight}
-                covered={covered}
-                room={room}
-              />
+            <PageSlide
+              page={draftKey}
+              rowId={currentExercise.session_exercise.id}
+              index={safeIndex}
+              ahead={() => ahead.map((i) => pageOf(exercises[i], i))}
+              outline={<PageOutline />}
+              aheadKey={ahead.map((i) => draftKeyOf(exercises[i])).join()}
+            >
+              {pageOf(currentExercise, safeIndex).node}
             </PageSlide>
           ) : (
             <EmptyState
