@@ -31,6 +31,7 @@ import { SetLogCard } from './SetLogCard'
 import { SetEditCard } from './SetEditCard'
 import { progressionCopy } from './progressionCopy'
 import { weightBadgeFor } from './setLogHints'
+import { labelAfter, setLabel } from './afterRest'
 import { scrollToShow } from './sessionMoves'
 import { ExerciseInfoSheet } from './ExerciseInfoSheet'
 import { SetOptionsMenu } from './SetOptionsMenu'
@@ -69,7 +70,8 @@ interface ExercisePageProps {
   onLogRepsChange: (v: string) => void
   /** The rest timer lives outside this page so it outlives an exercise switch. */
   isRestRunning: boolean
-  onStartRest: (seconds: number) => void
+  /** `nextSet`: the set after the rest, for the phone's alert. Null once this exercise is done. */
+  onStartRest: (seconds: number, nextSet: string | null) => void
   onNext?: () => void
   /** Height of the page, also while the keyboard makes it shorter. */
   pageHeight: number
@@ -254,14 +256,14 @@ export function ExercisePage({
   // The next card glides in under the finger: a second tap this soon would log it too.
   const loggedAtRef = useRef(0)
 
+  // What the open card stands for: the typed numbers, else the suggested ones.
+  const openReps = parseInt(logReps || '', 10)
+  const repsToLog = isNaN(openReps) || openReps <= 0 ? defaultReps : openReps
+  const weightToLog = allowWeightLogging ? parseFloat(logWeight || '') || defaultWeight : 0
+
   const handleLog = useCallback(async () => {
     if (firstPendingSetNumber == null) return
     if (Date.now() - loggedAtRef.current < DEAF_MS) return
-    const reps = parseInt(logReps || '', 10)
-    const weight = allowWeightLogging
-      ? parseFloat(logWeight || '') || defaultWeight
-      : 0
-    const repsToLog = isNaN(reps) || reps <= 0 ? defaultReps : reps
     if (repsToLog <= 0) return
     loggedAtRef.current = Date.now()
 
@@ -272,7 +274,8 @@ export function ExercisePage({
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
     setLoggingSet(firstPendingSetNumber)
     if (session_exercise.rest_seconds && session_exercise.rest_seconds > 0) {
-      onStartRest(session_exercise.rest_seconds)
+      const logged = { setNumber: firstPendingSetNumber, weight: weightToLog, reps: repsToLog }
+      onStartRest(session_exercise.rest_seconds, labelAfter(exerciseDetail, logged, weightUnit))
     }
 
     try {
@@ -282,7 +285,7 @@ export function ExercisePage({
           workout_session_exercise_id: session_exercise.id,
           exercise_id: session_exercise.exercise_id,
           set_number: firstPendingSetNumber,
-          weight: weight ?? 0,
+          weight: weightToLog ?? 0,
           reps: repsToLog,
           rest_seconds: session_exercise.rest_seconds ?? undefined,
         },
@@ -300,12 +303,13 @@ export function ExercisePage({
     firstPendingSetNumber,
     logReps,
     logWeight,
-    allowWeightLogging,
-    defaultWeight,
-    defaultReps,
+    repsToLog,
+    weightToLog,
     logSet,
     sessionId,
+    exerciseDetail,
     session_exercise,
+    weightUnit,
     onLogWeightChange,
     onLogRepsChange,
     onStartRest,
@@ -315,7 +319,13 @@ export function ExercisePage({
     if (session_exercise.rest_seconds && session_exercise.rest_seconds > 0) {
       // The timer comes up at the bottom, where an open keyboard would hide it.
       Keyboard.dismiss()
-      onStartRest(session_exercise.rest_seconds)
+      // No set was logged: the open one is what comes after the rest.
+      onStartRest(
+        session_exercise.rest_seconds,
+        firstPendingSetNumber == null
+          ? null
+          : setLabel({ setNumber: firstPendingSetNumber, weight: weightToLog, reps: repsToLog }, slots.length, weightUnit)
+      )
     }
   }
 

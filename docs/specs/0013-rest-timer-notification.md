@@ -56,7 +56,7 @@ before the module existed.
 | # | Decision |
 |---|---|
 | R1 | The alert is scheduled/started at **rest start**, adjusted on ±15 s, cancelled on skip, finish, session end, and when the timer completes in the foreground. Not "only when the app backgrounds" — there is no reliable lock-screen signal, and start-then-cancel has no race. |
-| R2 | Copy: title **Rest over**, body **Back to {exercise name}**. Default sound + vibration. No iOS time-sensitive interruption level (needs an entitlement; not worth it). |
+| R2 | Copy: title **Rest over**, body **Next: {what comes after the rest}**: the next set with its numbers ("10 reps × 40 kg, set 3 of 4"), and after an exercise's last set the next exercise's name (changed in Dec 2026; it was "Back to {exercise name}"). Default sound + vibration. No iOS time-sensitive interruption level (needs an entitlement; not worth it). |
 | R3 | If notification permission is `undetermined` when a rest first starts, ask then — a contextual moment. Denied → the in-app timer works as today, no nagging. `denied` is never re-asked. |
 | R4 | Rest-timer alerts are **independent of the server's Push Switch** (`push_enabled`). They are not push. |
 | R5 | Android channels: this spec creates **`rest-timer`** (high importance, sound, vibration) and, so the server can start addressing them, **`reminders`** and **`progress`** (default importance) alongside the existing `default`. Channel ids are the contract with the back-end; the server sends `channelId` and Android drops a notification whose channel does not exist. |
@@ -80,9 +80,10 @@ before the module existed.
 | Alert fires while session screen visible | suppressed (R9) | suppressed (R9); ongoing notification already gone because the JS timer completed first |
 | Alert tapped | opens the app; no navigation change — the session screen is already the top of the stack | same |
 
-Copy per R2; the exercise name is `currentExercise.session_exercise.exercise.name`
-(`WorkoutSessionScreen.tsx:170`) at rest start. If a rest starts with no current
-exercise (should not happen), body falls back to **Back to your workout**.
+Copy per R2, worded in `components/workout-session/afterRest.ts` at rest start,
+from the same read model the set card opens with. After the last set of the
+workout nothing comes next, and the body falls back to **Back to your workout**.
+On Android the same line stands under "Resting" while the countdown runs.
 
 ## Launch check
 
@@ -129,7 +130,7 @@ the same helper.
 ### `src/lib/restTimerAlert.ts` — the one caller-facing API
 
 ```ts
-export async function startRestAlert(input: { seconds: number; exerciseName: string | null }): Promise<void>
+export async function startRestAlert(input: { seconds: number; next: string | null }): Promise<void>
 export async function adjustRestAlert(seconds: number): Promise<void>   // new remaining seconds from now
 export async function cancelRestAlert(): Promise<void>
 ```
@@ -225,7 +226,7 @@ generated projects.
 
 ### Wiring in `WorkoutSessionScreen.tsx`
 
-- `handleStartRest(seconds)` (`:180`) → also `startRestAlert({ seconds, exerciseName })`.
+- `handleStartRest(seconds, nextSet)` (`:180`) → also `startRestAlert({ seconds, next })`.
 - `handleRestFinished` (`:186`) → also `cancelRestAlert()`. It already serves both `onComplete` and `onSkip`.
 - The finish / cancel / leave paths that set `isCleanExitRef` (`:302`, `:323`) → `cancelRestAlert()` before navigating.
 - `RestTimer` gains an optional `onAdjust?: (remaining: number) => void`, called from `addTime`/`subTime` with the new remaining seconds; the screen passes `adjustRestAlert`.
@@ -247,7 +248,7 @@ generated projects.
 `Platform`, and the native module).
 
 - `restTimerAlert`: start schedules once with the right content
-  (`kind: 'rest-timer'`, channel, title/body from the exercise name, fallback
+  (`kind: 'rest-timer'`, channel, title/body from what comes next, fallback
   body when the name is null); adjust cancels the previous id and reschedules;
   cancel with nothing scheduled is a no-op; on Android start also calls
   `RestTimer.start` and cancel also calls `RestTimer.stop`; on iOS the native

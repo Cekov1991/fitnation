@@ -118,9 +118,9 @@ Start a workout, log a set, tap the stopwatch button to start a rest. Then:
 
 | Do this | You should see |
 |---|---|
-| Pull down the notification shade | A "Resting" notification with the exercise name and a countdown that ticks by itself. Log line `armed: endAt=…`. |
+| Pull down the notification shade | A "Resting" notification with the next set ("Next: 10 reps × 40 kg, set 3 of 4") and a countdown that ticks by itself. Log line `armed: endAt=…`. |
 | Tap **+15s** or **-15s** in the app | The countdown in the shade jumps by 15 s. A new `armed:` log line. |
-| Press Home, wait for zero | One "Rest over / Back to <exercise>" notification with sound. Log lines `rest over: … appVisible=false` then `alert posted`. |
+| Press Home, wait for zero | One "Rest over / Next: <the next set>" notification with sound. Log lines `rest over: … appVisible=false` then `alert posted`. |
 | Start a rest, press the power button to lock, wait for zero | Same alert on the lock screen. (Set a screen lock first if the emulator has none: `adb shell locksettings set-disabled false`.) |
 | Start a rest, tap the **X** (skip) | "Resting" disappears. No alert. Log `stop requested`, `destroyed`. |
 | Start a rest and stay in the app until zero | Phone vibrates from the app. **No** OS notification. Log `rest over: … appVisible=true`. |

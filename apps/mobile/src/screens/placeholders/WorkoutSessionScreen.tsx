@@ -28,6 +28,7 @@ import { PageSlide } from '../../components/workout-session/PageSlide'
 import { SessionClock } from '../../components/workout-session/SessionClock'
 import { SESSION_DOCK, SessionDock, sessionDockHeight } from '../../components/workout-session/SessionDock'
 import { RestTimer } from '../../components/workout-session/RestTimer'
+import { nextExerciseName } from '../../components/workout-session/afterRest'
 import { landingIndex } from '../../components/workout-session/sessionMoves'
 import { SkeletonBox } from '../../components/ui/SkeletonBox'
 import { ErrorState } from '../../components/ui/ErrorState'
@@ -193,15 +194,15 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
   }, [])
 
   // Read through a ref so handleStartRest keeps a stable identity for ExercisePage.
-  const currentExerciseNameRef = useRef<string | null>(null)
-  currentExerciseNameRef.current = currentExercise?.session_exercise.exercise?.name ?? null
+  const nextExerciseNameRef = useRef<string | null>(null)
+  nextExerciseNameRef.current = nextExerciseName(exercises, safeIndex)
 
   // 0013 R1: the OS-side alert is scheduled at rest start and cancelled on
   // every way a rest ends, so the phone interrupts the user even when locked.
-  const handleStartRest = useCallback((seconds: number) => {
+  const handleStartRest = useCallback((seconds: number, nextSet: string | null) => {
     setRestSeconds(seconds)
     setRestRunId(id => id + 1)
-    startRestAlert({ seconds, exerciseName: currentExerciseNameRef.current })
+    startRestAlert({ seconds, next: nextSet ?? nextExerciseNameRef.current })
   }, [])
 
   // Skip: the user is looking at the screen, so the OS alert is unwanted.

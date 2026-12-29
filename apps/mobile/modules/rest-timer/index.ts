@@ -11,8 +11,9 @@ import { Platform } from 'react-native'
 import { requireOptionalNativeModule } from 'expo'
 
 export interface RestTimerService {
-  // Start (or restart) the service. `label` is the exercise name for the
-  // ongoing notification and the alert body; empty means "no exercise".
+  // Start (or restart) the service. `label` is what comes after the rest
+  // ("10 reps × 40 kg, set 3 of 4"), shown while resting and in the alert, both
+  // after "Next: "; empty means there is nothing to name.
   start(endAtMillis: number, label: string): void
   // Move the end: re-posts the countdown and re-arms the alert.
   update(endAtMillis: number, label: string): void
