@@ -1,9 +1,9 @@
-import { Modal, View, Text, Pressable, ScrollView, TouchableOpacity, StyleSheet, useWindowDimensions } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, useWindowDimensions } from 'react-native'
 import { X } from 'lucide-react-native'
 import type { BestSetResource, SetLogResource, WeightUnit } from '@fit-nation/shared'
 import { useTheme } from '../../context/ThemeContext'
 import { RADIUS } from '../../constants/layout'
+import { SlideUpSheet } from '../ui/SlideUpSheet'
 import { ProgressionBanner } from './ProgressionBanner'
 import { BestSetCard } from './BestSetCard'
 import { LastSessionCard } from './LastSessionCard'
@@ -59,91 +59,71 @@ export function ExerciseInfoSheet({
   const { height } = useWindowDimensions()
 
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="fade"
-      onRequestClose={onClose}
-      statusBarTranslucent
-    >
-      <Pressable style={[styles.backdrop, { backgroundColor: colors.scrim }]} onPress={onClose}>
-        <SafeAreaView edges={['bottom']}>
-          <Pressable onPress={() => {}} style={styles.container}>
-            <View
-              style={[
-                styles.card,
-                {
-                  backgroundColor: colors.bgSurface,
-                  borderColor: colors.border,
-                  maxHeight: Math.round(height * INFO_SHEET.maxHeightPct),
-                },
-              ]}
-            >
-              <View style={styles.headerRow}>
-                <View style={styles.headerText}>
-                  <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={2}>
-                    {exerciseName}
-                  </Text>
-                  <Text style={[styles.meta, { color: colors.textSecondary }]}>{metaLine}</Text>
-                </View>
-                <TouchableOpacity
-                  onPress={onClose}
-                  activeOpacity={0.7}
-                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                  style={[styles.closeBtn, { backgroundColor: colors.bgElevated }]}
-                >
-                  <X size={16} color={colors.textSecondary} />
-                </TouchableOpacity>
-              </View>
+    <SlideUpSheet visible={visible} onClose={onClose}>
+      <View
+        style={[
+          styles.card,
+          {
+            backgroundColor: colors.bgSurface,
+            borderColor: colors.border,
+            maxHeight: Math.round(height * INFO_SHEET.maxHeightPct),
+          },
+        ]}
+      >
+        <View style={styles.headerRow}>
+          <View style={styles.headerText}>
+            <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={2}>
+              {exerciseName}
+            </Text>
+            <Text style={[styles.meta, { color: colors.textSecondary }]}>{metaLine}</Text>
+          </View>
+          <TouchableOpacity
+            onPress={onClose}
+            activeOpacity={0.7}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            style={[styles.closeBtn, { backgroundColor: colors.bgElevated }]}
+          >
+            <X size={16} color={colors.textSecondary} />
+          </TouchableOpacity>
+        </View>
 
-              <ScrollView
-                style={{ flexGrow: 0 }}
-                contentContainerStyle={styles.content}
-                showsVerticalScrollIndicator={false}
-              >
-                {banner && (
-                  <ProgressionBanner
-                    copy={banner}
-                    weightUnit={weightUnit}
-                    onUseWeight={onUseWeight}
-                    onKeep={onKeep}
-                  />
-                )}
-                {best && <BestSetCard best={best} weighted={weighted} weightUnit={weightUnit} />}
-                {previousSets.length > 0 && (
-                  <LastSessionCard
-                    sets={previousSets}
-                    weighted={weighted}
-                    weightUnit={weightUnit}
-                    minReps={minReps}
-                    maxReps={maxReps}
-                    progressionMode={progressionMode}
-                    totalRepsTarget={totalRepsTarget}
-                  />
-                )}
-                {!banner && !best && previousSets.length === 0 && (
-                  <Text style={[styles.meta, { color: colors.textSecondary }]}>
-                    History will show up here after the first session with this exercise.
-                  </Text>
-                )}
-              </ScrollView>
-            </View>
-          </Pressable>
-        </SafeAreaView>
-      </Pressable>
-    </Modal>
+        <ScrollView
+          style={{ flexGrow: 0 }}
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
+        >
+          {banner && (
+            <ProgressionBanner
+              copy={banner}
+              weightUnit={weightUnit}
+              onUseWeight={onUseWeight}
+              onKeep={onKeep}
+            />
+          )}
+          {best && <BestSetCard best={best} weighted={weighted} weightUnit={weightUnit} />}
+          {previousSets.length > 0 && (
+            <LastSessionCard
+              sets={previousSets}
+              weighted={weighted}
+              weightUnit={weightUnit}
+              minReps={minReps}
+              maxReps={maxReps}
+              progressionMode={progressionMode}
+              totalRepsTarget={totalRepsTarget}
+            />
+          )}
+          {!banner && !best && previousSets.length === 0 && (
+            <Text style={[styles.meta, { color: colors.textSecondary }]}>
+              History will show up here after the first session with this exercise.
+            </Text>
+          )}
+        </ScrollView>
+      </View>
+    </SlideUpSheet>
   )
 }
 
 const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    justifyContent: 'flex-end',
-  },
-  container: {
-    paddingHorizontal: 12,
-    paddingBottom: 8,
-  },
   card: {
     borderRadius: RADIUS.card,
     borderWidth: 1,

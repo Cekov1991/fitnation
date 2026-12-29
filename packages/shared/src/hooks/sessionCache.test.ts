@@ -49,12 +49,29 @@ const seeded = () => {
 describe('patchCachedSession', () => {
   it('cancels the in-flight fetch, snapshots, then applies the patch', async () => {
     const queryClient = seeded();
+    // A refetch that answers late, with the session as the server still knows it.
+    let answer = (_: CachedSession) => {};
+    const refetch = queryClient.fetchQuery({
+      queryKey: ['sessions', 10],
+      queryFn: () => new Promise<CachedSession>(resolve => { answer = resolve; }),
+    });
+    refetch.catch(() => {});
     const cancel = vi.spyOn(queryClient, 'cancelQueries');
 
     const snapshot = await patchCachedSession(queryClient, 10, removeSessionExercise(101));
 
     expect(cancel).toHaveBeenCalledWith({ queryKey: ['sessions', 10] });
     expect(snapshot.previous).toEqual(session());
+    expect(readCachedSession(queryClient, 10)!.exercises).toHaveLength(1);
+
+    answer(session());
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(readCachedSession(queryClient, 10)!.exercises).toHaveLength(1);
+  });
+
+  it('does not wait when nothing is in flight, so the patch is there within the tap', () => {
+    const queryClient = seeded();
+    void patchCachedSession(queryClient, 10, removeSessionExercise(101));
     expect(readCachedSession(queryClient, 10)!.exercises).toHaveLength(1);
   });
 

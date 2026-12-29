@@ -33,7 +33,8 @@ import {
 // a start supersedes the previous one.
 let scheduledId: string | null = null
 let endAt = 0
-let exerciseLabel: string | null = null
+// What comes after the rest (`afterRest.ts`), in both mechanisms' text.
+let next: string | null = null
 // True while the service has been told about the current rest, so an adjust
 // still reaches it when no local notification is scheduled.
 let serviceArmed = false
@@ -76,7 +77,8 @@ async function scheduleLocal(gen: number): Promise<void> {
   const id = await Notifications.scheduleNotificationAsync({
     content: {
       title: 'Rest over',
-      body: `Back to ${exerciseLabel ?? 'your workout'}`,
+      // Worded once more in RestTimerService.kt, for the Android service.
+      body: next ? `Next: ${next}` : 'Back to your workout',
       sound: 'default',
       data: { kind: REST_TIMER_KIND },
     },
@@ -97,8 +99,8 @@ async function armCurrent(gen: number, mode: 'start' | 'update'): Promise<void> 
   if (gen !== generation || endAt <= Date.now()) return
   if (service) {
     try {
-      if (mode === 'start') service.start(endAt, exerciseLabel ?? '')
-      else service.update(endAt, exerciseLabel ?? '')
+      if (mode === 'start') service.start(endAt, next ?? '')
+      else service.update(endAt, next ?? '')
       serviceArmed = true
       return
     } catch (e) {
@@ -111,10 +113,10 @@ async function armCurrent(gen: number, mode: 'start' | 'update'): Promise<void> 
   await scheduleLocal(gen)
 }
 
-export async function startRestAlert(input: { seconds: number; exerciseName: string | null }): Promise<void> {
+export async function startRestAlert(input: { seconds: number; next: string | null }): Promise<void> {
   const gen = ++generation
   try {
-    exerciseLabel = input.exerciseName
+    next = input.next
     endAt = Date.now() + input.seconds * 1000
     await cancelScheduled()
     if (!(await hasPermission())) return
@@ -147,7 +149,7 @@ export async function adjustRestAlert(seconds: number): Promise<void> {
 
 export async function cancelRestAlert(): Promise<void> {
   generation++
-  exerciseLabel = null
+  next = null
   serviceArmed = false
   // Stopping an idle service is a no-op, so skip, finish and leave all just
   // stop it rather than asking whether it was ever started.

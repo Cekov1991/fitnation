@@ -52,7 +52,7 @@ export * from './exercises/historyView'
 export * from './session/readModel'
 export * from './session/startingWeight'
 export * from './session/detailView'
-export { getWeeklyGoalMessage } from './session/weeklyGoal'
+export { getWeeklyGoalMessage, getWeekSoFarMessage, workoutsThisWeek } from './session/weeklyGoal'
 
 // Query keys — every React Query key is built here (0028)
 export { queryKeys, type QueryKeys, type ExerciseHistoryParams, type BodyRegion } from './queryKeys'

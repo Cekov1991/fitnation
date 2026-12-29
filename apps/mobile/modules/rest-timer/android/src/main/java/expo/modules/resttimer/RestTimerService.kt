@@ -97,10 +97,13 @@ class RestTimerService : Service() {
     stopSelf()
   }
 
+  /** What comes after the rest, for example "Next: 10 reps × 40 kg, set 3 of 4". */
+  private fun nextLine(): String? = if (label.isNotEmpty()) "Next: $label" else null
+
   private fun ongoingNotification(): Notification =
     baseNotification()
       .setContentTitle("Resting")
-      .apply { if (label.isNotEmpty()) setSubText(label) }
+      .setContentText(nextLine())
       .setUsesChronometer(true)
       .setChronometerCountDown(true)
       .setWhen(endAt)
@@ -119,7 +122,7 @@ class RestTimerService : Service() {
     // Copy per R2; mirrors the local notification built in lib/restTimerAlert.ts.
     val alert = baseNotification()
       .setContentTitle("Rest over")
-      .setContentText(if (label.isNotEmpty()) "Back to $label" else "Back to your workout")
+      .setContentText(nextLine() ?: "Back to your workout")
       .setAutoCancel(true)
       .setPriority(NotificationCompat.PRIORITY_HIGH)
       .setDefaults(NotificationCompat.DEFAULT_ALL)

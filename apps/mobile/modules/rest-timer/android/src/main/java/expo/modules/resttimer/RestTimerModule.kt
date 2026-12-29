@@ -22,7 +22,7 @@ class RestTimerModule : Module() {
     }
 
     // Same as start; the label rides along so a service the OS killed and
-    // restarted still names the exercise.
+    // restarted still says what comes next.
     Function("update") { endAtMillis: Long, label: String ->
       arm(RestTimerService.armIntent(context, endAtMillis, label))
     }

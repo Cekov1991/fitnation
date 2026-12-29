@@ -30,6 +30,6 @@ describe('a first set is not logged without a weight', () => {
   it('the page saves what the box shows, or nothing', () => {
     const page = read('ExercisePage.tsx')
     expect(page).toMatch(/allowWeightLogging \? draftWeight\(logWeight, defaultWeight\) : 0/)
-    expect(page).toMatch(/if \(weight == null \|\| repsToLog <= 0\) return/)
+    expect(page).toMatch(/if \(weightToLog == null \|\| repsToLog <= 0\) return/)
   })
 })

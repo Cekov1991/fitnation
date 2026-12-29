@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { memo, useRef } from 'react'
 import type { RefObject } from 'react'
 import { Text, TextInput, TouchableOpacity, View } from 'react-native'
 import { Minus, Plus } from 'lucide-react-native'
@@ -31,7 +31,15 @@ interface StepperFieldProps {
   inputRef?: RefObject<TextInput | null>
 }
 
-export function StepperField({ value, onChangeText, onStep, unit, keyboardType, placeholder, inputRef }: StepperFieldProps) {
+export const StepperField = memo(function StepperField({
+  value,
+  onChangeText,
+  onStep,
+  unit,
+  keyboardType,
+  placeholder,
+  inputRef,
+}: StepperFieldProps) {
   const { colors } = useTheme()
   const ownRef = useRef<TextInput>(null)
   const input = inputRef ?? ownRef
@@ -97,4 +105,4 @@ export function StepperField({ value, onChangeText, onStep, unit, keyboardType, 
       {stepButton(1, Plus)}
     </View>
   )
-}
+})

@@ -1,8 +1,11 @@
 import { memo, useCallback, useEffect, useRef } from 'react'
 import { countCompletedSlots, isExerciseComplete, withAlpha } from '@fit-nation/shared'
 import { FlatList, View, Text, TouchableOpacity, useWindowDimensions } from 'react-native'
+import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
 import { Image } from 'expo-image'
 import { Check, MoreVertical, Plus } from 'lucide-react-native'
+import { MOVE } from '../../constants/motion'
+import { glide } from '../../lib/glide'
 import { useTheme } from '../../context/ThemeContext'
 import type { SessionExerciseDetail } from '@fit-nation/shared'
 
@@ -20,7 +23,6 @@ interface TabItem {
   detail: SessionExerciseDetail
   index: number
   isActive: boolean
-  isComplete: boolean
 }
 
 interface AddItem {
@@ -46,6 +48,171 @@ const TAB_GAP = 8
 const NAME_LINE_HEIGHT = 19
 const NAME_LINES = 2
 const MENU_BTN = 28
+
+/** The bar under "1/3 sets": it grows to the next set instead of jumping there. */
+function SetsBar({ progress, color }: { progress: number; color: string }) {
+  const done = useSharedValue(progress)
+  useEffect(() => {
+    done.value = glide(progress, MOVE.in)
+  }, [progress, done])
+  const fill = useAnimatedStyle(() => ({ width: `${done.value * 100}%` }))
+  return <Animated.View style={[{ height: '100%', borderRadius: 2, backgroundColor: color }, fill]} />
+}
+
+interface ExerciseTabProps {
+  detail: SessionExerciseDetail
+  index: number
+  isActive: boolean
+  width: number
+  onSelect: (index: number) => void
+  onOpenMenu: (detail: SessionExerciseDetail) => void
+}
+
+/**
+ * Drawn again only when something in it changes. A logged set changes one tab,
+ * and the open card waits with its glide until the whole strip is drawn.
+ */
+const ExerciseTab = memo(function ExerciseTab({ detail, index, isActive, width, onSelect, onOpenMenu }: ExerciseTabProps) {
+  const { colors } = useTheme()
+  const isComplete = isExerciseComplete(detail)
+  const sessionEx = detail.session_exercise
+  const target = sessionEx.target_sets ?? 0
+  const logged = countCompletedSlots(detail.logged_sets, target)
+  const exerciseName = sessionEx.exercise?.name ?? `Exercise ${index + 1}`
+  const imageUri = sessionEx.exercise?.image ?? undefined
+  const progress = target > 0 ? Math.min(1, logged / target) : 0
+
+  const onSurface = isActive ? colors.textButton : colors.textPrimary
+  const onSurfaceMuted = isActive ? withAlpha(colors.textButton, 0.851) : colors.textMuted
+
+  const cardContent = (
+    <View
+      style={{
+        flex: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+        paddingHorizontal: 14,
+        paddingVertical: 12,
+      }}
+    >
+      <View
+        style={{
+          width: THUMB,
+          height: THUMB,
+          borderRadius: 12,
+          overflow: 'hidden',
+          backgroundColor: isActive ? withAlpha(colors.textButton, 0.149) : colors.bgElevated,
+        }}
+      >
+        {imageUri ? (
+          <Image
+            source={{ uri: imageUri }}
+            style={{ width: '100%', height: '100%' }}
+            contentFit="cover"
+            cachePolicy="memory-disk"
+            transition={0}
+          />
+        ) : null}
+      </View>
+      <View style={{ flex: 1, paddingRight: MENU_BTN + 2 }}>
+        <Text
+          style={{
+            color: onSurface,
+            fontSize: 15,
+            fontWeight: '700',
+            lineHeight: NAME_LINE_HEIGHT,
+            height: NAME_LINE_HEIGHT * NAME_LINES,
+          }}
+          numberOfLines={NAME_LINES}
+        >
+          {exerciseName}
+        </Text>
+        <View className="flex-row items-center gap-1.5" style={{ marginTop: 4 }}>
+          <Text style={{ color: onSurfaceMuted, fontSize: 12, fontWeight: '600' }}>
+            {logged}/{target} sets
+          </Text>
+          {isComplete && (
+            <View
+              className="items-center justify-center rounded-full"
+              style={{
+                width: 18,
+                height: 18,
+                backgroundColor: isActive ? withAlpha(colors.textButton, 0.251) : withAlpha(colors.done, 0.145),
+              }}
+            >
+              <Check size={12} color={isActive ? colors.textButton : colors.done} />
+            </View>
+          )}
+        </View>
+        {/* Progress bar */}
+        <View
+          style={{
+            marginTop: 6,
+            height: 4,
+            borderRadius: 2,
+            overflow: 'hidden',
+            backgroundColor: isActive ? withAlpha(colors.textButton, 0.251) : colors.borderSubtle,
+          }}
+        >
+          <SetsBar
+            progress={progress}
+            color={isActive ? colors.textButton : isComplete ? colors.done : colors.primary}
+          />
+        </View>
+      </View>
+
+      {/* Options — moved here from the exercise header. Acts on this tab's
+          exercise, so it does not require selecting the tab first. Nested
+          Touchables do not propagate on native, so the card's onPress
+          stays unaffected. */}
+      <TouchableOpacity
+        onPress={() => onOpenMenu(detail)}
+        activeOpacity={0.7}
+        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+        style={{
+          position: 'absolute',
+          top: 8,
+          right: 8,
+          width: MENU_BTN,
+          height: MENU_BTN,
+          borderRadius: MENU_BTN / 2,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: isActive ? withAlpha(colors.textButton, 0.2) : colors.bgElevated,
+        }}
+      >
+        <MoreVertical size={16} color={isActive ? colors.textButton : colors.textSecondary} />
+      </TouchableOpacity>
+    </View>
+  )
+
+  return (
+    <TouchableOpacity
+      onPress={() => onSelect(index)}
+      activeOpacity={0.85}
+      style={{ width, height: TAB_HEIGHT, borderRadius: 16, overflow: 'hidden' }}
+    >
+      {isActive ? (
+        <View style={{ flex: 1, borderRadius: 16, backgroundColor: colors.primary }}>
+          {cardContent}
+        </View>
+      ) : (
+        <View
+          style={{
+            flex: 1,
+            borderRadius: 16,
+            backgroundColor: isComplete ? withAlpha(colors.done, 0.063) : colors.bgSurface,
+            borderWidth: 1,
+            borderColor: isComplete ? withAlpha(colors.done, 0.188) : colors.borderSubtle,
+          }}
+        >
+          {cardContent}
+        </View>
+      )}
+    </TouchableOpacity>
+  )
+})
 
 function ExerciseNavTabsComponent({
   exercises,
@@ -101,7 +268,6 @@ function ExerciseNavTabsComponent({
       detail,
       index,
       isActive: index === currentIndex,
-      isComplete: isExerciseComplete(detail),
     })),
     { type: 'add' },
   ]
@@ -141,151 +307,15 @@ function ExerciseNavTabsComponent({
         )
       }
 
-      const { detail, index, isActive, isComplete } = item
-      const sessionEx = detail.session_exercise
-      const target = sessionEx.target_sets ?? 0
-      const logged = countCompletedSlots(detail.logged_sets, target)
-      const exerciseName = sessionEx.exercise?.name ?? `Exercise ${index + 1}`
-      const imageUri = sessionEx.exercise?.image ?? undefined
-      const progress = target > 0 ? Math.min(1, logged / target) : 0
-
-      const onSurface = isActive ? colors.textButton : colors.textPrimary
-      const onSurfaceMuted = isActive ? withAlpha(colors.textButton, 0.851) : colors.textMuted
-
-      const cardContent = (
-        <View
-          style={{
-            flex: 1,
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 12,
-            paddingHorizontal: 14,
-            paddingVertical: 12,
-          }}
-        >
-          <View
-            style={{
-              width: THUMB,
-              height: THUMB,
-              borderRadius: 12,
-              overflow: 'hidden',
-              backgroundColor: isActive ? withAlpha(colors.textButton, 0.149) : colors.bgElevated,
-            }}
-          >
-            {imageUri ? (
-              <Image
-                source={{ uri: imageUri }}
-                style={{ width: '100%', height: '100%' }}
-                contentFit="cover"
-                cachePolicy="memory-disk"
-                transition={0}
-              />
-            ) : null}
-          </View>
-          <View style={{ flex: 1, paddingRight: MENU_BTN + 2 }}>
-            <Text
-              style={{
-                color: onSurface,
-                fontSize: 15,
-                fontWeight: '700',
-                lineHeight: NAME_LINE_HEIGHT,
-                height: NAME_LINE_HEIGHT * NAME_LINES,
-              }}
-              numberOfLines={NAME_LINES}
-            >
-              {exerciseName}
-            </Text>
-            <View className="flex-row items-center gap-1.5" style={{ marginTop: 4 }}>
-              <Text style={{ color: onSurfaceMuted, fontSize: 12, fontWeight: '600' }}>
-                {logged}/{target} sets
-              </Text>
-              {isComplete && (
-                <View
-                  className="items-center justify-center rounded-full"
-                  style={{
-                    width: 18,
-                    height: 18,
-                    backgroundColor: isActive ? withAlpha(colors.textButton, 0.251) : withAlpha(colors.done, 0.145),
-                  }}
-                >
-                  <Check size={12} color={isActive ? colors.textButton : colors.done} />
-                </View>
-              )}
-            </View>
-            {/* Progress bar */}
-            <View
-              style={{
-                marginTop: 6,
-                height: 4,
-                borderRadius: 2,
-                overflow: 'hidden',
-                backgroundColor: isActive ? withAlpha(colors.textButton, 0.251) : colors.borderSubtle,
-              }}
-            >
-              <View
-                style={{
-                  width: `${progress * 100}%`,
-                  height: '100%',
-                  borderRadius: 2,
-                  backgroundColor: isActive
-                    ? colors.textButton
-                    : isComplete
-                      ? colors.done
-                      : colors.primary,
-                }}
-              />
-            </View>
-          </View>
-
-          {/* Options — moved here from the exercise header. Acts on this tab's
-              exercise, so it does not require selecting the tab first. Nested
-              Touchables do not propagate on native, so the card's onPress
-              stays unaffected. */}
-          <TouchableOpacity
-            onPress={() => onOpenMenu(detail)}
-            activeOpacity={0.7}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-            style={{
-              position: 'absolute',
-              top: 8,
-              right: 8,
-              width: MENU_BTN,
-              height: MENU_BTN,
-              borderRadius: MENU_BTN / 2,
-              alignItems: 'center',
-              justifyContent: 'center',
-              backgroundColor: isActive ? withAlpha(colors.textButton, 0.2) : colors.bgElevated,
-            }}
-          >
-            <MoreVertical size={16} color={isActive ? colors.textButton : colors.textSecondary} />
-          </TouchableOpacity>
-        </View>
-      )
-
       return (
-        <TouchableOpacity
-          onPress={() => onSelect(index)}
-          activeOpacity={0.85}
-          style={{ width: tabWidth, height: TAB_HEIGHT, borderRadius: 16, overflow: 'hidden' }}
-        >
-          {isActive ? (
-            <View style={{ flex: 1, borderRadius: 16, backgroundColor: colors.primary }}>
-              {cardContent}
-            </View>
-          ) : (
-            <View
-              style={{
-                flex: 1,
-                borderRadius: 16,
-                backgroundColor: isComplete ? withAlpha(colors.done, 0.063) : colors.bgSurface,
-                borderWidth: 1,
-                borderColor: isComplete ? withAlpha(colors.done, 0.188) : colors.borderSubtle,
-              }}
-            >
-              {cardContent}
-            </View>
-          )}
-        </TouchableOpacity>
+        <ExerciseTab
+          detail={item.detail}
+          index={item.index}
+          isActive={item.isActive}
+          width={tabWidth}
+          onSelect={onSelect}
+          onOpenMenu={onOpenMenu}
+        />
       )
     },
     [colors, onSelect, onOpenMenu, onAddExercise, tabWidth]

@@ -5,6 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient'
 import { Timer, MoreVertical, Info, History, Sparkles, TrendingDown, TrendingUp } from 'lucide-react-native'
 import type { LucideIcon } from 'lucide-react-native'
 import { useTheme } from '../../context/ThemeContext'
+import { useStableCallback } from '../../hooks/useStableCallback'
 import { Button } from '../ui/Button'
 import type { WeightUnit } from '@fit-nation/shared'
 import { withAlpha, firstWeightHelp, formatWeight, sanitizeDecimalText } from '@fit-nation/shared'
@@ -20,6 +21,13 @@ import { StepperField, DEFAULT_WEIGHT_STEP } from './StepperField'
  * reference blocks. The hint row is collapsed to one line under the controls.
  */
 export const SET_LOG_HINT = { text: 12, icon: 12, chipRadius: 8, chipPaddingX: 8, chipPaddingY: 4, gap: 10, rowGap: 4 } as const
+
+/**
+ * Room for the badge beside "Weight" and for the "Last …" chip, also in a set
+ * that has none: the card is as tall for every set, because it glides from one
+ * to the next and what stands under it stays where it is.
+ */
+const ROOM = { badge: 20, chip: 25 } as const
 
 const WEIGHT_BADGE: Record<WeightBadge, { label: string; Icon: LucideIcon }> = {
   estimated: { label: 'Estimated', Icon: Sparkles },
@@ -54,11 +62,15 @@ interface SetLogCardProps {
   goalMaxReps: number
   /** Where the suggested weight comes from; null shows no badge. */
   weightBadge?: WeightBadge | null
+  /** There was a last time, so some set of this exercise says "Last …". */
+  roomForLast?: boolean
   /** Last session's set in this slot, for the "last time" line. */
   previousWeight?: number | null
   previousReps?: number | null
   totalRepsTarget?: number | null
   showTimerButton?: boolean
+  /** A rest is running: the timer button stays in its place, but has nothing to start. */
+  timerRunning?: boolean
   /** Required so a missed call site is a compile error. */
   weightUnit: WeightUnit
 }
@@ -82,10 +94,12 @@ export function SetLogCard({
   goalMinReps,
   goalMaxReps,
   weightBadge = null,
+  roomForLast = false,
   previousWeight,
   previousReps,
   totalRepsTarget,
   showTimerButton = false,
+  timerRunning = false,
   weightUnit,
 }: SetLogCardProps) {
   const { colors } = useTheme()
@@ -100,15 +114,18 @@ export function SetLogCard({
   const step = weightStep && weightStep > 0 ? weightStep : DEFAULT_WEIGHT_STEP
   const needsWeight = allowWeightLogging && currentWeight == null
 
-  const bumpWeight = (dir: 1 | -1) => {
+  // The same functions for every set, so a stepper is drawn again only when its own number changes.
+  const bumpWeight = useStableCallback((dir: 1 | -1) => {
     // There is nothing below an empty box: a − there would write a 0 nobody meant.
     if (currentWeight == null && dir === -1) return
     const next = Math.max(0, +((currentWeight ?? 0) + dir * step).toFixed(2))
     onWeightChange(formatWeight(next))
-  }
-  const bumpReps = (dir: 1 | -1) => {
+  })
+  const bumpReps = useStableCallback((dir: 1 | -1) => {
     onRepsChange(String(Math.max(1, currentReps + dir)))
-  }
+  })
+  const typeWeight = useStableCallback((text: string) => onWeightChange(sanitizeDecimalText(text)))
+  const typeReps = useStableCallback(onRepsChange)
 
   const hints = setLogHints({
     allowWeightLogging,
@@ -224,7 +241,15 @@ export function SetLogCard({
       <View style={{ flexDirection: 'row', gap: 14 }}>
         {allowWeightLogging && (
           <View style={{ flex: 1 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                minHeight: ROOM.badge,
+                marginBottom: 8,
+              }}
+            >
               <Text style={{ fontSize: 11, fontWeight: '600', color: withAlpha(colors.textButton, 0.902) }}>
                 Weight · ±{formatWeight(step)}
               </Text>
@@ -250,7 +275,7 @@ export function SetLogCard({
             </View>
             <StepperField
               value={weight}
-              onChangeText={(t) => onWeightChange(sanitizeDecimalText(t))}
+              onChangeText={typeWeight}
               onStep={bumpWeight}
               unit={weightUnit}
               keyboardType="decimal-pad"
@@ -264,19 +289,12 @@ export function SetLogCard({
         )}
 
         <View style={{ flex: 1 }}>
-          <Text
-            style={{
-              fontSize: 11,
-              fontWeight: '600',
-              color: withAlpha(colors.textButton, 0.902),
-              marginBottom: 8,
-            }}
-          >
-            Reps
-          </Text>
+          <View style={{ justifyContent: 'center', minHeight: allowWeightLogging ? ROOM.badge : undefined, marginBottom: 8 }}>
+            <Text style={{ fontSize: 11, fontWeight: '600', color: withAlpha(colors.textButton, 0.902) }}>Reps</Text>
+          </View>
           <StepperField
             value={reps}
-            onChangeText={onRepsChange}
+            onChangeText={typeReps}
             onStep={bumpReps}
             unit="reps"
             keyboardType="number-pad"
@@ -290,6 +308,7 @@ export function SetLogCard({
                 alignItems: 'center',
                 columnGap: SET_LOG_HINT.gap,
                 rowGap: SET_LOG_HINT.rowGap,
+                minHeight: roomForLast ? ROOM.chip : undefined,
                 marginTop: 8,
               }}
             >
@@ -328,22 +347,26 @@ export function SetLogCard({
           style={{ flex: 1 }}
         />
         {showTimerButton && onStartTimer && (
-          <TouchableOpacity
-            onPress={onStartTimer}
-            activeOpacity={0.75}
-            style={{
-              paddingHorizontal: 18,
-              paddingVertical: 16,
-              borderRadius: 18,
-              alignItems: 'center',
-              justifyContent: 'center',
-              backgroundColor: withAlpha(colors.textButton, 0.18),
-              borderWidth: 2,
-              borderColor: withAlpha(colors.textButton, 0.302),
-            }}
-          >
-            <Timer size={22} color={colors.textButton} />
-          </TouchableOpacity>
+          // Greyed from outside: a touchable that is turned off blinks back to full first.
+          <View style={{ opacity: timerRunning ? 0.5 : 1 }}>
+            <TouchableOpacity
+              onPress={onStartTimer}
+              disabled={timerRunning}
+              activeOpacity={0.75}
+              style={{
+                paddingHorizontal: 18,
+                paddingVertical: 16,
+                borderRadius: 18,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: withAlpha(colors.textButton, 0.18),
+                borderWidth: 2,
+                borderColor: withAlpha(colors.textButton, 0.302),
+              }}
+            >
+              <Timer size={22} color={colors.textButton} />
+            </TouchableOpacity>
+          </View>
         )}
       </View>
     </LinearGradient>
