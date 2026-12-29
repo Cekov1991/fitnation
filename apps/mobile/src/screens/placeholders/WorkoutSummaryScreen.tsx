@@ -1,9 +1,24 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AppState, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { LinearGradient } from 'expo-linear-gradient'
 import { Award, CheckCircle2, Clock, Dumbbell, Target, TrendingUp, Trophy } from 'lucide-react-native'
-import { usePrograms, useSession, useWeightUnit, sessionTotals, formatDuration, formatWeight, minutesBetween } from '@fit-nation/shared'
+import {
+  useCalendar,
+  useProfile,
+  usePrograms,
+  useSession,
+  useWeightUnit,
+  addDaysToCalendarDateKey,
+  formatCalendarDateKey,
+  formatDuration,
+  formatWeight,
+  getWeekSoFarMessage,
+  getWeekStartMonday,
+  minutesBetween,
+  sessionTotals,
+  workoutsThisWeek,
+} from '@fit-nation/shared'
 import type { SessionExerciseDetail, SetLogResource } from '@fit-nation/shared'
 import { useTheme } from '../../context/ThemeContext'
 import { SCREEN } from '../../constants/layout'
@@ -36,6 +51,16 @@ export function WorkoutSummaryScreen({ route, navigation }: Props) {
 
   const { data: programs } = usePrograms()
   const next = nextUp(programs, sessionData?.workout_template_id)
+
+  // The running week, Monday to Sunday like the Progress tab's calendar. The
+  // metrics' "current week" is no help here: that one is the last full week.
+  const [monday] = useState(() => formatCalendarDateKey(getWeekStartMonday(new Date())))
+  const { data: week } = useCalendar(monday, addDaysToCalendarDateKey(monday, 6))
+  const { data: user } = useProfile()
+  const weekSoFar = getWeekSoFarMessage(
+    workoutsThisWeek(week?.sessions ?? [], numericSessionId),
+    user?.profile?.training_days_per_week
+  )
 
   // This screen opens once per finished workout, so it is where they count.
   const countedRef = useRef(false)
@@ -100,6 +125,12 @@ export function WorkoutSummaryScreen({ route, navigation }: Props) {
           </LinearGradient>
           <GradientText style={{ fontSize: 34, fontWeight: '800', marginBottom: 6 }}>Great Work!</GradientText>
           <Text style={{ fontSize: 16, color: colors.textSecondary }}>Workout completed successfully</Text>
+          {weekSoFar && (
+            // Holds its place until the week is known, so nothing moves when it is.
+            <Text style={{ fontSize: 16, fontWeight: '700', color: colors.textPrimary, marginTop: 8, opacity: week ? 1 : 0 }}>
+              {weekSoFar}
+            </Text>
+          )}
         </View>
 
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 20 }}>
