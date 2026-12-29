@@ -69,10 +69,11 @@ export function RoutineWorkoutDetailScreen({ route, navigation }: Props) {
     return (
       <Page>
         {bar}
-        <ErrorState
-          message={!workout && !isLoading && !isError ? 'Workout not found.' : 'Failed to load workout'}
-          onRetry={isError ? () => refetch() : undefined}
-        />
+        {isError ? (
+          <ErrorState what="this workout" onRetry={() => refetch()} />
+        ) : (
+          <ErrorState message="We couldn't find this workout" />
+        )}
       </Page>
     )
   }

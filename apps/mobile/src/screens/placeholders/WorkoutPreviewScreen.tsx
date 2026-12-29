@@ -45,7 +45,7 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
   const secondaryContent = useButtonContentColor('secondary')
   const destructiveContent = useButtonContentColor('destructive')
 
-  const { data: draftSession, isLoading, isError, refetch } = useSession(numericSessionId)
+  const { data: draftSession, isLoading, refetch } = useSession(numericSessionId)
   const confirmDraft = useConfirmDraftSession()
   const regenerateDraft = useRegenerateDraftSession()
   const cancelSession = useCancelSession()
@@ -199,10 +199,10 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
     )
   }
 
-  if (isError || !draftSession) {
+  if (!draftSession) {
     return (
       <Page>
-        <ErrorState message="Session not found" />
+        <ErrorState what="your workout" onRetry={() => refetch()} />
         <PageFooter>
           <Button label="Go Back" variant="secondary" onPress={() => navigation.goBack()} />
         </PageFooter>

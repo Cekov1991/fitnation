@@ -42,7 +42,7 @@ export function WorkoutSummaryScreen({ route, navigation }: Props) {
   const { sessionId, newPrs = [] } = route.params
   const { colors } = useTheme()
   const numericSessionId = Number(sessionId)
-  const { data: sessionData, isLoading, isError, refetch } = useSession(numericSessionId)
+  const { data: sessionData, isLoading, refetch } = useSession(numericSessionId)
   const weightUnit = useWeightUnit()
 
   const exercises: SessionExerciseDetail[] = (sessionData as any)?.exercises ?? []
@@ -101,10 +101,13 @@ export function WorkoutSummaryScreen({ route, navigation }: Props) {
     )
   }
 
-  if (isError || !sessionData) {
+  if (!sessionData) {
     return (
       <Page>
-        <ErrorState message="Failed to load workout summary" onRetry={() => refetch()} />
+        <ErrorState what="your summary" onRetry={() => refetch()} />
+        <PageFooter>
+          <Button label="Go Home" variant="secondary" onPress={handleDone} />
+        </PageFooter>
       </Page>
     )
   }

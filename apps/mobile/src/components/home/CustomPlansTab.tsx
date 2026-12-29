@@ -12,6 +12,7 @@ import { ExerciseRow, EXERCISE_ROW } from '../exercises/ExerciseRow'
 import { RoutineTiles } from '../plans/RoutineTiles'
 import { Big } from '../ui/Big'
 import { Button, BUTTON } from '../ui/Button'
+import { ErrorState } from '../ui/ErrorState'
 import { Pill } from '../ui/Pill'
 import { SectionHeader } from '../ui/SectionHeader'
 import { SkeletonBox } from '../ui/SkeletonBox'
@@ -19,6 +20,8 @@ import { SkeletonBox } from '../ui/SkeletonBox'
 interface CustomPlansTabProps {
   plans: PlanResource[]
   isLoading: boolean
+  /** The plans couldn't be loaded: said in their place, with this to try again. */
+  onRetry?: () => void
   routines: RoutinePlanResource[]
   /** A workout is being started: every way to start another one waits. */
   isStarting: boolean
@@ -57,6 +60,8 @@ export function CustomPlansTab(props: CustomPlansTabProps) {
       />
       {props.isLoading ? (
         <SkeletonBox height={EXERCISE_ROW.thumb} />
+      ) : props.onRetry ? (
+        <ErrorState variant="inline" what="your plans" onRetry={props.onRetry} />
       ) : workouts.length > 0 ? (
         <View style={styles.rows}>
           {workouts.map((workout) => {

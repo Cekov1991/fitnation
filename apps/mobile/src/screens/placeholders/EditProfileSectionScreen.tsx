@@ -172,7 +172,7 @@ export function EditProfileSectionScreen({ navigation, route }: AppScreenProps<'
   if (isError) {
     return (
       <FormPage {...page}>
-        <ErrorState message="Failed to load profile" onRetry={refetch} />
+        <ErrorState what="your profile" onRetry={refetch} />
       </FormPage>
     )
   }

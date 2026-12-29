@@ -93,7 +93,7 @@ export function SessionDetailScreen({ route, navigation }: Props) {
     return (
       <Page>
         {bar}
-        <ErrorState message="Failed to load session" onRetry={() => refetch()} />
+        <ErrorState what="this workout" onRetry={() => refetch()} />
       </Page>
     )
   }

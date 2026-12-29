@@ -30,6 +30,7 @@ import { SkeletonBox } from '../../components/ui/SkeletonBox'
 import { ErrorState } from '../../components/ui/ErrorState'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { Button } from '../../components/ui/Button'
+import { PageFooter } from '../../components/ui/PageFooter'
 import { SCREEN } from '../../constants/layout'
 import { TYPE } from '../../constants/type'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
@@ -56,7 +57,9 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
   const window = useWindowDimensions()
   const numericSessionId = Number(sessionId)
 
-  const { data: sessionData, isLoading, isError, refetch } = useSession(numericSessionId)
+  const { data: sessionData, isLoading, refetch } = useSession(numericSessionId)
+  // Only with nothing to show: a refresh that fails halfway never takes the workout off the screen.
+  const isMissing = !isLoading && !sessionData
   const completeSession = useCompleteSession()
   const cancelSession = useCancelSession()
   const removeSessionExercise = useRemoveSessionExercise()
@@ -108,7 +111,8 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
   // Tracks intentional exits so usePreventRemove lets them through
   const isCleanExitRef = useRef(false)
 
-  usePreventRemove(true, ({ data }) => {
+  // A workout that couldn't be loaded can be left without a question: it stays as it is on the server.
+  usePreventRemove(!isMissing, ({ data }) => {
     if (isCleanExitRef.current) {
       navigation.dispatch(data.action)
       return
@@ -406,10 +410,13 @@ export function WorkoutSessionScreen({ route, navigation }: Props) {
     )
   }
 
-  if (isError) {
+  if (isMissing) {
     return (
-      <SafeAreaView style={[styles.fill, { backgroundColor: colors.bgBase }]}>
-        <ErrorState message="Failed to load workout session" onRetry={refetch} />
+      <SafeAreaView edges={['top']} style={[styles.fill, { backgroundColor: colors.bgBase }]}>
+        <ErrorState what="your workout" onRetry={() => refetch()} />
+        <PageFooter>
+          <Button label="Go Back" variant="secondary" onPress={() => navigation.goBack()} />
+        </PageFooter>
       </SafeAreaView>
     )
   }

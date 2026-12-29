@@ -60,7 +60,7 @@ spellings of the same caption.
 | Numbers to compare, as thin lines | `progress/Bars` |
 | The week's workouts as dots | `ui/WeekDots` |
 | Something that fades into the page: a photo, a list under a button | `ui/PageFade`, the only gradient in the app |
-| A load that failed | `ui/ErrorState` (`onRetry`) |
+| A load that failed | `ui/ErrorState` (`what="your plan"`, `onRetry`; `variant="inline"` in a page that scrolls) |
 | Nothing to show — full page, or in the flow of a list | `ui/EmptyState` (`variant="page" \| "inline"`) |
 | A profile question on the Profile tab — goal, about you (units/age/height/weight/gender), training, account | `profile/GoalSection`, `AboutSection`, `TrainingSection`, `AccountSection`; metadata + validation in `profile/profileSections.ts` |
 | A question a new person is asked before they have a plan | `start/StartChat`; what it asks, in which order and every sentence it says live in `screens/Onboarding/startQuestions.ts` |
@@ -187,7 +187,9 @@ to ask for someone's weight.
 - Loading and error branches render the same `ScreenHeader` as the loaded screen.
   When the name is not loaded yet, title it with the noun ("Workout", "Session").
 - Errors: `ErrorState` fills the area under the header; `onRetry` only when a refetch
-  exists, otherwise a `secondary` sm "Go Back". A plan that could not be made
+  exists, otherwise a `secondary` sm "Go Back". A list that failed is never shown as
+  an empty one: check `isLoadingError` before "No …". A page without a back button
+  (the workout, its preview and summary) gets a way out in a `PageFooter`. A plan that could not be made
   renders `ErrorState` in place of the climbing weight, with a way back to the
   questions under it.
 - Empty states: title is a short noun phrase ("No exercises", "Nothing logged yet"),

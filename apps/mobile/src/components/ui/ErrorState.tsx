@@ -5,28 +5,45 @@ import { useTheme } from '../../context/ThemeContext'
 import { Button } from './Button'
 
 /**
- * A load that failed, with the one way to retry. Fills the space below the
- * screen header. Screens do not draw their own "Retry" button;
- * `ui-standards.test.ts` fails on one.
+ * A load that failed, with the one way to retry. Screens do not draw their own
+ * "Retry" button; `ui-standards.test.ts` fails on one.
+ * - `what`: the thing that didn't load ("your plan"); the sentences are written here.
+ * - `message`: a sentence of its own, for a failure that is not a load.
+ * - page fills the space below the screen header; inline stands in a page that scrolls.
  */
-interface ErrorStateProps {
-  message?: string
-  onRetry?: () => void
-}
+type ErrorStateProps = { onRetry?: () => void; variant?: 'page' | 'inline' } & (
+  | { what: string; message?: never }
+  | { message: string; what?: never }
+)
 
-export function ErrorState({ message = 'Something went wrong', onRetry }: ErrorStateProps) {
+export function ErrorState({ what, message, onRetry, variant = 'page' }: ErrorStateProps) {
   const { colors } = useTheme()
+  const isPage = variant === 'page'
   return (
-    <View style={styles.page}>
-      <AlertCircle size={40} color={colors.error} />
-      <Text style={[styles.message, { color: colors.textPrimary }]}>{message}</Text>
-      {onRetry && <Button label="Try Again" size="sm" onPress={onRetry} style={styles.action} />}
+    <View style={isPage ? styles.page : styles.inline}>
+      <AlertCircle size={isPage ? 40 : 28} color={colors.error} />
+      <Text style={[styles.message, isPage && styles.centred, { color: colors.textPrimary }]}>
+        {what ? `We couldn't load ${what}` : message}
+      </Text>
+      {what && (
+        <Text style={[styles.hint, isPage && styles.centred, { color: colors.textSecondary }]}>
+          Check your internet connection, or try again in a moment.
+        </Text>
+      )}
+      {onRetry && (
+        <Button label="Try Again" size="sm" onPress={onRetry} style={isPage ? styles.action : styles.inlineAction} />
+      )}
     </View>
   )
 }
 
 const styles = StyleSheet.create({
   page: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32, gap: 8 },
-  message: { ...TYPE.name, textAlign: 'center', marginTop: 8 },
+  message: { ...TYPE.name, marginTop: 8 },
+  hint: TYPE.body,
+  centred: { textAlign: 'center' },
   action: { alignSelf: 'center', marginTop: 16, minWidth: 160 },
+
+  inline: { paddingVertical: 4, gap: 2 },
+  inlineAction: { alignSelf: 'flex-start', marginTop: 14, minWidth: 160 },
 })

@@ -31,6 +31,7 @@ import { Button } from '../../components/ui/Button'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { DotsButton } from '../../components/ui/DotsButton'
 import { EmptyState } from '../../components/ui/EmptyState'
+import { ErrorState } from '../../components/ui/ErrorState'
 import { Page } from '../../components/ui/Page'
 import { RoundButton } from '../../components/ui/RoundButton'
 import { PageTitle } from '../../components/ui/ScreenHeader'
@@ -55,8 +56,8 @@ export function PlansScreen() {
   const [programToDelete, setProgramToDelete] = useState<ProgramResource | null>(null)
 
   // ── Data ──
-  const { data: plans = [], isLoading: isPlansLoading } = usePlans()
-  const { data: programs = [], isLoading: isProgramsLoading } = usePrograms()
+  const { data: plans = [], isLoading: isPlansLoading, isLoadingError: plansFailed, refetch: refetchPlans } = usePlans()
+  const { data: programs = [], isLoading: isProgramsLoading, isLoadingError: programsFailed, refetch: refetchPrograms } = usePrograms()
   const { data: libraryPrograms = [] } = useProgramLibrary()
   const { data: browsableRoutines = [] } = useBrowsableRoutines()
   const deletePlan = useDeletePlan()
@@ -289,6 +290,24 @@ export function PlansScreen() {
           </View>
         )}
       </PlanHead>
+    )
+  }
+
+  // Without the programs there is no telling which tabs belong here, so one that fails is said for the whole page.
+  if (plansFailed || programsFailed) {
+    return (
+      <Page inTabs>
+        <View style={styles.content}>
+          <PageTitle title="Plans" />
+        </View>
+        <ErrorState
+          what="your plans"
+          onRetry={() => {
+            if (plansFailed) refetchPlans()
+            if (programsFailed) refetchPrograms()
+          }}
+        />
+      </Page>
     )
   }
 

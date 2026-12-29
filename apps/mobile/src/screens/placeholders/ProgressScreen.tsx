@@ -192,7 +192,7 @@ export function ProgressScreen() {
   if (isMetricsError) {
     return (
       <Page inTabs>
-        <ErrorState message="Failed to load progress data" onRetry={refetchMetrics} />
+        <ErrorState what="your progress" onRetry={refetchMetrics} />
       </Page>
     )
   }

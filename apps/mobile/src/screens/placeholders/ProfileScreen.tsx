@@ -135,7 +135,7 @@ export function ProfileScreen() {
   if (isError) {
     return (
       <Page inTabs>
-        <ErrorState message="Failed to load profile" onRetry={refetch} />
+        <ErrorState what="your profile" onRetry={refetch} />
       </Page>
     )
   }

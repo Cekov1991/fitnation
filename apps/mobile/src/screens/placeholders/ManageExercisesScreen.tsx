@@ -195,7 +195,7 @@ export function ManageExercisesScreen({ route, navigation }: Props) {
           ))}
         </View>
       ) : isError ? (
-        <ErrorState message="Failed to load exercises" onRetry={() => refetch()} />
+        <ErrorState what="the exercises" onRetry={() => refetch()} />
       ) : (
         <SortableList
           style={styles.fill}

@@ -67,7 +67,7 @@ export function RoutineDetailScreen({ route, navigation }: Props) {
     return (
       <Page>
         {bar}
-        <ErrorState message="Failed to load routine" onRetry={() => refetch()} />
+        <ErrorState what="this routine" onRetry={() => refetch()} />
       </Page>
     )
   }

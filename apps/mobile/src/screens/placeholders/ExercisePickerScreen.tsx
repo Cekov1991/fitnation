@@ -104,7 +104,7 @@ export function ExercisePickerScreen({ route, navigation }: Props) {
           ))}
         </View>
       ) : isError ? (
-        <ErrorState message="Failed to load exercises" onRetry={() => refetch()} />
+        <ErrorState what="the exercises" onRetry={() => refetch()} />
       ) : (
         <FlatList
           data={filtered}

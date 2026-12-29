@@ -100,6 +100,10 @@ describe('ui standards', () => {
     expect([...offenders(screens(), retry), ...offenders(screens(), empty)]).toEqual([]);
   });
 
+  it('a load that failed is said in the words of <ErrorState what="…">', () => {
+    expect(offenders(everything(), /(?:message|title)=\{?["'`](?:Failed to|Unable to|Couldn't load|Could not load)/g)).toEqual([]);
+  });
+
   it('a menu at the bottom of the screen is <SlideUpSheet>, and how things move lives in constants/motion.ts', () => {
     // A Modal that pushes its content to the bottom edge is such a menu, drawn by hand.
     const menus = everything().filter((file) => {

@@ -70,7 +70,7 @@ export function ProgramLibraryScreen({ navigation }: Props) {
             <SkeletonBox height={240} />
           </View>
         ) : isError ? (
-          <ErrorState message="Failed to load programs" onRetry={() => refetch()} />
+          <ErrorState what="the programs" onRetry={() => refetch()} />
         ) : libraryPrograms.length === 0 ? (
           <EmptyState
             variant="inline"

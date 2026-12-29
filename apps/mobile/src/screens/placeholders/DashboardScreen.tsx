@@ -41,6 +41,7 @@ import type { AdjustPlanInput, PlanProfileSettings } from '../../components/ui/A
 import { Big } from '../../components/ui/Big'
 import { Button, BUTTON, useButtonContentColor } from '../../components/ui/Button'
 import { EmptyState } from '../../components/ui/EmptyState'
+import { ErrorState } from '../../components/ui/ErrorState'
 import { LineRow } from '../../components/ui/LineRow'
 import { Page } from '../../components/ui/Page'
 import { PageFooter } from '../../components/ui/PageFooter'
@@ -87,8 +88,8 @@ export function DashboardScreen() {
     }
   }, [todayWorkout, navigation])
 
-  const { data: programs = [], isLoading: isProgramsLoading } = usePrograms()
-  const { data: plans = [], isLoading: isPlansLoading } = usePlans()
+  const { data: programs = [], isLoading: isProgramsLoading, isLoadingError: programsFailed, refetch: refetchPrograms } = usePrograms()
+  const { data: plans = [], isLoading: isPlansLoading, isLoadingError: plansFailed, refetch: refetchPlans } = usePlans()
   const { data: browsableRoutines = [] } = useBrowsableRoutines()
   const { data: profileData } = useProfile()
   const regeneratePlan = useRegeneratePlan()
@@ -281,6 +282,7 @@ export function DashboardScreen() {
           <CustomPlansTab
             plans={plans}
             isLoading={isPlansLoading}
+            onRetry={plansFailed ? () => refetchPlans() : undefined}
             routines={browsableRoutines}
             isStarting={startSession.isPending}
             onGenerate={() => navigation.navigate('GenerateWorkout')}
@@ -298,6 +300,10 @@ export function DashboardScreen() {
             {[1, 2, 3, 4].map((row) => (
               <SkeletonBox key={row} height={56} />
             ))}
+          </View>
+        ) : programsFailed ? (
+          <View style={styles.message}>
+            <ErrorState variant="inline" what="your plan" onRetry={() => refetchPrograms()} />
           </View>
         ) : !activeProgram ? (
           <View style={styles.message}>

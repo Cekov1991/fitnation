@@ -200,7 +200,7 @@ export function ProgramDetailScreen({ route, navigation }: Props) {
     return (
       <Page>
         {bar}
-        <ErrorState message="Failed to load program" onRetry={() => refetch()} />
+        <ErrorState what="this program" onRetry={() => refetch()} />
       </Page>
     )
   }
