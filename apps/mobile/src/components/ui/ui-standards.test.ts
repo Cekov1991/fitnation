@@ -66,12 +66,7 @@ describe('ui standards', () => {
     const nativewind = /className="[^"]*\b(?:py-4[^"]*rounded-(?:xl|2xl)|rounded-(?:xl|2xl)[^"]*py-4)\b[^"]*"/g;
     // … or the brand gradient wrapped around padding.
     const gradient = /<LinearGradient[^>]*colors=\{\[colors\.primary,\s*colors\.secondary\]\}/g;
-    const allow = new Set<string>([
-      // The summary's Award medallion is an 80px decorative gradient disc, not a button.
-      'screens/placeholders/WorkoutSummaryScreen.tsx',
-    ]);
     const gradientOwners = new Set<string>([
-      ...allow,
       // Brand-gradient surfaces (cards, the tab strip's active pill, the timer ring), not buttons.
       'components/ui/GradientText.tsx',
       // The start chat's reply bubble and progress line.
@@ -79,7 +74,6 @@ describe('ui standards', () => {
       'components/progress/BalanceModal.tsx',
       'components/progress/StrengthScoreModal.tsx',
       'components/progress/WeeklyProgressModal.tsx',
-      'screens/placeholders/WorkoutSummaryScreen.tsx',
     ]);
     expect([...offenders(everything(), nativewind), ...offenders(everything(), gradient, gradientOwners)]).toEqual([]);
   });

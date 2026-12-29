@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
-import { Calendar, ChevronRight, Pencil, SlidersHorizontal, Trophy, Zap } from 'lucide-react-native'
+import { Calendar, Pencil, SlidersHorizontal, Trophy, Zap } from 'lucide-react-native'
 import {
   estimateWorkoutDuration,
   labelFor,
@@ -41,7 +41,9 @@ import type { AdjustPlanInput, PlanProfileSettings } from '../../components/ui/A
 import { Big } from '../../components/ui/Big'
 import { Button, BUTTON, useButtonContentColor } from '../../components/ui/Button'
 import { EmptyState } from '../../components/ui/EmptyState'
+import { LineRow } from '../../components/ui/LineRow'
 import { Page } from '../../components/ui/Page'
+import { PageFooter } from '../../components/ui/PageFooter'
 import { PlanGeneratingOverlay, type PlanBuildStage } from '../../components/ui/PlanGeneratingOverlay'
 import { RoundButton } from '../../components/ui/RoundButton'
 import { PageTitle } from '../../components/ui/ScreenHeader'
@@ -301,16 +303,11 @@ export function DashboardScreen() {
           <View style={styles.message}>
             <Big>No active program</Big>
             {inactiveNonAutoPrograms.map((program) => (
-              <TouchableOpacity
+              <LineRow
                 key={program.id}
-                activeOpacity={0.7}
-                accessibilityRole="button"
+                title={program.name}
                 onPress={() => navigation.navigate('ProgramDetail', { programId: program.id })}
-                style={[styles.program, { borderBottomColor: colors.borderSubtle }]}
-              >
-                <Text style={[styles.programName, { color: colors.textPrimary }]}>{program.name}</Text>
-                <ChevronRight size={20} color={colors.textMuted} />
-              </TouchableOpacity>
+              />
             ))}
             <Button
               label="Generate Personalized Plan"
@@ -402,9 +399,9 @@ export function DashboardScreen() {
 
       {/* Under the list, not in it: it is always on the screen, however long the workout is. */}
       {activeTab === 'programs' && !isPlanComplete && selectedWorkout && (
-        <View style={styles.startBar}>
+        <PageFooter inTabs>
           <Button label="Start Workout" loading={startSession.isPending} onPress={handleStartSelectedWorkout} />
-        </View>
+        </PageFooter>
       )}
 
       <AdjustPlanSheet
@@ -445,8 +442,4 @@ const styles = StyleSheet.create({
   underIcon: { marginTop: 14 },
   body: { ...TYPE.body, marginTop: 4 },
   strong: { fontWeight: '600' },
-  program: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, borderBottomWidth: 1 },
-  programName: { ...TYPE.name, flex: 1 },
-
-  startBar: { paddingHorizontal: SCREEN.paddingX, paddingTop: 10, paddingBottom: 8 },
 })

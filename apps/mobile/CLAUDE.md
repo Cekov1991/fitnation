@@ -41,6 +41,10 @@ spellings of the same caption.
 | A button with only an icon: back, edit, plus, minus | `ui/RoundButton` (`label` says what it does) |
 | Something to choose: a day, a filter, an answer | `ui/Pill`, a set of them `ui/PillRow`; with a second line `ui/Choice` |
 | Two or three faces of one page (My Program / Custom Plans) | `ui/WordTabs` |
+| A big number with its name under it | `ui/Figure` (`huge`, `big`, `small`) |
+| A row of words with a hairline (what was done, a program, a record) | `ui/LineRow` |
+| The page's main button, always on the screen | `ui/PageFooter` under the ScrollView |
+| The week's workouts as dots | `ui/WeekDots` |
 | Something that fades into the page: a photo, a list under a button | `ui/PageFade`, the only gradient in the app |
 | A load that failed | `ui/ErrorState` (`onRetry`) |
 | Nothing to show — full page, or in the flow of a list | `ui/EmptyState` (`variant="page" \| "inline"`) |

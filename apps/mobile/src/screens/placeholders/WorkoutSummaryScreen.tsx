@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AppState, ScrollView, Text, View } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
-import { LinearGradient } from 'expo-linear-gradient'
-import { Award, CheckCircle2, Clock, Dumbbell, Target, TrendingUp, Trophy } from 'lucide-react-native'
+import { AppState, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Trophy } from 'lucide-react-native'
 import {
   useCalendar,
   useProfile,
@@ -21,13 +19,19 @@ import {
 } from '@fit-nation/shared'
 import type { SessionExerciseDetail, SetLogResource } from '@fit-nation/shared'
 import { useTheme } from '../../context/ThemeContext'
-import { SCREEN } from '../../constants/layout'
-import { SkeletonBox } from '../../components/ui/SkeletonBox'
-import { GradientText } from '../../components/ui/GradientText'
-import { Button, BUTTON, useButtonContentColor } from '../../components/ui/Button'
-import { Card } from '../../components/ui/Card'
+import { SCREEN, SECTION_GAP } from '../../constants/layout'
+import { TYPE } from '../../constants/type'
+import { Big, Key } from '../../components/ui/Big'
+import { Button } from '../../components/ui/Button'
 import { ErrorState } from '../../components/ui/ErrorState'
+import { Figure } from '../../components/ui/Figure'
+import { LineRow } from '../../components/ui/LineRow'
+import { Page } from '../../components/ui/Page'
+import { PageFooter } from '../../components/ui/PageFooter'
+import { SectionHeader } from '../../components/ui/SectionHeader'
 import { SectionLabel } from '../../components/ui/SectionLabel'
+import { SkeletonBox } from '../../components/ui/SkeletonBox'
+import { WeekDots } from '../../components/ui/WeekDots'
 import { nextUp } from '../../lib/nextUp'
 import { goodWorkoutFinished, wasGoodWorkout } from '../../lib/storeReview'
 import type { AppScreenProps } from '../../navigation/types'
@@ -37,7 +41,6 @@ type Props = AppScreenProps<'WorkoutSummary'>
 export function WorkoutSummaryScreen({ route, navigation }: Props) {
   const { sessionId, newPrs = [] } = route.params
   const { colors } = useTheme()
-  const doneContentColor = useButtonContentColor('primary')
   const numericSessionId = Number(sessionId)
   const { data: sessionData, isLoading, isError, refetch } = useSession(numericSessionId)
   const weightUnit = useWeightUnit()
@@ -57,10 +60,9 @@ export function WorkoutSummaryScreen({ route, navigation }: Props) {
   const [monday] = useState(() => formatCalendarDateKey(getWeekStartMonday(new Date())))
   const { data: week } = useCalendar(monday, addDaysToCalendarDateKey(monday, 6))
   const { data: user } = useProfile()
-  const weekSoFar = getWeekSoFarMessage(
-    workoutsThisWeek(week?.sessions ?? [], numericSessionId),
-    user?.profile?.training_days_per_week
-  )
+  const daysPerWeek = user?.profile?.training_days_per_week
+  const doneThisWeek = workoutsThisWeek(week?.sessions ?? [], numericSessionId)
+  const weekSoFar = getWeekSoFarMessage(doneThisWeek, daysPerWeek)
 
   // This screen opens once per finished workout, so it is where they count.
   const countedRef = useRef(false)
@@ -89,178 +91,129 @@ export function WorkoutSummaryScreen({ route, navigation }: Props) {
 
   if (isLoading) {
     return (
-      <SafeAreaView className="flex-1" style={{ backgroundColor: colors.bgBase }}>
-        <View style={{ paddingHorizontal: SCREEN.paddingX, paddingTop: SCREEN.paddingTop }}>
-          <SkeletonBox height={140} style={{ marginBottom: 16 }} />
-          <SkeletonBox height={170} style={{ marginBottom: 16 }} />
+      <Page>
+        <View style={[styles.content, styles.loading]}>
+          <SkeletonBox height={80} />
+          <SkeletonBox height={150} />
           <SkeletonBox height={220} />
         </View>
-      </SafeAreaView>
+      </Page>
     )
   }
 
   if (isError || !sessionData) {
     return (
-      <SafeAreaView className="flex-1" style={{ backgroundColor: colors.bgBase }}>
+      <Page>
         <ErrorState message="Failed to load workout summary" onRetry={() => refetch()} />
-      </SafeAreaView>
+      </Page>
     )
   }
 
   return (
-    <SafeAreaView className="flex-1" style={{ backgroundColor: colors.bgBase }}>
-      <ScrollView
-        className="flex-1"
-        contentContainerStyle={{ paddingHorizontal: SCREEN.paddingX, paddingTop: 12, paddingBottom: SCREEN.paddingBottom }}
-        showsVerticalScrollIndicator={false}
-      >
-        <View className="items-center mb-6">
-          <LinearGradient
-            colors={[colors.primary, colors.secondary]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            style={{ width: 80, height: 80, borderRadius: 40, alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}
-          >
-            <Award size={36} color={colors.textButton} />
-          </LinearGradient>
-          <GradientText style={{ fontSize: 34, fontWeight: '800', marginBottom: 6 }}>Great Work!</GradientText>
-          <Text style={{ fontSize: 16, color: colors.textSecondary }}>Workout completed successfully</Text>
-          {weekSoFar && (
-            // Holds its place until the week is known, so nothing moves when it is.
-            <Text style={{ fontSize: 16, fontWeight: '700', color: colors.textPrimary, marginTop: 8, opacity: week ? 1 : 0 }}>
-              {weekSoFar}
-            </Text>
+    <Page>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <Big style={styles.great}>
+          Great <Key>Work!</Key>
+        </Big>
+        <Text style={[styles.sub, { color: colors.textSecondary }]}>Workout completed successfully</Text>
+        {weekSoFar && (
+          // Holds its place until the week is known, so nothing moves when it is.
+          <View style={[styles.week, !week && styles.hidden]}>
+            <WeekDots done={doneThisWeek} goal={daysPerWeek} words={weekSoFar} />
+          </View>
+        )}
+
+        <View style={styles.figures}>
+          <Figure style={styles.half} value={duration} label="Duration" />
+          <Figure style={styles.half} value={String(exercises.length)} label="Exercises" />
+          <Figure style={styles.half} value={String(stats.totalSets)} label="Total Sets" />
+          <Figure
+            style={styles.half}
+            value={stats.hasWeighted ? formatWeight(stats.weightedVolume) : String(stats.bodyweightReps)}
+            label={stats.hasWeighted ? `Volume (${weightUnit})` : 'Total Reps'}
+          />
+          {stats.hasBodyweight && stats.hasWeighted && (
+            <Figure style={styles.half} value={String(stats.bodyweightReps)} label="Bodyweight Reps" />
           )}
         </View>
 
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 20 }}>
-          <View className="rounded-2xl p-4 border" style={{ width: '48%', backgroundColor: colors.bgSurface, borderColor: colors.borderSubtle }}>
-            <Clock size={18} color={colors.primary} style={{ marginBottom: 8 }} />
-            <Text style={{ fontSize: 24, fontWeight: '700', color: colors.textPrimary }}>{duration}</Text>
-            <Text style={{ fontSize: 12, color: colors.textSecondary }}>Duration</Text>
-          </View>
-          <View className="rounded-2xl p-4 border" style={{ width: '48%', backgroundColor: colors.bgSurface, borderColor: colors.borderSubtle }}>
-            <Dumbbell size={18} color={colors.secondary} style={{ marginBottom: 8 }} />
-            <Text style={{ fontSize: 24, fontWeight: '700', color: colors.textPrimary }}>{exercises.length}</Text>
-            <Text style={{ fontSize: 12, color: colors.textSecondary }}>Exercises</Text>
-          </View>
-          <View className="rounded-2xl p-4 border" style={{ width: '48%', backgroundColor: colors.bgSurface, borderColor: colors.borderSubtle }}>
-            <Target size={18} color={colors.primary} style={{ marginBottom: 8 }} />
-            <Text style={{ fontSize: 24, fontWeight: '700', color: colors.textPrimary }}>{stats.totalSets}</Text>
-            <Text style={{ fontSize: 12, color: colors.textSecondary }}>Total Sets</Text>
-          </View>
-          <View className="rounded-2xl p-4 border" style={{ width: '48%', backgroundColor: colors.bgSurface, borderColor: colors.borderSubtle }}>
-            <TrendingUp size={18} color={colors.secondary} style={{ marginBottom: 8 }} />
-            <Text style={{ fontSize: 24, fontWeight: '700', color: colors.textPrimary }}>
-              {stats.hasWeighted ? formatWeight(stats.weightedVolume) : stats.bodyweightReps}
-            </Text>
-            <Text style={{ fontSize: 12, color: colors.textSecondary }}>
-              {stats.hasWeighted ? `Volume (${weightUnit})` : 'Total Reps'}
-            </Text>
-          </View>
-        </View>
-
-        {stats.hasBodyweight && stats.hasWeighted && (
-          <View className="rounded-2xl p-5 border mb-5" style={{ backgroundColor: colors.bgSurface, borderColor: colors.borderSubtle }}>
-            <Text style={{ fontSize: 13, color: colors.textSecondary, marginBottom: 6 }}>Bodyweight Reps</Text>
-            <Text style={{ fontSize: 30, fontWeight: '800', color: colors.textPrimary }}>{stats.bodyweightReps}</Text>
-          </View>
-        )}
-
         {next && (
-          <Card style={{ marginBottom: 20 }}>
-            <SectionLabel tone="muted" style={{ marginBottom: 6 }}>Next Up</SectionLabel>
-            <Text style={{ fontSize: 17, fontWeight: '700', color: colors.textPrimary }}>{next.name}</Text>
-            <Text style={{ fontSize: 14, color: colors.textSecondary, marginTop: 2 }}>{next.meta}</Text>
-          </Card>
+          <View style={styles.next}>
+            <SectionLabel style={styles.nextLabel}>Next Up</SectionLabel>
+            <Text style={[styles.nextName, { color: colors.textPrimary }]}>{next.name}</Text>
+            <Text style={[styles.sub, { color: colors.textSecondary }]}>{next.meta}</Text>
+          </View>
         )}
 
         {visiblePrs.length > 0 && (
-          <View className="mb-5">
-            <View className="flex-row items-center gap-2 mb-3">
-              <Trophy size={18} color={colors.primary} />
-              <Text style={{ fontSize: 20, fontWeight: '700', color: colors.textPrimary }}>New Personal Records</Text>
-            </View>
-            <View style={{ gap: 10 }}>
-              {visiblePrs.map((pr) => (
-                <View
-                  key={`${pr.exercise_id}-${pr.pr_type}`}
-                  className="rounded-xl p-4 border"
-                  style={{ backgroundColor: colors.bgSurface, borderColor: colors.borderSubtle }}
-                >
-                  <Text style={{ fontSize: 14, fontWeight: '700', color: colors.textPrimary, marginBottom: 2 }}>{pr.exercise_name}</Text>
-                  <Text style={{ fontSize: 12, color: colors.textSecondary, marginBottom: 4 }}>
-                    {pr.pr_type === 'weight' ? 'Max weight' : 'Max reps'}
-                    {pr.previous_best > 0 && (
-                      <Text>
-                        {' · was '}
-                        {pr.pr_type === 'weight' ? `${formatWeight(pr.previous_best)} ${weightUnit}` : `${pr.previous_best} reps`}
-                      </Text>
-                    )}
-                  </Text>
-                  <View className="flex-row items-center justify-between">
-                    <Text style={{ fontSize: 18, fontWeight: '800', color: colors.primary }}>
-                      {pr.pr_type === 'weight' ? `${formatWeight(pr.new_best)} ${weightUnit}` : `${pr.new_best} reps`}
-                    </Text>
-                    <Text style={{ fontSize: 11, fontWeight: '700', color: colors.done }}>NEW PR</Text>
-                  </View>
-                </View>
-              ))}
-            </View>
-          </View>
-        )}
-
-        <View className="mb-6">
-          <Text style={{ fontSize: 20, fontWeight: '700', color: colors.textPrimary, marginBottom: 10 }}>Exercise Summary</Text>
-          <View style={{ gap: 10 }}>
-            {exercises.map((exercise, index) => {
-              const loggedSets = exercise.logged_sets ?? []
-              const isBodyweight = exercise.session_exercise.progression_mode === 'total_reps'
-              const totalReps = loggedSets.reduce((sum: number, set: SetLogResource) => sum + set.reps, 0)
-              const bestSet = loggedSets.reduce<SetLogResource | null>((best, current) => {
-                if (!best) return current
-                return current.weight * current.reps > best.weight * best.reps ? current : best
-              }, null)
-              const volume = loggedSets.reduce((sum: number, set: SetLogResource) => sum + set.weight * set.reps, 0)
-
+          <>
+            <SectionHeader title="New Personal Records" style={styles.header} />
+            {visiblePrs.map((pr) => {
+              const amount = (value: number) => (pr.pr_type === 'weight' ? `${formatWeight(value)} ${weightUnit}` : `${value} reps`)
               return (
-                <View key={exercise.session_exercise.id} className="rounded-xl p-4 border" style={{ backgroundColor: colors.bgSurface, borderColor: colors.borderSubtle }}>
-                  <View className="flex-row items-start justify-between">
-                    <View style={{ flex: 1, marginRight: 8 }}>
-                      <Text style={{ fontSize: 14, fontWeight: '700', color: colors.textPrimary, marginBottom: 2 }}>
-                        {index + 1}. {exercise.session_exercise.exercise?.name ?? 'Exercise'}
-                      </Text>
-                      <Text style={{ fontSize: 12, color: colors.textSecondary }}>
-                        {loggedSets.length} set{loggedSets.length === 1 ? '' : 's'} completed
-                      </Text>
+                <LineRow
+                  key={`${pr.exercise_id}-${pr.pr_type}`}
+                  left={<Trophy size={20} color={colors.done} />}
+                  title={pr.exercise_name}
+                  detail={`${pr.pr_type === 'weight' ? 'Max weight' : 'Max reps'}${pr.previous_best > 0 ? ` · was ${amount(pr.previous_best)}` : ''}`}
+                  right={
+                    <View style={styles.record}>
+                      <Text style={[styles.best, { color: colors.textPrimary }]}>{amount(pr.new_best)}</Text>
+                      <Text style={[styles.newPr, { color: colors.done }]}>NEW PR</Text>
                     </View>
-                    {isBodyweight ? (
-                      <Text style={{ fontSize: 13, fontWeight: '700', color: colors.textPrimary }}>{totalReps} reps</Text>
-                    ) : (
-                      <Text style={{ fontSize: 13, fontWeight: '700', color: colors.textPrimary }}>
-                        {bestSet ? `${formatWeight(bestSet.weight)} ${weightUnit} × ${bestSet.reps}` : 'No sets'}
-                      </Text>
-                    )}
-                  </View>
-                  {!isBodyweight && volume > 0 && (
-                    <View className="flex-row items-center justify-between mt-3 pt-3" style={{ borderTopWidth: 1, borderTopColor: colors.borderSubtle }}>
-                      <Text style={{ fontSize: 12, color: colors.textSecondary }}>Volume</Text>
-                      <Text style={{ fontSize: 12, fontWeight: '700', color: colors.primary }}>{formatWeight(volume)} {weightUnit}</Text>
-                    </View>
-                  )}
-                </View>
+                  }
+                />
               )
             })}
-          </View>
-        </View>
+          </>
+        )}
 
-        <Button
-          label="Done"
-          variant="primary"
-          icon={<CheckCircle2 size={BUTTON.md.icon} color={doneContentColor} />}
-          onPress={handleDone}
-        />
+        <SectionHeader title="Exercise Summary" style={styles.header} />
+        {exercises.map((exercise, index) => {
+          const loggedSets = exercise.logged_sets ?? []
+          const isBodyweight = exercise.session_exercise.progression_mode === 'total_reps'
+          const totalReps = loggedSets.reduce((sum: number, set: SetLogResource) => sum + set.reps, 0)
+          const bestSet = loggedSets.reduce<SetLogResource | null>((best, current) => {
+            if (!best) return current
+            return current.weight * current.reps > best.weight * best.reps ? current : best
+          }, null)
+          const volume = loggedSets.reduce((sum: number, set: SetLogResource) => sum + set.weight * set.reps, 0)
+          const sets = `${loggedSets.length} set${loggedSets.length === 1 ? '' : 's'} completed`
+          const best = isBodyweight ? `${totalReps} reps` : bestSet ? `${formatWeight(bestSet.weight)} ${weightUnit} × ${bestSet.reps}` : null
+
+          return (
+            <LineRow
+              key={exercise.session_exercise.id}
+              title={`${index + 1}. ${exercise.session_exercise.exercise?.name ?? 'Exercise'}`}
+              detail={!isBodyweight && volume > 0 ? `${sets} · Volume ${formatWeight(volume)} ${weightUnit}` : sets}
+              right={best ?? <Text style={[styles.none, { color: colors.textMuted }]}>No sets</Text>}
+              last={index === exercises.length - 1}
+            />
+          )
+        })}
       </ScrollView>
-    </SafeAreaView>
+      <PageFooter>
+        <Button label="Done" onPress={handleDone} />
+      </PageFooter>
+    </Page>
   )
 }
+
+const styles = StyleSheet.create({
+  content: { paddingHorizontal: SCREEN.paddingX, paddingTop: SCREEN.paddingTop, paddingBottom: SCREEN.paddingBottom },
+  loading: { gap: 20 },
+  great: { fontSize: 34, lineHeight: 42 },
+  sub: { ...TYPE.body, marginTop: 2 },
+  week: { marginTop: 14 },
+  hidden: { opacity: 0 },
+  figures: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 22, marginTop: SECTION_GAP + 4 },
+  half: { width: '50%', paddingRight: 8 },
+  next: { marginTop: SECTION_GAP + 8 },
+  nextLabel: { marginBottom: 2 },
+  nextName: TYPE.mid,
+  header: { marginBottom: 4 },
+  record: { alignItems: 'flex-end' },
+  best: { ...TYPE.name, fontWeight: '700' },
+  newPr: { fontSize: 12, lineHeight: 18, fontWeight: '700' },
+  none: TYPE.name,
+})
