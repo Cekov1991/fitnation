@@ -21,6 +21,8 @@ export function useWorkoutAlreadyHere(templateId: number) {
       [
         queryClient.getQueryData<ProgramResource[]>(queryKeys.programs.all()),
         queryClient.getQueryData<ProgramResource[]>(queryKeys.plans.all()),
+        // The list, and every routine that was opened.
+        queryClient.getQueriesData<ProgramResource | ProgramResource[]>({ queryKey: queryKeys.routines.all() }).flatMap(([, data]) => data ?? []),
       ],
       templateId
     )

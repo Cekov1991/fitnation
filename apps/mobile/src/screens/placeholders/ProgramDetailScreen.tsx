@@ -16,7 +16,6 @@ import { ErrorState } from '../../components/ui/ErrorState'
 import { Page } from '../../components/ui/Page'
 import { PageTitle, ScreenBar } from '../../components/ui/ScreenHeader'
 import { SkeletonBox } from '../../components/ui/SkeletonBox'
-import { showToast } from '../../lib/toast'
 import {
   groupProgramWeeks,
   isWorkoutCompleted,
@@ -34,13 +33,12 @@ interface DayRowProps {
   dayNumber: number
   /** The program's next workout: "Next up", and the Start button under it. */
   isNext: boolean
-  starting: boolean
   onPress: () => void
   onStart?: () => void
 }
 
 /** One day of a week: done, next, or still to come. */
-function DayRow({ workout, dayNumber, isNext, starting, onPress, onStart }: DayRowProps) {
+function DayRow({ workout, dayNumber, isNext, onPress, onStart }: DayRowProps) {
   const { colors } = useTheme()
   const completed = isWorkoutCompleted(workout)
   const exercises = workout.exercises ?? []
@@ -67,7 +65,7 @@ function DayRow({ workout, dayNumber, isNext, starting, onPress, onStart }: DayR
         </View>
         <ChevronRight size={20} color={colors.textMuted} />
       </TouchableOpacity>
-      {isNext && onStart && <Button label="Start Workout" loading={starting} onPress={onStart} style={styles.start} />}
+      {isNext && onStart && <Button label="Start Workout" onPress={onStart} style={styles.start} />}
     </View>
   )
 }
@@ -79,12 +77,11 @@ interface WeekRowProps {
   collapsible: boolean
   onToggle: () => void
   nextWorkoutId: number | null
-  starting: boolean
   onWorkoutPress: (workout: WorkoutTemplateResource) => void
   onStart: (workout: WorkoutTemplateResource) => void
 }
 
-function WeekRow({ week, expanded, collapsible, onToggle, nextWorkoutId, starting, onWorkoutPress, onStart }: WeekRowProps) {
+function WeekRow({ week, expanded, collapsible, onToggle, nextWorkoutId, onWorkoutPress, onStart }: WeekRowProps) {
   const { colors } = useTheme()
   const Chevron = expanded ? ChevronUp : ChevronDown
 
@@ -119,7 +116,6 @@ function WeekRow({ week, expanded, collapsible, onToggle, nextWorkoutId, startin
                 workout={workout}
                 dayNumber={index + 1}
                 isNext={isNext}
-                starting={isNext && starting}
                 onPress={() => onWorkoutPress(workout)}
                 onStart={isNext ? () => onStart(workout) : undefined}
               />
@@ -136,7 +132,7 @@ export function ProgramDetailScreen({ route, navigation }: Props) {
   const { colors } = useTheme()
   const { data: program, isError, refetch } = useProgram(programId)
   const known = useProgramAlreadyHere(programId)
-  const startSession = useStartWorkout()
+  const startWorkout = useStartWorkout()
   /** Weeks the user has opened or closed by hand; anything else falls back to the default. */
   const [toggled, setToggled] = useState<Record<number, boolean>>({})
 
@@ -158,25 +154,6 @@ export function ProgramDetailScreen({ route, navigation }: Props) {
       return
     }
     navigation.navigate('ManageExercises', { templateId: workout.id })
-  }
-
-  // Same route the dashboard's START WORKOUT takes: a session that hasn't been
-  // performed yet is previewed first, a resumed one goes straight in.
-  async function handleStart(workout: WorkoutTemplateResource) {
-    if (startSession.isPending) return
-    try {
-      const response = await startSession.mutateAsync(workout.id)
-      const session = response.data
-      if (!session?.id) return
-      if (!session.performed_at) {
-        navigation.navigate('WorkoutPreview', { sessionId: String(session.id) })
-      } else {
-        navigation.navigate('WorkoutSession', { sessionId: String(session.id) })
-      }
-    } catch (e) {
-      console.error('Failed to start workout', e)
-      showToast("Couldn't start the workout. Check your connection and try again.", 'error')
-    }
   }
 
   const bar = (
@@ -230,9 +207,8 @@ export function ProgramDetailScreen({ route, navigation }: Props) {
                 collapsible={week.status !== 'current'}
                 onToggle={() => setToggled((prev) => ({ ...prev, [week.weekNumber]: !expanded }))}
                 nextWorkoutId={nextWorkoutId}
-                starting={startSession.isPending}
                 onWorkoutPress={handleWorkoutPress}
-                onStart={handleStart}
+                onStart={(workout) => startWorkout(workout.id)}
               />
             )
           })

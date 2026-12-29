@@ -19,13 +19,12 @@ interface PlanReadyProps {
   freeDays: string | null
   /** Without access to the app yet, there is only one way on. */
   hasAccess: boolean
-  isStarting: boolean
   onStart: () => void
   onLeave: () => void
 }
 
 /** The end of the start: the plan that was just made, and its first workout one tap away. */
-export function PlanReady({ plan, answers, freeDays, hasAccess, isStarting, onStart, onLeave }: PlanReadyProps) {
+export function PlanReady({ plan, answers, freeDays, hasAccess, onStart, onLeave }: PlanReadyProps) {
   const { colors } = useTheme()
   const insets = useSafeAreaInsets()
   const days = plan.days.length
@@ -69,8 +68,8 @@ export function PlanReady({ plan, answers, freeDays, hasAccess, isStarting, onSt
         {freeDays && <Text style={[styles.free, { color: colors.textPrimary }]}>{freeDays}. No card needed.</Text>}
         {hasAccess ? (
           <>
-            <Button label="Start My First Workout" loading={isStarting} onPress={onStart} />
-            <Button label="Look Around First" variant="ghost" size="sm" disabled={isStarting} onPress={onLeave} />
+            <Button label="Start My First Workout" onPress={onStart} />
+            <Button label="Look Around First" variant="ghost" size="sm" onPress={onLeave} />
           </>
         ) : (
           <Button label="Continue" onPress={onLeave} />

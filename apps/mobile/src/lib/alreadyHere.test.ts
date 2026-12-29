@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { programIn, workoutIn } from './alreadyHere'
+import { openingExercises, programIn, workoutIn } from './alreadyHere'
 
 const push = { id: 11, name: 'Push Day', exercises: [{ id: 1 }], plan: undefined }
 const bare = { id: 12, name: 'Pull Day', exercises: undefined }
@@ -24,5 +24,35 @@ describe('what is already on the phone', () => {
 
   it('leaves out a workout that came without its exercises', () => {
     expect(workoutIn([[made]], 12)).toBeUndefined()
+  })
+})
+
+describe('what a workout can show before the server has answered', () => {
+  const day = {
+    id: 11,
+    exercises: [
+      { id: 5, name: 'Bench Press', image: 'bench.jpg', pivot: { id: 51, target_sets: 3 } },
+      { id: 6, name: 'Dip', image: null, pivot: { id: 52, target_sets: null } },
+    ],
+  } as any
+  const open = { performed_at: '2026-12-30T09:00:00Z', completed_at: null }
+
+  it('names and photos, in their order', () => {
+    expect(openingExercises(day).map((one) => [one.session_exercise.exercise?.name, one.session_exercise.exercise?.image, one.logged_sets])).toEqual([
+      ['Bench Press', 'bench.jpg', []],
+      ['Dip', null, []],
+    ])
+  })
+
+  it('nothing while another workout is open today: that one is what comes', () => {
+    expect(openingExercises(day, { ...open, workout_template_id: 12 })).toEqual([])
+    expect(openingExercises(day, { ...open, workout_template_id: 11 })).toHaveLength(2)
+    expect(openingExercises(day, { ...open, completed_at: '2026-12-30T10:00:00Z', workout_template_id: 12 })).toHaveLength(2)
+    expect(openingExercises(day, { ...open, performed_at: null, workout_template_id: 12 })).toHaveLength(2)
+  })
+
+  it('nothing for a blank workout, or one the phone does not have', () => {
+    expect(openingExercises(undefined)).toEqual([])
+    expect(openingExercises({ id: 11, exercises: null })).toEqual([])
   })
 })

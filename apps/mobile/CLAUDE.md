@@ -86,7 +86,7 @@ spellings of the same caption.
 | One exercise sliding in for another in the live session | `workout-session/PageSlide`: the slide starts with the tap. The two likeliest pages are drawn ahead (`AHEAD_MAX`; more of them slow down logging a set), any other comes in as `PageOutline` |
 | The heavy part of a page that slides in: a long list, a chart, rows that can be dragged | `ui/OnceArrived`: it comes when the page stands still. Until then something light (`exercises/ExerciseRowsLoading`), or, with `alike`, plain rows in the same place (`ExerciseRestingRow`) |
 | What Home already loaded, on a page that asks for it again | `hooks/useAlreadyHere`: the page comes in with its words, not with gray boxes |
-| Starting a workout | `hooks/useStartWorkout`: the button turns until the workout is there, then its page slides in finished |
+| Starting a workout | `hooks/useStartWorkout`: its page comes up with the tap, with what the phone knows (`workout-session/WorkoutOpening`), and asks the server itself (`hooks/useStartedWorkout`). The top of the opening and of the live page is the same, so only the sets are seen coming |
 | Something over the bottom of the live session (rest timer, Finish Workout) | `workout-session/SessionDock`; the page under it keeps `sessionDockHeight` free |
 
 ### Rule 2 — numbers live in tokens, not in screens

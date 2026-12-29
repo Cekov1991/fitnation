@@ -207,7 +207,9 @@ describe('ui standards', () => {
     expect(offenders(screens(), /<SearchField[^>]*autoFocus/g)).toEqual([]);
   });
 
-  it('a workout is started with useStartWorkout, which has it ready before its page slides in', () => {
+  it('a workout is started with useStartWorkout: its page comes up with the tap and asks the server itself', () => {
     expect(offenders(everything(), /\buseStartSession\b/g)).toEqual([]);
+    expect(offenders(everything(), /sessionsApi\.startSession\b/g)).toEqual([]);
+    expect(offenders(everything(), /['"]WorkoutSession['"], \{ templateId/g)).toEqual([]);
   });
 });

@@ -26,8 +26,6 @@ import { firstNameOf, greeting } from '../../lib/firstName'
 import { showsNutrition } from '../../lib/nutrition'
 import { planWeeks } from '../../lib/planShape'
 import { isWorkoutCompleted, workoutMetaLine } from '../../lib/programOverview'
-import { startedSessionRoute } from '../../lib/startedSession'
-import { showToast } from '../../lib/toast'
 import { SCREEN } from '../../constants/layout'
 import { TYPE } from '../../constants/type'
 
@@ -93,7 +91,7 @@ export function DashboardScreen() {
   const { data: browsableRoutines = [] } = useBrowsableRoutines()
   const { data: profileData } = useProfile()
   const regeneratePlan = useRegeneratePlan()
-  const startSession = useStartWorkout()
+  const startWorkout = useStartWorkout()
   const updateProfile = useUpdateProfile()
 
   const profile = profileData?.profile ?? null
@@ -224,45 +222,13 @@ export function DashboardScreen() {
     navigation.navigate('SessionDetail', { sessionId: String(sessionId) })
   }
 
-  const handleStartSelectedWorkout = async () => {
+  const handleStartSelectedWorkout = () => {
     const templateId = effectiveSelectedId ?? activeProgram?.next_workout?.id
-    if (!templateId) return
-    try {
-      const route = startedSessionRoute(await startSession.mutateAsync(templateId))
-      if (route?.name === 'WorkoutPreview') navigation.navigate('WorkoutPreview', route.params)
-      else if (route) navigation.navigate('WorkoutSession', route.params)
-    } catch (e) {
-      console.error('Failed to start workout', e)
-      showToast("Couldn't start the workout. Check your connection and try again.", 'error')
-    }
+    if (templateId) startWorkout(templateId)
   }
 
   const handleEditWorkout = (templateId: number) => {
     navigation.navigate('ManageExercises', { templateId })
-  }
-
-  const handleStartBlankSession = async () => {
-    try {
-      const response = await startSession.mutateAsync(undefined)
-      const session = (response as any).data?.session || (response as any).data
-      if (session?.id) {
-        navigation.navigate('WorkoutSession', { sessionId: String(session.id) })
-      }
-    } catch (e) {
-      console.error('Failed to start blank session', e)
-    }
-  }
-
-  const handleStartPlanWorkout = async (templateId: number) => {
-    try {
-      const response = await startSession.mutateAsync(templateId)
-      const session = (response as any).data?.session || (response as any).data
-      if (session?.id) {
-        navigation.navigate('WorkoutSession', { sessionId: String(session.id) })
-      }
-    } catch (e) {
-      console.error('Failed to start workout', e)
-    }
   }
 
   const isBuilding = isRegenerating || regeneratePlan.isPending
@@ -284,14 +250,13 @@ export function DashboardScreen() {
             isLoading={isPlansLoading}
             onRetry={plansFailed ? () => refetchPlans() : undefined}
             routines={browsableRoutines}
-            isStarting={startSession.isPending}
             onGenerate={() => navigation.navigate('GenerateWorkout')}
             onOpenRoutine={(routineId) => navigation.navigate('RoutineDetail', { routineId })}
             onSeeAll={() => navigation.navigate('Tabs', { screen: 'Plans' })}
             onEditWorkout={(templateId) => navigation.navigate('EditWorkout', { templateId })}
-            onStartWorkout={handleStartPlanWorkout}
+            onStartWorkout={startWorkout}
             onCreatePlan={() => navigation.navigate('CreatePlan')}
-            onStartBlank={handleStartBlankSession}
+            onStartBlank={() => startWorkout()}
           />
         ) : isProgramsLoading ? (
           <View style={styles.loading}>
@@ -406,7 +371,7 @@ export function DashboardScreen() {
       {/* Under the list, not in it: it is always on the screen, however long the workout is. */}
       {activeTab === 'programs' && !isPlanComplete && selectedWorkout && (
         <PageFooter inTabs>
-          <Button label="Start Workout" loading={startSession.isPending} onPress={handleStartSelectedWorkout} />
+          <Button label="Start Workout" onPress={handleStartSelectedWorkout} />
         </PageFooter>
       )}
 

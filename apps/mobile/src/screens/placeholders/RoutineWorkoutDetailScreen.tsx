@@ -13,7 +13,6 @@ import { PageFooter } from '../../components/ui/PageFooter'
 import { PageTitle, ScreenBar } from '../../components/ui/ScreenHeader'
 import { SkeletonBox } from '../../components/ui/SkeletonBox'
 import { workoutMetaLine } from '../../lib/programOverview'
-import { showToast } from '../../lib/toast'
 import type { AppScreenProps } from '../../navigation/types'
 
 type Props = AppScreenProps<'RoutineWorkoutDetail'>
@@ -21,7 +20,7 @@ type Props = AppScreenProps<'RoutineWorkoutDetail'>
 export function RoutineWorkoutDetailScreen({ route, navigation }: Props) {
   const { routineId, workoutId } = route.params
   const { data: routine, isLoading, isError, refetch } = useBrowsableRoutine(routineId)
-  const startSession = useStartWorkout()
+  const startWorkout = useStartWorkout()
   const { data: todayWorkout } = useTodayWorkout()
 
   const workout = useMemo(() => {
@@ -29,21 +28,13 @@ export function RoutineWorkoutDetailScreen({ route, navigation }: Props) {
     return routine.workout_templates.find((w: WorkoutTemplateResource) => w.id === workoutId) ?? null
   }, [routine, workoutId])
 
-  async function handleStartWorkout() {
+  function handleStartWorkout() {
     const activeSession = todayWorkout?.session
     if (activeSession && !activeSession.completed_at && activeSession.workout_template_id === workoutId) {
       navigation.navigate('WorkoutSession', { sessionId: String(activeSession.id) })
       return
     }
-    try {
-      const response = await startSession.mutateAsync(workoutId)
-      const session = (response as any)?.data?.session || (response as any)?.data
-      if (session?.id) {
-        navigation.navigate('WorkoutSession', { sessionId: String(session.id) })
-      }
-    } catch (e: any) {
-      showToast(e?.message || 'Failed to start workout', 'error')
-    }
+    startWorkout(workoutId)
   }
 
   const bar = (
@@ -98,7 +89,6 @@ export function RoutineWorkoutDetailScreen({ route, navigation }: Props) {
         <Button
           label={hasActiveSession ? 'Continue Workout' : 'Start Workout'}
           variant={hasActiveSession ? 'accent' : 'primary'}
-          loading={startSession.isPending}
           onPress={handleStartWorkout}
         />
       </PageFooter>

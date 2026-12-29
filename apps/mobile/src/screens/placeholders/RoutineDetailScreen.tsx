@@ -15,7 +15,6 @@ import { Pill } from '../../components/ui/Pill'
 import { PageTitle, ScreenBar } from '../../components/ui/ScreenHeader'
 import { SectionLabel } from '../../components/ui/SectionLabel'
 import { SkeletonBox } from '../../components/ui/SkeletonBox'
-import { showToast } from '../../lib/toast'
 import type { AppScreenProps } from '../../navigation/types'
 
 type Props = AppScreenProps<'RoutineDetail'>
@@ -24,24 +23,16 @@ export function RoutineDetailScreen({ route, navigation }: Props) {
   const { routineId } = route.params
   const { colors } = useTheme()
   const { data: routine, isLoading, isError, refetch } = useBrowsableRoutine(routineId)
-  const startSession = useStartWorkout()
+  const startWorkout = useStartWorkout()
   const { data: todayWorkout } = useTodayWorkout()
 
-  async function handleStartWorkout(templateId: number) {
+  function handleStartWorkout(templateId: number) {
     const activeSession = todayWorkout?.session
     if (activeSession && !activeSession.completed_at && activeSession.workout_template_id === templateId) {
       navigation.navigate('WorkoutSession', { sessionId: String(activeSession.id) })
       return
     }
-    try {
-      const response = await startSession.mutateAsync(templateId)
-      const session = (response as any)?.data?.session || (response as any)?.data
-      if (session?.id) {
-        navigation.navigate('WorkoutSession', { sessionId: String(session.id) })
-      }
-    } catch (e: any) {
-      showToast(e?.message || 'Failed to start workout', 'error')
-    }
+    startWorkout(templateId)
   }
 
   const bar = (
@@ -103,7 +94,6 @@ export function RoutineDetailScreen({ route, navigation }: Props) {
                           label={action}
                           spoken={`${action} ${workout.name}`}
                           accent={!!hasActive}
-                          disabled={startSession.isPending}
                           onPress={() => handleStartWorkout(workout.id)}
                         />
                       }

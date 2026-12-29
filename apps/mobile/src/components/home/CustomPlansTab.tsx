@@ -24,7 +24,6 @@ interface CustomPlansTabProps {
   onRetry?: () => void
   routines: RoutinePlanResource[]
   /** A workout is being started: every way to start another one waits. */
-  isStarting: boolean
   onGenerate: () => void
   onOpenRoutine: (routineId: number) => void
   onSeeAll: () => void
@@ -78,7 +77,6 @@ export function CustomPlansTab(props: CustomPlansTabProps) {
                     small
                     label="Start"
                     spoken={`Start ${workout.name}`}
-                    disabled={props.isStarting}
                     onPress={() => props.onStartWorkout(workout.id)}
                   />
                 }
@@ -100,7 +98,6 @@ export function CustomPlansTab(props: CustomPlansTabProps) {
         label="Start Blank Session"
         variant="secondary"
         icon={<Play size={BUTTON.md.icon} color={colors.primary} />}
-        loading={props.isStarting}
         onPress={props.onStartBlank}
       />
     </>
