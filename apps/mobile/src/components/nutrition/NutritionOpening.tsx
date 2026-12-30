@@ -64,7 +64,7 @@ export function NutritionOpening({ day, onClose }: NutritionOpeningProps) {
             <View style={[styles.three, styles.macros]}>
               {['Protein', 'Carbs', 'Fat'].map((name) => (
                 <View key={name} style={styles.cell}>
-                  <Text style={[TYPE.label, { color: colors.textSecondary }]}>{name}</Text>
+                  <Text style={[TYPE.label, styles.macroName, { color: colors.textSecondary }]}>{name}</Text>
                   <View style={[styles.macroBar, track]} />
                 </View>
               ))}
@@ -130,10 +130,11 @@ const styles = StyleSheet.create({
   three: { flexDirection: 'row', gap: 16 },
   cell: { flex: 1, minWidth: 0 },
   macros: { marginTop: 26 },
+  macroName: { textAlign: 'center' },
   macroBar: { height: DAY.macroBar, marginTop: DAY.number + 6, borderRadius: 3 },
   extras: { marginTop: 24, paddingVertical: 6, borderTopWidth: 1, borderBottomWidth: 1 },
   // The value and the line under it come below
-  extra: { height: DAY.extras, flexDirection: 'row', alignItems: 'center', gap: 6, paddingBottom: DAY.value + DAY.line + 2 },
+  extra: { height: DAY.extras, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingBottom: DAY.value + DAY.line + 2 },
   meal: { height: DAY.meal, justifyContent: 'center', paddingBottom: 2, marginTop: DAY.plan + 10 },
 
   tabs: { flexDirection: 'row', paddingHorizontal: 6 },
