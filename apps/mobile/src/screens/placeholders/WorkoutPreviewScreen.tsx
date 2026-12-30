@@ -1,6 +1,7 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, type ReactNode } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
-import { Plus, RefreshCw, X } from 'lucide-react-native'
+import { usePreventRemove } from '@react-navigation/native'
+import { Plus, RefreshCw } from 'lucide-react-native'
 import {
   useSession,
   useRegenerateDraftSession,
@@ -20,13 +21,13 @@ import { EditTargetsSheet, type ExerciseTargets } from '../../components/exercis
 import { exerciseActions } from '../../components/exercises/exerciseActions'
 import { ExerciseSwipeRow, SWIPE_ROW_GAP, type OpenRows } from '../../components/exercises/ExerciseSwipeRow'
 import { ActionSheet } from '../../components/ui/ActionSheet'
-import { Button, BUTTON, useButtonContentColor } from '../../components/ui/Button'
+import { Key } from '../../components/ui/Big'
+import { Button, BUTTON } from '../../components/ui/Button'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { ErrorState } from '../../components/ui/ErrorState'
 import { Page } from '../../components/ui/Page'
 import { PageFooter } from '../../components/ui/PageFooter'
-import { ScreenHeader } from '../../components/ui/ScreenHeader'
-import { SectionLabel } from '../../components/ui/SectionLabel'
+import { PageTitle, ScreenBar } from '../../components/ui/ScreenHeader'
 import { SkeletonBox } from '../../components/ui/SkeletonBox'
 import { SortableList } from '../../components/ui/SortableList'
 import type { AppScreenProps } from '../../navigation/types'
@@ -39,8 +40,6 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
   const { colors } = useTheme()
   const numericSessionId = Number(sessionId)
   const weightUnit = useWeightUnit()
-  const secondaryContent = useButtonContentColor('secondary')
-  const destructiveContent = useButtonContentColor('destructive')
 
   const { data: draftSession, isLoading, refetch } = useSession(numericSessionId)
   const regenerateDraft = useRegenerateDraftSession()
@@ -74,8 +73,22 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
   const [menuExercise, setMenuExercise] = useState<SessionExerciseDetail | null>(null)
   const [cancelVisible, setCancelVisible] = useState(false)
 
+  // Leaving throws the workout away, so every way back asks first: the button,
+  // Android's own and the swipe. Not the ways on: the workout, or another one.
+  const isCleanExitRef = useRef(false)
+  usePreventRemove(!!draftSession, ({ data }) => {
+    if (isCleanExitRef.current) {
+      navigation.dispatch(data.action)
+      return
+    }
+    setCancelVisible(true)
+  })
+
   // The workout's page comes up with the tap, and asks the server itself.
-  const handleConfirm = () => navigation.replace('WorkoutSession', { sessionId, draft: { generationParams } })
+  const handleConfirm = () => {
+    isCleanExitRef.current = true
+    navigation.replace('WorkoutSession', { sessionId, draft: { generationParams } })
+  }
 
   const handleRegenerate = async () => {
     try {
@@ -85,6 +98,7 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
       })
       const newSessionId = response.data?.id
       if (newSessionId) {
+        isCleanExitRef.current = true
         navigation.replace('WorkoutPreview', {
           sessionId: newSessionId.toString(),
           generationParams,
@@ -96,11 +110,8 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
     }
   }
 
-  const handleCancel = () => {
-    setCancelVisible(true)
-  }
-
   const performCancel = () => {
+    isCleanExitRef.current = true
     navigation.goBack()
     void cancelWorkout(numericSessionId)
   }
@@ -122,9 +133,16 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
   const remove = ({ session_exercise: se }: SessionExerciseDetail) =>
     void rows.remove(se.id, se.exercise?.name ?? 'the exercise')
 
+  const bar = (right?: ReactNode) => (
+    <View style={styles.bar}>
+      <ScreenBar onBack={() => navigation.goBack()} right={right} />
+    </View>
+  )
+
   if (isLoading) {
     return (
       <Page>
+        {bar()}
         <View style={[styles.content, styles.loading]}>
           <SkeletonBox height={60} />
           <SkeletonBox height={56} />
@@ -150,6 +168,16 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
 
   return (
     <Page>
+      {bar(
+        <Button
+          variant="plain"
+          label="Regenerate"
+          icon={<RefreshCw size={18} color={colors.primary} />}
+          loading={regenerateDraft.isPending}
+          onPress={handleRegenerate}
+          style={styles.regenerate}
+        />,
+      )}
       <SortableList
         style={styles.fill}
         data={orderedExercises}
@@ -164,38 +192,27 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
         onDragEnd={handleDragEnd}
         ListHeaderComponent={
           <>
-            <ScreenHeader title="Preview Workout" subtitle="Review and adjust your Fit Nation's Engine workout" />
+            <PageTitle
+              title={
+                <>
+                  Preview <Key>Workout</Key>
+                </>
+              }
+              subtitle="Review and adjust your Fit Nation's Engine workout"
+            />
             {(draftSession as any).rationale && (
               <Text style={[styles.rationale, { color: colors.textPrimary }]}>{(draftSession as any).rationale}</Text>
             )}
-            <SectionLabel>{`Exercises (${orderedExercises.length})`}</SectionLabel>
           </>
         }
         ListFooterComponent={
-          <>
-            <Button
-              variant="plain"
-              label="Add Exercise"
-              icon={<Plus size={BUTTON.md.icon} color={colors.primary} />}
-              onPress={() => navigation.navigate('WorkoutPreviewExercisePicker', { sessionId })}
-              style={styles.add}
-            />
-            <View style={styles.others}>
-              <Button
-                label="Regenerate"
-                variant="secondary"
-                icon={<RefreshCw size={BUTTON.md.icon} color={secondaryContent} />}
-                loading={regenerateDraft.isPending}
-                onPress={handleRegenerate}
-              />
-              <Button
-                label="Cancel Workout"
-                variant="destructive"
-                icon={<X size={BUTTON.md.icon} color={destructiveContent} />}
-                onPress={handleCancel}
-              />
-            </View>
-          </>
+          <Button
+            variant="plain"
+            label="Add Exercise"
+            icon={<Plus size={BUTTON.md.icon} color={colors.primary} />}
+            onPress={() => navigation.navigate('WorkoutPreviewExercisePicker', { sessionId })}
+            style={styles.add}
+          />
         }
         renderItem={({ item: exerciseDetail }) => {
           const se = exerciseDetail.session_exercise
@@ -264,9 +281,11 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  bar: { paddingHorizontal: SCREEN.paddingX },
+  // In line with the round button across from it
+  regenerate: { alignSelf: 'center' },
   content: { paddingHorizontal: SCREEN.paddingX, paddingBottom: SCREEN.paddingBottom },
   loading: { gap: STACK_GAP, paddingTop: SCREEN.paddingTop },
   rationale: { ...TYPE.body, marginBottom: 20 },
   add: { marginTop: 6 },
-  others: { gap: STACK_GAP, marginTop: 14 },
 })

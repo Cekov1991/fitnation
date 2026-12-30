@@ -53,7 +53,7 @@ spellings of the same caption.
 | The picture of a program or routine | `ui/Cover` |
 | A plan or program on a page with several; a workout in it; how far someone is | `plans/PlanHead`, `plans/WorkoutLine`, `plans/WeekBar` |
 | An exercise in a workout being put together (drag, tap for its menu, swipe) | `exercises/ExerciseSwipeRow` in a `SortableList`, `exercises/exerciseActions`, `exercises/EditTargetsSheet` |
-| An exercise's own page, in the catalog and in a workout: video or photo, muscles, history | `exercises/ExercisePage` |
+| An exercise's own page, in the catalog and in a workout: video or photo (a big dumbbell without either), muscles, history | `exercises/ExercisePage` |
 | The muscles an exercise works, drawn in the gym's colors | `exercises/MuscleMap` (a muscle it doesn't know: the server's picture) |
 | Numbers from session to session | `exercises/HistoryChart` |
 | The search over a list of exercises | `exercises/SearchField` |

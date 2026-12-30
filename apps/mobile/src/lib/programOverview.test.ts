@@ -7,6 +7,7 @@ import {
   shortWorkoutName,
   weekSummary,
   workoutMetaLine,
+  listedPrograms,
 } from './programOverview'
 
 let nextId = 1
@@ -163,5 +164,23 @@ describe('labels', () => {
   it('formats a workout row and drops a zero duration', () => {
     expect(workoutMetaLine(6, 45)).toBe('6 exercises · 45 min')
     expect(workoutMetaLine(1, 0)).toBe('1 exercise')
+  })
+})
+
+describe('listedPrograms', () => {
+  const plan = (id: number, is_auto_generated: boolean, is_active: boolean) => ({ id, is_auto_generated, is_active })
+  const ids = (plans: { id: number }[]) => plans.map(({ id }) => id)
+
+  it('lists the personalized plan being followed, not the ones it took the place of', () => {
+    expect(ids(listedPrograms([plan(1, true, false), plan(2, true, false), plan(3, true, true)]))).toEqual([3])
+  })
+
+  it("lists all of someone's own programs, active or not", () => {
+    expect(ids(listedPrograms([plan(1, false, false), plan(2, true, true), plan(3, false, false)]))).toEqual([1, 2, 3])
+    expect(ids(listedPrograms([plan(1, false, true), plan(2, true, false)]))).toEqual([1])
+  })
+
+  it('has nothing to list without programs', () => {
+    expect(listedPrograms([])).toEqual([])
   })
 })

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { BackHandler, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { Easing } from 'react-native-reanimated'
+import Animated, { Easing, useAnimatedStyle } from 'react-native-reanimated'
 import {
   BottomSheetBackdrop,
   BottomSheetFooter,
@@ -11,7 +11,7 @@ import {
   useBottomSheetTimingConfigs,
 } from '@gorhom/bottom-sheet'
 import type { BottomSheetBackdropProps, BottomSheetFooterProps } from '@gorhom/bottom-sheet'
-import { ChevronDown, ChevronUp } from 'lucide-react-native'
+import { ChevronDown } from 'lucide-react-native'
 import {
   DEFAULT_SPLIT_FOCUS,
   DEFAULT_TRAINING_STYLES,
@@ -36,6 +36,7 @@ import type {
 import { SCREEN } from '../../constants/layout'
 import { TYPE } from '../../constants/type'
 import { useTheme } from '../../context/ThemeContext'
+import { useInOut } from '../../hooks/useInOut'
 import { Big } from './Big'
 import { Button } from './Button'
 import { Choice } from './Choice'
@@ -301,9 +302,10 @@ export function AdjustPlanSheet({
               ))}
             </SettingRow>
             <SettingRow label="Equipment" value={equipmentValue} {...row('equipment')}>
-              {equipmentNames.length === 0 && (
-                <Text style={[styles.hint, { color: colors.textSecondary }]}>Choose what you have to limit the plan to it.</Text>
-              )}
+              {/* Keeps its place, so that the first choice doesn't move the pills under the finger */}
+              <Text style={[styles.hint, { color: colors.textSecondary, opacity: equipmentNames.length === 0 ? 1 : 0 }]}>
+                Choose what you have to limit the plan to it.
+              </Text>
               <PillRow
                 multi
                 onSurface
@@ -327,10 +329,18 @@ interface SettingRowProps {
   children: ReactNode
 }
 
-/** One setting: its name, the current value, and what it can be when it is open. */
+/**
+ * One setting: its name, the current value, and what it can be when it is open.
+ * The options slide open and closed, so that one closes while the next opens
+ * and nothing jumps. Closed, they are not drawn at all.
+ */
 function SettingRow({ label, value, open, onToggle, children }: SettingRowProps) {
   const { colors } = useTheme()
-  const Chevron = open ? ChevronUp : ChevronDown
+  // How high the options are is known once they are drawn; the way in waits for that.
+  const [height, setHeight] = useState(0)
+  const { there, at } = useInOut(open, height > 0)
+  const fold = useAnimatedStyle(() => ({ height: at.value * height }))
+  const turn = useAnimatedStyle(() => ({ transform: [{ rotate: `${at.value * 180}deg` }] }))
   return (
     <View style={[styles.row, { borderBottomColor: colors.border }]}>
       <TouchableOpacity
@@ -343,9 +353,23 @@ function SettingRow({ label, value, open, onToggle, children }: SettingRowProps)
       >
         <Text style={[styles.label, { color: colors.textPrimary }]}>{label}</Text>
         <Text style={[styles.value, { color: colors.textSecondary }]}>{value}</Text>
-        <Chevron size={20} color={colors.textSecondary} />
+        <Animated.View style={turn}>
+          <ChevronDown size={20} color={colors.textSecondary} />
+        </Animated.View>
       </TouchableOpacity>
-      {open && <View style={styles.options}>{children}</View>}
+      {there && (
+        <Animated.View
+          // On their way out they can't be touched or read out any more
+          pointerEvents={open ? 'auto' : 'none'}
+          accessibilityElementsHidden={!open}
+          importantForAccessibility={open ? 'auto' : 'no-hide-descendants'}
+          style={[styles.fold, fold]}
+        >
+          <View style={styles.options} onLayout={(e) => setHeight(e.nativeEvent.layout.height)}>
+            {children}
+          </View>
+        </Animated.View>
+      )}
     </View>
   )
 }
@@ -361,7 +385,9 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 58, paddingVertical: 8 },
   label: TYPE.name,
   value: { ...TYPE.second, flex: 1, textAlign: 'right' },
-  options: { gap: PILL.gap, paddingTop: 4, paddingBottom: 16 },
+  fold: { overflow: 'hidden' },
+  // As high as they are, whatever the fold around them shows of it
+  options: { position: 'absolute', top: 0, left: 0, right: 0, gap: PILL.gap, paddingTop: 4, paddingBottom: 16 },
   hint: TYPE.second,
   footer: { paddingHorizontal: SCREEN.paddingX, paddingTop: 12, paddingBottom: 12, gap: 8 },
   note: { ...TYPE.second, marginBottom: 4 },
