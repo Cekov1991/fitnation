@@ -6,6 +6,7 @@ import {
   originOf,
   parseNutritionMessage,
   reopensAfterExpiry,
+  roomScript,
   showsNutrition,
   staysInside,
 } from './nutrition'
@@ -68,6 +69,18 @@ describe("Deficit's messages", () => {
     expect(parseNutritionMessage('{"type":"login-expired"}')).toEqual({ type: 'login-expired' })
   })
 
+  it('reads that its page is drawn, and whether it is the day', () => {
+    expect(parseNutritionMessage('{"type":"drawn","day":true}')).toEqual({ type: 'drawn', day: true })
+    expect(parseNutritionMessage('{"type":"drawn","day":false}')).toEqual({ type: 'drawn', day: false })
+    // Only a real yes: an outline of the day over another page would be wrong.
+    expect(parseNutritionMessage('{"type":"drawn"}')).toEqual({ type: 'drawn', day: false })
+    expect(parseNutritionMessage('{"type":"drawn","day":"yes"}')).toEqual({ type: 'drawn', day: false })
+  })
+
+  it('reads its X', () => {
+    expect(parseNutritionMessage('{"type":"close"}')).toEqual({ type: 'close' })
+  })
+
   it('ignores anything else', () => {
     expect(parseNutritionMessage('{"type":"something-else"}')).toBeNull()
     expect(parseNutritionMessage('login-expired')).toBeNull()
@@ -93,4 +106,8 @@ describe('opening Nutrition again when the login runs out', () => {
 
 it('says what the plan says when Nutrition cannot open', () => {
   expect(NUTRITION_UNAVAILABLE).toBe("Nutrition isn't available right now.")
+})
+
+it("tells Deficit how much room the phone's edges need", () => {
+  expect(roomScript({ top: 47.6, bottom: 34 })).toBe('window.fitNation = {"top":48,"bottom":34}; true;')
 })

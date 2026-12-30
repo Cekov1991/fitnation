@@ -63,7 +63,7 @@ describe('the Profile hub', () => {
     expect(hub).toMatch(/\{showsNutrition\(profile\) && \(/)
     expect(hub).toMatch(/title="Nutrition"/)
     expect(hub).toMatch(/navigation\.navigate\('Nutrition'\)/)
-    expect(read('../../navigation/AppNavigator.tsx')).toMatch(/<Stack\.Screen name="Nutrition" component=\{NutritionScreen\}/)
+    expect(read('../../navigation/AppNavigator.tsx')).toMatch(/<Stack\.Screen\s+name="Nutrition"\s+component=\{NutritionScreen\}/)
   })
 
   it('the Subscription page is registered and manages through the shared card', () => {
