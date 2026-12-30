@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { planSchema, usePlan, useUpdatePlan, useDeletePlan } from '@fit-nation/shared'
+import { planSchema, usePlan } from '@fit-nation/shared'
 import type { PlanFormData } from '@fit-nation/shared'
 import { STACK_GAP } from '../../constants/layout'
 import { Button, BUTTON, useButtonContentColor } from '../../components/ui/Button'
@@ -12,7 +12,7 @@ import { FormPage } from '../../components/ui/FormPage'
 import { SkeletonBox } from '../../components/ui/SkeletonBox'
 import { Toggle } from '../../components/ui/Toggle'
 import { Trash2 } from 'lucide-react-native'
-import { showToast } from '../../lib/toast'
+import { usePlanChanges } from '../../hooks/usePlanChanges'
 import type { AppScreenProps } from '../../navigation/types'
 
 type Props = AppScreenProps<'EditPlan'>
@@ -21,8 +21,7 @@ export function EditPlanScreen({ route, navigation }: Props) {
   const { planId } = route.params
   const destructiveColor = useButtonContentColor('destructive')
   const { data: plan, isLoading } = usePlan(planId)
-  const updatePlan = useUpdatePlan()
-  const deletePlan = useDeletePlan()
+  const changes = usePlanChanges()
   const [deleteVisible, setDeleteVisible] = useState(false)
 
   const {
@@ -31,7 +30,7 @@ export function EditPlanScreen({ route, navigation }: Props) {
     watch,
     setValue,
     reset,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<PlanFormData>({
     resolver: zodResolver(planSchema),
     defaultValues: { name: '', description: '', is_active: false },
@@ -49,25 +48,14 @@ export function EditPlanScreen({ route, navigation }: Props) {
     }
   }, [plan, reset])
 
-  async function onSubmit(data: PlanFormData) {
-    try {
-      await updatePlan.mutateAsync({
-        planId,
-        data: { name: data.name, description: data.description, is_active: data.is_active },
-      })
-      navigation.goBack()
-    } catch (e: any) {
-      showToast(e?.message || 'Failed to save plan', 'error')
-    }
+  function onSubmit(data: PlanFormData) {
+    navigation.goBack()
+    void changes.savePlan(planId, { name: data.name, description: data.description ?? '', is_active: data.is_active })
   }
 
-  async function performDelete() {
-    try {
-      await deletePlan.mutateAsync(planId)
-      navigation.goBack()
-    } catch (e: any) {
-      showToast(e?.message || 'Failed to delete plan', 'error')
-    }
+  function performDelete() {
+    navigation.goBack()
+    if (plan) void changes.deletePlan(plan)
   }
 
   return (
@@ -77,12 +65,7 @@ export function EditPlanScreen({ route, navigation }: Props) {
         onBack={() => navigation.goBack()}
         footer={
           !isLoading && (
-            <Button
-              label={isSubmitting ? 'Saving...' : 'Save Changes'}
-              loading={isSubmitting}
-              onPress={handleSubmit(onSubmit)}
-              disabled={isSubmitting}
-            />
+            <Button label="Save Changes" onPress={handleSubmit(onSubmit)} />
           )
         }
       >

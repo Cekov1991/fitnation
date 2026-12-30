@@ -11,8 +11,6 @@ import { useQueryClient } from '@tanstack/react-query'
 import {
   useSession,
   useCompleteSession,
-  useCancelSession,
-  useRemoveSessionExercise,
   isExerciseComplete,
   queryKeys,
 } from '@fit-nation/shared'
@@ -26,6 +24,7 @@ import { RestTimer } from '../../components/workout-session/RestTimer'
 import { nextExerciseName } from '../../components/workout-session/afterRest'
 import { aheadOf, landingIndex } from '../../components/workout-session/sessionMoves'
 import { WorkoutBar } from '../../components/workout-session/WorkoutBar'
+import { SlowSign } from '../../components/workout-session/SlowSign'
 import { WorkoutOpening } from '../../components/workout-session/WorkoutOpening'
 import { ExerciseTitle, WorkoutHead, WorkoutPhoto } from '../../components/workout-session/WorkoutTop'
 import { topSizes } from '../../components/workout-session/topSizes'
@@ -37,7 +36,9 @@ import { SCREEN } from '../../constants/layout'
 import { MOVE } from '../../constants/motion'
 import { useWorkoutAlreadyHere } from '../../hooks/useAlreadyHere'
 import { usePageArrived } from '../../hooks/usePageArrived'
+import { useCancelWorkout } from '../../hooks/useCancelWorkout'
 import { useStartedWorkout } from '../../hooks/useStartedWorkout'
+import { useSessionRows } from '../../hooks/useWorkoutRows'
 import { openingExercises } from '../../lib/alreadyHere'
 import { isComing, rowKey } from '../../lib/comingExercise'
 import { glide } from '../../lib/glide'
@@ -58,10 +59,10 @@ interface SetDraft {
 
 const EMPTY_DRAFT: SetDraft = { weight: '', reps: '' }
 
-/** In a workout that began empty: what its first exercise brings with it. */
+/** What the first exercise of an empty workout brings with it, and the sets of one that was just added. */
 const comesUp = FadeIn.duration(MOVE.in.duration)
 
-const draftKeyOf = ({ session_exercise: row }: SessionExerciseDetail) => `${row.id}:${row.exercise_id}`
+const draftKeyOf = ({ session_exercise: row }: SessionExerciseDetail) => `${rowKey('session', row.id)}:${row.exercise_id}`
 
 /**
  * How far into its slide the live page may be drawn. That takes longer than
@@ -165,8 +166,8 @@ function LiveWorkout({ sessionId, navigation, screenHeight }: LiveWorkoutProps) 
   // Only with nothing to show: a refresh that fails halfway never takes the workout off the screen.
   const isMissing = !isLoading && !sessionData
   const completeSession = useCompleteSession()
-  const cancelSession = useCancelSession()
-  const removeSessionExercise = useRemoveSessionExercise()
+  const cancelWorkout = useCancelWorkout()
+  const rows = useSessionRows(numericSessionId)
 
   const [currentIndex, setCurrentIndex] = useState(0)
 
@@ -221,24 +222,6 @@ function LiveWorkout({ sessionId, navigation, screenHeight }: LiveWorkoutProps) 
     setBackInterceptAction(data.action)
   })
 
-  const performCancelFromBackIntercept = async () => {
-    const action = backInterceptAction
-    if (!action) return
-    try {
-      await cancelSession.mutateAsync(numericSessionId)
-      isCleanExitRef.current = true
-      cancelRestAlert()
-      navigation.dispatch(action)
-    } catch (error) {
-      console.error('Failed to cancel session:', error)
-      // Nothing else to undo: the dispatch never ran and isCleanExitRef is
-      // still false, so the user simply stays in the session. ConfirmDialog
-      // closes itself on confirm, so clearing backInterceptAction here would
-      // only dismiss a dialog they had since re-opened with another back.
-      showToast("Couldn't cancel the workout.", 'error')
-    }
-  }
-
   // Sync start time from server and correct clock on app foreground
   useEffect(() => {
     if (sessionData?.performed_at) {
@@ -255,9 +238,8 @@ function LiveWorkout({ sessionId, navigation, screenHeight }: LiveWorkoutProps) 
     return () => sub.remove()
   }, [elapsedSV])
 
-  // One that was just added is in the strip at once, and can be opened when the server has it.
-  const inStrip: SessionExerciseDetail[] = useMemo(() => (sessionData as any)?.exercises ?? [], [sessionData])
-  const exercises = useMemo(() => inStrip.filter((detail) => !isComing(detail.session_exercise.id)), [inStrip])
+  // One that was just added or swapped in is there at once; its sets come with the server's answer.
+  const exercises: SessionExerciseDetail[] = useMemo(() => (sessionData as any)?.exercises ?? [], [sessionData])
   const exerciseCount = exercises.length
 
   // Move to the landing exercise as soon as the removal shows up in the list,
@@ -290,9 +272,12 @@ function LiveWorkout({ sessionId, navigation, screenHeight }: LiveWorkoutProps) 
   const currentExercise: SessionExerciseDetail | undefined =
     exerciseCount > 0 ? exercises[safeIndex] : undefined
   const draftKey = currentExercise != null ? draftKeyOf(currentExercise) : null
-  // The first one of a blank workout has its photo and name at once too; its sets come with the server's answer.
-  const onTop: SessionExerciseDetail | undefined = currentExercise ?? inStrip[0]
-  const [wasBlank] = useState(onTop === undefined)
+  const [wasBlank] = useState(currentExercise === undefined)
+  // The ones whose sets are still to come, to fade them in when they do.
+  const cameRef = useRef(new Set<string>())
+  useEffect(() => {
+    exercises.forEach((detail) => (isComing(detail) ? cameRef.current.add(draftKeyOf(detail)) : cameRef.current.delete(draftKeyOf(detail))))
+  }, [exercises])
 
   const goToPage = useCallback((idx: number) => {
     setCurrentIndex(idx)
@@ -412,7 +397,7 @@ function LiveWorkout({ sessionId, navigation, screenHeight }: LiveWorkoutProps) 
     [exerciseCount]
   )
 
-  const performRemoveExercise = async () => {
+  const performRemoveExercise = () => {
     const exerciseId = removeExerciseRefId.current
     if (exerciseId == null) return
 
@@ -430,15 +415,7 @@ function LiveWorkout({ sessionId, navigation, screenHeight }: LiveWorkoutProps) 
       pendingLandingIdRef.current = landing?.session_exercise.id ?? null
     }
 
-    try {
-      await removeSessionExercise.mutateAsync({
-        sessionId: numericSessionId,
-        exerciseId,
-      })
-    } catch (error) {
-      console.error('Failed to remove exercise:', error)
-      showToast("Couldn't remove that exercise.", 'error')
-    }
+    void rows.remove(exerciseId, removeExerciseName)
   }
 
   const handleFinish = useCallback(() => {
@@ -467,16 +444,12 @@ function LiveWorkout({ sessionId, navigation, screenHeight }: LiveWorkoutProps) 
     setCancelVisible(true)
   }, [])
 
-  const performCancel = async () => {
-    try {
-      await cancelSession.mutateAsync(numericSessionId)
-      isCleanExitRef.current = true
-      cancelRestAlert()
-      navigation.goBack()
-    } catch (error) {
-      console.error('Failed to cancel session:', error)
-      showToast("Couldn't cancel the workout.", 'error')
-    }
+  /** The page closes with the tap; the server hears of it meanwhile. */
+  const cancelAndLeave = (leave: () => void) => {
+    isCleanExitRef.current = true
+    cancelRestAlert()
+    leave()
+    void cancelWorkout(numericSessionId)
   }
 
   // The menu's three actions differ only in which handler they call; all three
@@ -517,8 +490,8 @@ function LiveWorkout({ sessionId, navigation, screenHeight }: LiveWorkoutProps) 
   const covered = sessionDockHeight({ timer: isRestRunning, finish: allDone, inset: bottomInset })
   const room = sessionDockHeight({ timer: true, finish: allDone, inset: bottomInset })
 
-  const openMenu = () => currentExercise && setMenuExercise(currentExercise)
-  const image = onTop?.session_exercise.exercise?.image ?? null
+  const openMenu = () => currentExercise && !isComing(currentExercise) && setMenuExercise(currentExercise)
+  const image = currentExercise?.session_exercise.exercise?.image ?? null
   const top = topSizes({
     height: screenHeight - topInset - bottomInset,
     hasPhoto: image != null,
@@ -535,25 +508,29 @@ function LiveWorkout({ sessionId, navigation, screenHeight }: LiveWorkoutProps) 
       key,
       rowId: detail.session_exercise.id,
       index,
-      node: (
-        <ExercisePage
-          exerciseDetail={detail}
-          sessionId={numericSessionId}
-          active={index === safeIndex}
-          logWeight={draft.weight}
-          logReps={draft.reps}
-          onLogWeightChange={handleLogWeightChange}
-          onLogRepsChange={handleLogRepsChange}
-          isRestRunning={isRestRunning}
-          onStartRest={handleStartRest}
-          onNext={nextFrom(index) != null ? handleNext : undefined}
-          onSwap={() => handleSwap(detail)}
-          onOpenHistory={() => handleView(detail, 'performance')}
-          onOpenHowTo={() => handleView(detail, 'guidance')}
-          pageHeight={pageHeight}
-          covered={covered}
-          room={room}
-        />
+      node: isComing(detail) ? (
+        <SlowSign key="coming" />
+      ) : (
+        <Animated.View key="sets" entering={cameRef.current.has(key) ? comesUp : undefined} style={styles.fill}>
+          <ExercisePage
+            exerciseDetail={detail}
+            sessionId={numericSessionId}
+            active={index === safeIndex}
+            logWeight={draft.weight}
+            logReps={draft.reps}
+            onLogWeightChange={handleLogWeightChange}
+            onLogRepsChange={handleLogRepsChange}
+            isRestRunning={isRestRunning}
+            onStartRest={handleStartRest}
+            onNext={nextFrom(index) != null ? handleNext : undefined}
+            onSwap={() => handleSwap(detail)}
+            onOpenHistory={() => handleView(detail, 'performance')}
+            onOpenHowTo={() => handleView(detail, 'guidance')}
+            pageHeight={pageHeight}
+            covered={covered}
+            room={room}
+          />
+        </Animated.View>
       ),
     }
   }
@@ -561,31 +538,30 @@ function LiveWorkout({ sessionId, navigation, screenHeight }: LiveWorkoutProps) 
 
   return (
     <View style={[styles.fill, { backgroundColor: colors.bgBase }]}>
-      {onTop && <WorkoutPhoto image={image} sizes={top} takesOver={!wasBlank} />}
+      {currentExercise && <WorkoutPhoto image={image} sizes={top} takesOver={!wasBlank} />}
       <SafeAreaView style={styles.fill} edges={['top']}>
         <WorkoutBar
           elapsedSV={elapsedSV}
           index={safeIndex}
           count={exerciseCount}
           onCancel={handleCancel}
-          isCancelling={cancelSession.isPending}
           onFinish={handleFinish}
           isFinishing={completeSession.isPending}
         />
 
-        {onTop && (
+        {currentExercise && draftKey && (
           <Animated.View entering={wasBlank ? comesUp : undefined}>
             <WorkoutHead sizes={top}>
               <PageSlide
-                page={`${rowKey('session', onTop.session_exercise.id)}:${onTop.session_exercise.exercise_id}`}
-                rowId={onTop.session_exercise.id}
+                page={draftKey}
+                rowId={currentExercise.session_exercise.id}
                 index={safeIndex}
               >
-                <ExerciseTitle name={onTop.session_exercise.exercise?.name ?? `Exercise ${safeIndex + 1}`} onOpenMenu={openMenu} />
+                <ExerciseTitle name={currentExercise.session_exercise.exercise?.name ?? `Exercise ${safeIndex + 1}`} onOpenMenu={openMenu} />
               </PageSlide>
               <View style={{ height: top.strip }}>
                 <ExerciseNavTabs
-                  exercises={inStrip}
+                  exercises={exercises}
                   currentIndex={safeIndex}
                   onSelect={goToPage}
                   onOpenMenu={setMenuExercise}
@@ -605,19 +581,17 @@ function LiveWorkout({ sessionId, navigation, screenHeight }: LiveWorkoutProps) 
             it stands. */}
         <KeyboardAvoidingView behavior="padding" style={styles.fill}>
           {currentExercise && draftKey ? (
-            <Animated.View entering={wasBlank ? comesUp : undefined} style={styles.fill}>
-              <PageSlide
-                page={draftKey}
-                rowId={currentExercise.session_exercise.id}
-                index={safeIndex}
-                ahead={() => ahead.map((i) => pageOf(exercises[i], i))}
-                outline={<PageOutline />}
-                aheadKey={ahead.map((i) => draftKeyOf(exercises[i])).join()}
-              >
-                {pageOf(currentExercise, safeIndex).node}
-              </PageSlide>
-            </Animated.View>
-          ) : onTop ? null : (
+            <PageSlide
+              page={draftKey}
+              rowId={currentExercise.session_exercise.id}
+              index={safeIndex}
+              ahead={() => ahead.map((i) => pageOf(exercises[i], i))}
+              outline={<PageOutline />}
+              aheadKey={ahead.map((i) => draftKeyOf(exercises[i])).join()}
+            >
+              {pageOf(currentExercise, safeIndex).node}
+            </PageSlide>
+          ) : (
             <EmptyState
               title="No exercises added"
               description="Add an exercise to get this session going."
@@ -662,7 +636,6 @@ function LiveWorkout({ sessionId, navigation, screenHeight }: LiveWorkoutProps) 
         onRemove={() => runOnMenuExercise(handleRemove)}
         canRemove={exerciseCount > 1}
         loggedSets={menuExercise?.logged_sets.length ?? 0}
-        isRemoveLoading={removeSessionExercise.isPending}
       />
 
       <ConfirmDialog
@@ -673,7 +646,7 @@ function LiveWorkout({ sessionId, navigation, screenHeight }: LiveWorkoutProps) 
         confirmLabel="Cancel Workout"
         cancelLabel="Keep Going"
         destructive
-        onConfirm={performCancelFromBackIntercept}
+        onConfirm={() => backInterceptAction && cancelAndLeave(() => navigation.dispatch(backInterceptAction))}
       />
 
       <ConfirmDialog
@@ -684,7 +657,7 @@ function LiveWorkout({ sessionId, navigation, screenHeight }: LiveWorkoutProps) 
         confirmLabel="Cancel Workout"
         cancelLabel="Keep Going"
         destructive
-        onConfirm={performCancel}
+        onConfirm={() => cancelAndLeave(() => navigation.goBack())}
       />
 
       <ConfirmDialog

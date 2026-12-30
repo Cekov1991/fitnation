@@ -13,21 +13,20 @@ interface WorkoutBarProps {
   index: number
   count: number
   onCancel: () => void
-  isCancelling?: boolean
   /** Left out while the workout is still being started. */
   onFinish?: () => void
   isFinishing?: boolean
 }
 
 /** The top line of a workout: Cancel, the clock and Finish. */
-export function WorkoutBar({ elapsedSV, index, count, onCancel, isCancelling = false, onFinish, isFinishing = false }: WorkoutBarProps) {
+export function WorkoutBar({ elapsedSV, index, count, onCancel, onFinish, isFinishing = false }: WorkoutBarProps) {
   const { colors } = useTheme()
   return (
     <View style={styles.bar}>
-      <TouchableOpacity onPress={onCancel} disabled={isCancelling} activeOpacity={0.7} accessibilityRole="button" style={styles.side}>
+      <TouchableOpacity onPress={onCancel} activeOpacity={0.7} accessibilityRole="button" style={styles.side}>
         <X size={18} color={colors.textPrimary} />
         <Text maxFontSizeMultiplier={1.2} style={[styles.sideLabel, { color: colors.textPrimary }]}>
-          {isCancelling ? 'Cancelling...' : 'Cancel'}
+          Cancel
         </Text>
       </TouchableOpacity>
 

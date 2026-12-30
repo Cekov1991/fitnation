@@ -3,9 +3,6 @@ import { StyleSheet, View } from 'react-native'
 import { Plus } from 'lucide-react-native'
 import {
   useTemplate,
-  useRemoveTemplateExercise,
-  useReorderTemplateExercises,
-  useUpdateTemplateExercise,
   useWeightUnit,
   formatRepRange,
   planRowWeight,
@@ -14,6 +11,7 @@ import {
 } from '@fit-nation/shared'
 import { useWorkoutAlreadyHere } from '../../hooks/useAlreadyHere'
 import { useStartWorkout } from '../../hooks/useStartWorkout'
+import { useTemplateRows } from '../../hooks/useWorkoutRows'
 import type { TemplateExercise } from '@fit-nation/shared'
 import { useTheme } from '../../context/ThemeContext'
 import { SCREEN, STACK_GAP } from '../../constants/layout'
@@ -34,7 +32,6 @@ import { SkeletonBox } from '../../components/ui/SkeletonBox'
 import { SortableList } from '../../components/ui/SortableList'
 import { isComing, rowKey } from '../../lib/comingExercise'
 import { workoutMetaLine } from '../../lib/programOverview'
-import { showToast } from '../../lib/toast'
 import type { AppScreenProps } from '../../navigation/types'
 
 interface ExerciseItem {
@@ -61,9 +58,7 @@ export function ManageExercisesScreen({ route, navigation }: Props) {
   const { data: loaded, isError, refetch } = useTemplate(templateId)
   const known = useWorkoutAlreadyHere(templateId)
   const template = loaded ?? known
-  const removeExercise = useRemoveTemplateExercise()
-  const reorderExercises = useReorderTemplateExercises()
-  const updateExercise = useUpdateTemplateExercise()
+  const rows = useTemplateRows(templateId)
   const startWorkout = useStartWorkout()
   const isDraggingRef = useRef(false)
   const pendingOrderRef = useRef<ExerciseItem[] | null>(null)
@@ -74,7 +69,6 @@ export function ManageExercisesScreen({ route, navigation }: Props) {
   const hasOwnWeights = !template?.plan?.is_auto_generated
   const [menuItem, setMenuItem] = useState<ExerciseItem | null>(null)
   const [editingItem, setEditingItem] = useState<ExerciseItem | null>(null)
-  const [editError, setEditError] = useState<string | null>(null)
   const [removeItem, setRemoveItem] = useState<ExerciseItem | null>(null)
 
   const exercisesFromTemplate = useMemo<ExerciseItem[]>(() => {
@@ -82,7 +76,7 @@ export function ManageExercisesScreen({ route, navigation }: Props) {
     return template.exercises.map((ex: TemplateExercise) => ({
       id: rowKey('template', ex.pivot.id),
       pivotId: ex.pivot.id,
-      isComing: isComing(ex.pivot.id),
+      isComing: isComing(ex),
       exerciseId: ex.id,
       name: ex.name,
       sets: ex.pivot.target_sets ?? 0,
@@ -115,60 +109,15 @@ export function ManageExercisesScreen({ route, navigation }: Props) {
     })
   }
 
-  async function handleDragEnd(data: ExerciseItem[]) {
+  function handleDragEnd(data: ExerciseItem[]) {
     isDraggingRef.current = false
     // Dropped back into its own slot: the list hands back the same array.
     if (data === exercises) return
     setExercises(data)
-    const pivotIds = data.filter((ex) => !ex.isComing).map((ex) => ex.pivotId)
-    try {
-      await reorderExercises.mutateAsync({ templateId, order: pivotIds })
-    } catch {
-      setExercises(exercisesFromTemplate)
-    }
+    void rows.reorder(data.filter((ex) => !ex.isComing).map((ex) => ex.pivotId))
   }
 
-  async function performRemove() {
-    if (!removeItem) return
-    try {
-      await removeExercise.mutateAsync({ templateId, pivotId: removeItem.pivotId })
-    } catch (e: any) {
-      showToast(e?.message || 'Failed to remove exercise', 'error')
-    }
-  }
-
-  async function swipeRemove(item: ExerciseItem) {
-    try {
-      await removeExercise.mutateAsync({ templateId, pivotId: item.pivotId })
-    } catch (e: any) {
-      showToast(e?.message || 'Failed to remove exercise', 'error')
-    }
-  }
-
-  function openEdit(item: ExerciseItem) {
-    setEditError(null)
-    setEditingItem(item)
-  }
-
-  async function handleSaveEdit({ sets, minReps, maxReps, weight }: ExerciseTargets) {
-    if (!editingItem) return
-    setEditError(null)
-    try {
-      await updateExercise.mutateAsync({
-        templateId,
-        pivotId: editingItem.pivotId,
-        data: {
-          target_sets: sets,
-          min_target_reps: minReps,
-          max_target_reps: maxReps,
-          ...(hasOwnWeights && { target_weight: weight ?? 0 }),
-        },
-      })
-      setEditingItem(null)
-    } catch (e: any) {
-      setEditError(e?.message || 'Failed to update exercise')
-    }
-  }
+  const remove = (item: ExerciseItem) => void rows.remove(item.pivotId, item.name)
 
   const openExercise = (item: ExerciseItem) => navigation.navigate('ExerciseDetail', { exerciseName: item.name })
   const templateExercises = template?.exercises ?? []
@@ -241,8 +190,8 @@ export function ManageExercisesScreen({ route, navigation }: Props) {
                 onOpenMenu={() => setMenuItem(item)}
                 onOpenExercise={() => openExercise(item)}
                 onSwap={() => handleSwapExercise(item)}
-                onEdit={() => openEdit(item)}
-                onRemove={() => swipeRemove(item)}
+                onEdit={() => setEditingItem(item)}
+                onRemove={() => remove(item)}
               />
             )}
             rowGap={SWIPE_ROW_GAP}
@@ -272,7 +221,7 @@ export function ManageExercisesScreen({ route, navigation }: Props) {
           menuItem
             ? exerciseActions({
                 onView: () => openExercise(menuItem),
-                onEdit: () => openEdit(menuItem),
+                onEdit: () => setEditingItem(menuItem),
                 onSwap: () => handleSwapExercise(menuItem),
                 onRemove: () => setRemoveItem(menuItem),
               })
@@ -285,9 +234,7 @@ export function ManageExercisesScreen({ route, navigation }: Props) {
         name={editingItem?.name ?? ''}
         targets={editingItem ?? NO_TARGETS}
         weightUnit={hasOwnWeights ? weightUnit : undefined}
-        saving={updateExercise.isPending}
-        error={editError}
-        onSave={handleSaveEdit}
+        onSave={(targets) => editingItem && void rows.edit(editingItem.pivotId, editingItem.name, targets)}
         onClose={() => setEditingItem(null)}
       />
 
@@ -298,7 +245,7 @@ export function ManageExercisesScreen({ route, navigation }: Props) {
         message={removeItem ? `Remove "${removeItem.name}" from this workout?` : ''}
         confirmLabel="Remove"
         destructive
-        onConfirm={performRemove}
+        onConfirm={() => removeItem && remove(removeItem)}
       />
     </Page>
   )

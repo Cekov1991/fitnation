@@ -23,7 +23,7 @@ import { fileURLToPath } from 'node:url';
  *
  * It is a source scan rather than a render test because none of this is
  * reachable from the current node-environment test setup, and the failure mode
- * being guarded (someone adds a fourteenth silent catch) is textual anyway.
+ * being guarded (someone adds another silent catch) is textual anyway.
  */
 
 const MOBILE_SRC = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -34,34 +34,30 @@ const SOURCES = [
   'screens/placeholders/WorkoutPreviewScreen.tsx',
 ];
 
-/**
- * How a catch is allowed to reach the user: a toast, or the preview edit
- * modal's inline error — inline because that modal stays open on failure to
- * keep the typed targets, and a toast under a native Modal is invisible.
- */
-const SURFACES_TO_USER = /\bshowToast\(|\bsetEditError\(/;
+/** How a catch is allowed to reach the user. */
+const SURFACES_TO_USER = /\bshowToast\(/;
 
 /** Opt-out for a catch that recovers visibly on its own. */
 const DELIBERATE_SILENCE = /user-feedback:/;
 
-/** The user-facing half of each catch, per the spec's message table. */
+/**
+ * What each failure says. Changes that are there with the tap say it from their
+ * hook: `atOnce` takes the change back and shows its `failed`, which the type
+ * doesn't let anyone leave out.
+ */
 const REQUIRED_MESSAGES: Record<string, string[]> = {
-  'screens/placeholders/WorkoutSessionScreen.tsx': [
-    "Couldn't remove that exercise.",
-    "Couldn't finish the workout. Your sets are saved — try again.",
-    "Couldn't cancel the workout.",
-  ],
-  'components/workout-session/ExercisePage.tsx': [
-    "Couldn't save that set. Check your connection and try again.",
-    "Couldn't update the set.",
-    "Couldn't change the number of sets.",
-  ],
-  'screens/placeholders/WorkoutPreviewScreen.tsx': [
-    "Couldn't start the workout.",
-    "Couldn't generate a new workout.",
-    "Couldn't cancel the workout.",
-    "Couldn't remove that exercise.",
-    "Couldn't update the exercise.",
+  'screens/placeholders/WorkoutSessionScreen.tsx': ["Couldn't finish the workout. Your sets are saved — try again."],
+  'components/workout-session/ExercisePage.tsx': ["Couldn't save that set. Check your connection and try again."],
+  'screens/placeholders/WorkoutPreviewScreen.tsx': ["Couldn't generate a new workout."],
+  'hooks/useStartedWorkout.ts': ["Couldn't start the workout. Check your connection and try again."],
+  'hooks/useCancelWorkout.ts': ["Couldn't cancel the workout, so it's still open. Check your connection."],
+  'hooks/useWorkoutRows.ts': [
+    "Couldn't remove ${name}.",
+    "Couldn't change ${name}.",
+    "Couldn't change the order.",
+    "Couldn't add a set.",
+    "Couldn't change the set.",
+    "Couldn't remove the set.",
   ],
 };
 
@@ -100,7 +96,7 @@ describe('workout session mutation failures reach the user', () => {
 
   it.each(SOURCES)('%s still has catch blocks to check', rel => {
     // Guards against the scan silently covering nothing and passing forever.
-    expect(catchBodies(read(rel)).length).toBeGreaterThanOrEqual(3);
+    expect(catchBodies(read(rel)).length).toBeGreaterThanOrEqual(1);
   });
 
   it.each(SOURCES)('%s never fails a mutation in silence', rel => {
@@ -111,7 +107,7 @@ describe('workout session mutation failures reach the user', () => {
     expect(silent).toEqual([]);
   });
 
-  it.each(SOURCES)('%s uses the spec wording for each failure', rel => {
+  it.each(Object.keys(REQUIRED_MESSAGES))('%s says what went wrong for each failure', rel => {
     const source = read(rel);
     const missing = REQUIRED_MESSAGES[rel].filter(message => !source.includes(message));
 

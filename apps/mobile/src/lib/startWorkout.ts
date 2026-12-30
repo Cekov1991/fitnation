@@ -12,6 +12,12 @@ const LONGEST_WAIT_MS = 5000
 
 let tidying: Promise<unknown> = Promise.resolve()
 
+/** A workout that is being cancelled is still today's open one: a start before the answer would get it back. */
+export function nextStartWaitsFor<T>(cancelling: Promise<T>): Promise<T> {
+  tidying = Promise.all([tidying, cancelling.catch(() => {})])
+  return cancelling
+}
+
 /**
  * Asks the server for a workout while its page is already on the screen, so
  * someone can have closed that page before the answer comes. The workout is

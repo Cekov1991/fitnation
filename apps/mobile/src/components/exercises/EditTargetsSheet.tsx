@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react'
-import { StyleSheet, Text, View, type TextInputProps } from 'react-native'
+import { StyleSheet, View, type TextInputProps } from 'react-native'
 import { sanitizeDecimalText } from '@fit-nation/shared'
-import { TYPE } from '../../constants/type'
-import { useTheme } from '../../context/ThemeContext'
 import { Button } from '../ui/Button'
 import { Input } from '../ui/Input'
 import { SlideUpSheet } from '../ui/SlideUpSheet'
@@ -22,16 +20,12 @@ interface EditTargetsSheetProps {
   targets: ExerciseTargets
   /** With a unit there is a weight to fill in as well. */
   weightUnit?: string
-  saving: boolean
-  /** Said here and not in a toast, which would be under this sheet. */
-  error?: string | null
   onSave: (targets: ExerciseTargets) => void
   onClose: () => void
 }
 
 /** The sets, reps and weight of one exercise in a workout that hasn't started. */
-export function EditTargetsSheet({ visible, name, targets, weightUnit, saving, error, onSave, onClose }: EditTargetsSheetProps) {
-  const { colors } = useTheme()
+export function EditTargetsSheet({ visible, name, targets, weightUnit, onSave, onClose }: EditTargetsSheetProps) {
   const [sets, setSets] = useState('')
   const [minReps, setMinReps] = useState('')
   const [maxReps, setMaxReps] = useState('')
@@ -48,13 +42,16 @@ export function EditTargetsSheet({ visible, name, targets, weightUnit, saving, e
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible])
 
-  const save = () =>
+  const save = () => {
     onSave({
       sets: parseInt(sets) || 0,
       minReps: parseInt(minReps) || 0,
       maxReps: parseInt(maxReps) || 0,
-      weight: parseFloat(weight) || 0,
+      // Without a unit there was no weight to fill in, so none is saved either.
+      ...(weightUnit && { weight: parseFloat(weight) || null }),
     })
+    onClose()
+  }
 
   return (
     <SlideUpSheet visible={visible} onClose={onClose} hasField titleSize="big" title="Edit Exercise" message={name}>
@@ -71,9 +68,8 @@ export function EditTargetsSheet({ visible, name, targets, weightUnit, saving, e
           keyboardType="decimal-pad"
         />
       )}
-      {!!error && <Text style={[styles.error, { color: colors.error }]}>{error}</Text>}
       <View style={styles.buttons}>
-        <Button label={saving ? 'Saving...' : 'Save'} loading={saving} disabled={saving} onPress={save} />
+        <Button label="Save" onPress={save} />
         <Button label="Cancel" variant="secondary" onPress={onClose} />
       </View>
     </SlideUpSheet>
@@ -92,6 +88,5 @@ const styles = StyleSheet.create({
   line: { flexDirection: 'row', gap: 10, marginTop: 18 },
   field: { flexGrow: 1, flexBasis: 0 },
   number: { textAlign: 'center', fontSize: 18, fontWeight: '700' },
-  error: { ...TYPE.second, fontWeight: '600', marginBottom: 12 },
   buttons: { gap: 10, marginTop: 4 },
 })

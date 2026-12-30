@@ -207,9 +207,30 @@ describe('ui standards', () => {
     expect(offenders(screens(), /<SearchField[^>]*autoFocus/g)).toEqual([]);
   });
 
-  it('an exercise is added with useAddExercise: the picker closes with the tap, nobody waits for the server', () => {
-    expect(offenders(everything(), /\b(useAddTemplateExercise|useAddSessionExercise)\b/g)).toEqual([]);
-    expect(offenders(everything(), /\b(templatesApi|sessionsApi)\.addExercise\b/g)).toEqual([]);
+  it('what the phone already knows the result of is there with the tap (lib/atOnce), nobody waits for the server', () => {
+    const waiting = [
+      'useAddTemplateExercise|useSwapTemplateExercise|useRemoveTemplateExercise|useUpdateTemplateExercise|useReorderTemplateExercises',
+      'useAddSessionExercise|useSwapSessionExercise|useRemoveSessionExercise|useReorderSessionExercises|useUpdateSet|useDeleteSet',
+      'useUpdatePlan|useDeletePlan|useUpdateTemplate|useDeleteTemplate|useCancelSession|useConfirmDraftSession',
+    ].join('|');
+    expect(offenders(everything(), new RegExp(`\\b(${waiting})\\b`, 'g'))).toEqual([]);
+    // Cloning a program is two steps, and both have to be done before it is there.
+    expect(offenders(everything(), /\b(useUpdateProgram|useDeleteProgram)\b/g, new Set(['screens/placeholders/ProgramLibraryScreen.tsx']))).toEqual([]);
+  });
+
+  it('a button waits only for what the server alone can work out', () => {
+    const allowed = new Set([
+      // A workout or a plan that is being made, and the records of a finished one.
+      'screens/placeholders/GenerateWorkoutScreen.tsx',
+      'screens/placeholders/WorkoutPreviewScreen.tsx',
+      'screens/placeholders/DashboardScreen.tsx',
+      'screens/placeholders/OnboardingScreen.tsx',
+      'screens/placeholders/WorkoutSessionScreen.tsx',
+      // Height and weight in the other unit; and the switch for notifications, which moves at once.
+      'screens/placeholders/EditProfileSectionScreen.tsx',
+      'screens/placeholders/ProfileScreen.tsx',
+    ]);
+    expect(offenders(everything(), /\.isPending\b/g, allowed)).toEqual([]);
   });
 
   it('a workout is started with useStartWorkout: its page comes up with the tap and asks the server itself', () => {

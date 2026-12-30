@@ -1,12 +1,9 @@
 import { useState, useCallback, useMemo, useEffect, useRef } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
 import { Keyboard, ScrollView, StyleSheet, View } from 'react-native'
 import { useReducedMotion } from 'react-native-reanimated'
 import { ArrowRight, ArrowUpDown, ChartLine, Play, Plus } from 'lucide-react-native'
 import {
   useLogSet,
-  useUpdateSet,
-  useDeleteSet,
   useUpdateSessionExercise,
   useWeightUnit,
   isProvisionalSetLogId,
@@ -15,8 +12,6 @@ import {
   buildSlots,
   exerciseTargets,
   isExerciseComplete,
-  queryKeys,
-  removeSet,
   suggestedWeight,
   formatWeight,
 } from '@fit-nation/shared'
@@ -38,6 +33,7 @@ import { scrollToShow } from './sessionMoves'
 import { ExerciseInfoSheet } from './ExerciseInfoSheet'
 import { WhyLine } from './WhyLine'
 import { SetOptionsMenu } from './SetOptionsMenu'
+import { useSetRows } from '../../hooks/useWorkoutRows'
 import { showToast } from '../../lib/toast'
 import type { SessionExerciseDetail } from '@fit-nation/shared'
 
@@ -113,9 +109,6 @@ export function ExercisePage({
   // Computed once here and passed down; the set cards/rows stay presentational.
   const weightUnit = useWeightUnit()
   const logSet = useLogSet()
-  const queryClient = useQueryClient()
-  const updateSet = useUpdateSet()
-  const deleteSet = useDeleteSet()
   const updateSessionExercise = useUpdateSessionExercise()
 
   const [editingLogId, setEditingLogId] = useState<number | null>(null)
@@ -127,6 +120,7 @@ export function ExercisePage({
   const [infoOpen, setInfoOpen] = useState(false)
 
   const { session_exercise, logged_sets, previous_sets } = exerciseDetail
+  const setRows = useSetRows(sessionId, session_exercise)
   const exercise = session_exercise.exercise
 
   // The line's one choice (see progressionChoices): "Use
@@ -165,13 +159,6 @@ export function ExercisePage({
     status: progressionStatus,
     suggestedWeight: suggestion,
   })
-
-  // logSet is deliberately absent: it is optimistic, so an in-flight log is
-  // not a reason to grey out the rest of the page.
-  const anyLoading =
-    updateSet.isPending ||
-    deleteSet.isPending ||
-    updateSessionExercise.isPending
 
   const isComplete = isExerciseComplete(exerciseDetail)
   const nextColor = useButtonContentColor('primary')
@@ -336,18 +323,7 @@ export function ExercisePage({
     }
   }
 
-  const handleAddSet = useCallback(async () => {
-    try {
-      await updateSessionExercise.mutateAsync({
-        sessionId,
-        exerciseId: session_exercise.id,
-        data: { target_sets: targetSets + 1 },
-      })
-    } catch (err) {
-      console.error('Add set failed:', err)
-      showToast("Couldn't change the number of sets.", 'error')
-    }
-  }, [sessionId, session_exercise.id, targetSets, updateSessionExercise])
+  const handleAddSet = () => void setRows.add(targetSets)
 
   const handleOpenSetMenu = useCallback((setNumber: number) => {
     setSetMenuSetNumber(setNumber)
@@ -374,7 +350,7 @@ export function ExercisePage({
     setSetMenuSetNumber(null)
   }
 
-  const handleSaveEdit = useCallback(async () => {
+  const handleSaveEdit = () => {
     // The menu already refuses to open an edit on a provisional row; this is
     // the guard for anything that reaches the handler another way.
     const editingId = persistedSetLogId(editingLogId)
@@ -385,24 +361,15 @@ export function ExercisePage({
     const reps = parseInt(editReps || '0', 10)
     if (isNaN(reps) || reps <= 0) return
 
-    try {
-      await updateSet.mutateAsync({
-        sessionId,
-        setLogId: editingId,
-        data: { weight: isNaN(weight) ? 0 : weight, reps },
-      })
-      setEditingLogId(null)
-    } catch (err) {
-      console.error('Update set failed:', err)
-      showToast("Couldn't update the set.", 'error')
-    }
-  }, [editingLogId, editWeight, editReps, allowWeightLogging, updateSet, sessionId])
+    setEditingLogId(null)
+    void setRows.edit(editingId, { weight: isNaN(weight) ? 0 : weight, reps })
+  }
 
   const handleCancelEdit = () => {
     setEditingLogId(null)
   }
 
-  const handleRemoveFromMenu = useCallback(async () => {
+  const handleRemoveFromMenu = () => {
     if (!activeSlot) return
     if (targetSets <= 1) {
       showToast('Remove the exercise instead of the last set.', 'error')
@@ -413,32 +380,9 @@ export function ExercisePage({
       setSetMenuSetNumber(null)
       return
     }
-    // One owner for the two writes and their compensation (0026 / 0006).
-    const outcome = await removeSet(
-      {
-        deleteSet: vars => deleteSet.mutateAsync(vars),
-        updateSessionExercise: vars => updateSessionExercise.mutateAsync(vars),
-        resyncSession: id => queryClient.invalidateQueries({ queryKey: queryKeys.sessions.detail(id) }),
-      },
-      {
-        sessionId,
-        sessionExerciseId: session_exercise.id,
-        setLogId: activeSlot.kind === 'completed' ? persistedSetLogId(activeSlot.setLogId) : null,
-        targetSets,
-      }
-    )
-    // Closed either way: the menu is a native Modal, and a toast raised
-    // underneath one is invisible. On failure the row count is simply
-    // unchanged, which the reopened list shows plainly enough.
     setSetMenuSetNumber(null)
-    if (!outcome.ok) {
-      console.error('Remove set failed:', outcome.error)
-      showToast(
-        outcome.failed === 'delete' ? "Couldn't remove that set." : "Couldn't change the number of sets.",
-        'error'
-      )
-    }
-  }, [activeSlot, deleteSet, updateSessionExercise, queryClient, sessionId, session_exercise.id, targetSets])
+    void setRows.remove(activeSlot.kind === 'completed' ? persistedSetLogId(activeSlot.setLogId) : null, targetSets)
+  }
 
   // The choice is open until it is made or a set is logged; the line itself always stays.
   const choosing = why.offer != null && !progressionChoice && logged_sets.length === 0
@@ -585,8 +529,6 @@ export function ExercisePage({
             label="Add Set"
             icon={<Plus size={BUTTON.md.icon} color={colors.primary} />}
             onPress={handleAddSet}
-            disabled={anyLoading}
-            loading={updateSessionExercise.isPending}
           />
           {/* In sight while it costs nothing; later it is still in the exercise's menu, which says what goes with it. */}
           {logged_sets.length === 0 && (
@@ -660,7 +602,6 @@ export function ExercisePage({
         onRemoveSet={handleRemoveFromMenu}
         canEdit={!!canEditSet}
         canRemove={!!canRemoveSet}
-        isRemoveLoading={deleteSet.isPending || updateSessionExercise.isPending}
       />
     </ScrollView>
   )

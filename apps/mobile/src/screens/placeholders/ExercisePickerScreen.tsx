@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react'
-import { useAddExercise } from '../../hooks/useAddExercise'
+import { usePickExercise } from '../../hooks/usePickExercise'
 import { useDebounce } from '../../hooks/useDebounce'
 import { FlatList, StyleSheet, View } from 'react-native'
 import { Dumbbell } from 'lucide-react-native'
@@ -7,7 +7,6 @@ import {
   useExercises,
   useMuscleGroups,
   useEquipmentTypes,
-  useSwapTemplateExercise,
 } from '@fit-nation/shared'
 import { ExerciseCard } from '../../components/exercises/ExerciseCard'
 import { ExerciseFilters } from '../../components/exercises/ExerciseFilters'
@@ -20,7 +19,6 @@ import { ScreenHeader } from '../../components/ui/ScreenHeader'
 import { ErrorState } from '../../components/ui/ErrorState'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { SCREEN } from '../../constants/layout'
-import { showToast } from '../../lib/toast'
 import { NO_FILTERS, filterExercises, hasActiveFilter, type ExerciseFilterState } from '../../lib/exerciseFilters'
 import { swapCandidates } from '../../lib/swapCandidates'
 import type { AppScreenProps } from '../../navigation/types'
@@ -41,7 +39,6 @@ export function ExercisePickerScreen({ route, navigation }: Props) {
     muscleId: swapMuscleGroupId ?? null,
     equipmentCode: null,
   })
-  const [actionId, setActionId] = useState<number | null>(null)
 
   const debouncedSearch = useDebounce(search, 300)
   const { data: exercises = [], isLoading, isError, refetch } = useExercises(debouncedSearch || undefined)
@@ -50,24 +47,7 @@ export function ExercisePickerScreen({ route, navigation }: Props) {
   const outgoing = catalog?.find((exercise) => exercise.id === swapping?.exerciseId)
   const { data: muscleGroups = [] } = useMuscleGroups()
   const { data: equipmentTypes = [] } = useEquipmentTypes()
-  const addExercise = useAddExercise()
-  const swapTemplateExercise = useSwapTemplateExercise()
-
-  async function handleSwap(exercise: ExerciseResource) {
-    if (!templateId || swapPivotId == null) return
-    setActionId(exercise.id)
-    try {
-      await swapTemplateExercise.mutateAsync({
-        templateId,
-        pivotId: swapPivotId,
-        data: { exercise_id: exercise.id },
-      })
-      navigation.goBack()
-    } catch (e: any) {
-      showToast(e?.message || 'Failed to swap exercise', 'error')
-      setActionId(null)
-    }
-  }
+  const pickExercise = usePickExercise()
 
   const filtered = useMemo(() => {
     const matching = filterExercises(exercises as ExerciseResource[], filters)
@@ -122,15 +102,11 @@ export function ExercisePickerScreen({ route, navigation }: Props) {
               }
               rightAction={
                 templateId ? (
-                  isSwap ? (
-                    <PickExerciseButton kind="swap" name={item.name} loading={actionId === item.id} onPress={() => handleSwap(item)} />
-                  ) : (
-                    <PickExerciseButton
-                      kind="add"
-                      name={item.name}
-                      onPress={() => addExercise({ kind: 'template', templateId }, item)}
-                    />
-                  )
+                  <PickExerciseButton
+                    kind={isSwap ? 'swap' : 'add'}
+                    name={item.name}
+                    onPress={() => pickExercise({ templateId, swaps: swapPivotId }, item)}
+                  />
                 ) : (
                   <PickExerciseButton kind="add" name={item.name} onPress={() => navigation.goBack()} />
                 )

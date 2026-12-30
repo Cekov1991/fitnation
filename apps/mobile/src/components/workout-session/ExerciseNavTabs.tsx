@@ -109,7 +109,7 @@ const ExerciseTab = memo(function ExerciseTab({ detail, index, isActive, onSelec
     <TouchableOpacity
       onPress={() => onSelect(index)}
       onLongPress={() => onOpenMenu(detail)}
-      disabled={isComing(detail.session_exercise.id)}
+      disabled={isComing(detail)}
       activeOpacity={0.7}
       hitSlop={{ left: EXERCISE_STRIP.gap / 2, right: EXERCISE_STRIP.gap / 2, top: 8, bottom: 8 }}
       accessibilityRole="tab"

@@ -1,12 +1,11 @@
 import { useState, useMemo } from 'react'
-import { useAddExercise } from '../../hooks/useAddExercise'
+import { usePickExercise } from '../../hooks/usePickExercise'
 import { useDebounce } from '../../hooks/useDebounce'
 import { FlatList, StyleSheet, View } from 'react-native'
 import {
   useExercises,
   useMuscleGroups,
   useEquipmentTypes,
-  useSwapSessionExercise,
 } from '@fit-nation/shared'
 import { ExerciseFilters } from '../../components/exercises/ExerciseFilters'
 import { ExerciseRow, EXERCISE_ROW } from '../../components/exercises/ExerciseRow'
@@ -36,7 +35,6 @@ export function WorkoutPreviewExercisePickerScreen({ route, navigation }: Props)
     muscleId: swapMuscleGroupId ?? null,
     equipmentCode: null,
   })
-  const [addingId, setAddingId] = useState<number | null>(null)
 
   const debouncedSearch = useDebounce(search, 300)
   const { data: exercises = [], isLoading } = useExercises(debouncedSearch || undefined)
@@ -45,8 +43,7 @@ export function WorkoutPreviewExercisePickerScreen({ route, navigation }: Props)
   const outgoing = catalog?.find((exercise) => exercise.id === swapping?.exerciseId)
   const { data: muscleGroups = [] } = useMuscleGroups()
   const { data: equipmentTypes = [] } = useEquipmentTypes()
-  const addExercise = useAddExercise()
-  const swapExercise = useSwapSessionExercise()
+  const pickExercise = usePickExercise()
 
   const filtered = useMemo(() => {
     const matching = filterExercises(exercises as ExerciseResource[], filters)
@@ -54,22 +51,6 @@ export function WorkoutPreviewExercisePickerScreen({ route, navigation }: Props)
     return swapCandidates({ exercises: matching, outgoing, inWorkout: swapping.inWorkout, searching: !!debouncedSearch })
   }, [exercises, filters, swapping, outgoing, debouncedSearch])
   const isNarrowed = search.length > 0 || hasActiveFilter(filters)
-
-  const handleSelectExercise = async (exercise: ExerciseResource) => {
-    if (!swapExerciseId) return addExercise({ kind: 'session', sessionId: numericSessionId }, exercise)
-    if (addingId) return
-    setAddingId(exercise.id)
-    try {
-      await swapExercise.mutateAsync({
-        sessionId: numericSessionId,
-        exerciseId: swapExerciseId,
-        data: { exercise_id: exercise.id },
-      })
-      navigation.goBack()
-    } catch {
-      setAddingId(null)
-    }
-  }
 
   return (
     <Page>
@@ -98,43 +79,37 @@ export function WorkoutPreviewExercisePickerScreen({ route, navigation }: Props)
           contentContainerStyle={styles.list}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
-          renderItem={({ item }) => {
-            const isAdding = addingId === item.id
-            return (
-              <ExerciseRow
-                name={item.name}
-                image={item.image}
-                meta={
-                  item.muscle_groups && item.muscle_groups.length > 0
-                    ? item.muscle_groups
-                        .filter((m: any) => m.is_primary)
-                        .map((m: any) => m.name)
-                        .join(', ') || item.muscle_groups[0]?.name
-                    : undefined
-                }
-                onPress={() =>
-                  navigation.navigate('ExerciseDetail', {
-                    exerciseName: item.name,
-                    action:
-                      isSwap && swapExerciseId
-                        ? { kind: 'swap-in-session', sessionId: numericSessionId, swapExerciseId }
-                        : { kind: 'add-to-session', sessionId: numericSessionId },
-                  })
-                }
-                disabled={!!addingId}
-                style={{ marginBottom: EXERCISE_ROW.rowGap, opacity: addingId && addingId !== item.id ? 0.5 : 1 }}
-                right={
-                  <PickExerciseButton
-                    kind={isSwap ? 'swap' : 'add'}
-                    name={item.name}
-                    loading={isAdding}
-                    disabled={!!addingId}
-                    onPress={() => handleSelectExercise(item)}
-                  />
-                }
-              />
-            )
-          }}
+          renderItem={({ item }) => (
+            <ExerciseRow
+              name={item.name}
+              image={item.image}
+              meta={
+                item.muscle_groups && item.muscle_groups.length > 0
+                  ? item.muscle_groups
+                      .filter((m: any) => m.is_primary)
+                      .map((m: any) => m.name)
+                      .join(', ') || item.muscle_groups[0]?.name
+                  : undefined
+              }
+              onPress={() =>
+                navigation.navigate('ExerciseDetail', {
+                  exerciseName: item.name,
+                  action:
+                    isSwap && swapExerciseId
+                      ? { kind: 'swap-in-session', sessionId: numericSessionId, swapExerciseId }
+                      : { kind: 'add-to-session', sessionId: numericSessionId },
+                })
+              }
+              style={styles.row}
+              right={
+                <PickExerciseButton
+                  kind={isSwap ? 'swap' : 'add'}
+                  name={item.name}
+                  onPress={() => pickExercise({ sessionId: numericSessionId, swaps: swapExerciseId }, item)}
+                />
+              }
+            />
+          )}
           ListEmptyComponent={
             isNarrowed ? (
               <EmptyState
@@ -159,6 +134,7 @@ export function WorkoutPreviewExercisePickerScreen({ route, navigation }: Props)
 }
 
 const styles = StyleSheet.create({
+  row: { marginBottom: EXERCISE_ROW.rowGap },
   head: { paddingHorizontal: SCREEN.paddingX },
   fill: { flex: 1 },
   list: { paddingHorizontal: SCREEN.paddingX, paddingBottom: SCREEN.paddingBottom },

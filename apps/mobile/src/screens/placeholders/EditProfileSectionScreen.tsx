@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { CreditCard, Trash2 } from 'lucide-react-native'
-import { useProfile, useUpdateProfile, usePrograms, useDeleteAccount, deleteAccountAndSignOut, DEFAULT_SPLIT_FOCUS } from '@fit-nation/shared'
+import { useProfile, useUpdateProfile, usePrograms, useDeleteAccount, deleteAccountAndSignOut, failureOf, firstFieldError, DEFAULT_SPLIT_FOCUS } from '@fit-nation/shared'
 import type { UnitSystem, UserResource } from '@fit-nation/shared'
 import { useAuth } from '../../context/AuthContext'
 import { STACK_GAP } from '../../constants/layout'
@@ -30,6 +30,7 @@ import {
 } from '../../components/profile'
 import type { ProfileDraft, SectionErrors } from '../../components/profile'
 import { showToast } from '../../lib/toast'
+import { useSaveProfile } from '../../hooks/useSaveProfile'
 import type { AppScreenProps } from '../../navigation/types'
 
 /**
@@ -42,6 +43,7 @@ export function EditProfileSectionScreen({ navigation, route }: AppScreenProps<'
   const meta = PROFILE_SECTIONS[section]
   const { data: profile, isLoading, isError, refetch } = useProfile()
   const updateProfile = useUpdateProfile()
+  const saveProfile = useSaveProfile()
   // Cached by the dashboard already, so asking here costs no extra request
   // once the app has been on the home tab.
   const { data: programs = [] } = usePrograms()
@@ -109,24 +111,31 @@ export function EditProfileSectionScreen({ navigation, route }: AppScreenProps<'
     if (unit_system !== undefined) void handleUnitToggle(unit_system)
   }
 
-  async function handleSave() {
+  // Whether an address is free is something only the server knows, so this one waits for it.
+  async function saveWithEmail() {
+    try {
+      await updateProfile.mutateAsync(pickSection(section, draft))
+      navigation.goBack()
+    } catch (e) {
+      // The message comes up by itself (App.tsx); here it stays under the field.
+      setErrors({ email: firstFieldError(failureOf(e), 'email') })
+    }
+  }
+
+  function handleSave() {
     const unitSystem: UnitSystem = draft.unit_system ?? 'metric'
     const nextErrors = validateSection(section, draft, unitSystem)
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length > 0) return
-    try {
-      await updateProfile.mutateAsync(pickSection(section, draft))
-      showToast('Your profile has been updated.', 'success')
-      // Goal and training shape the generated plan; offer to rebuild it.
-      if ((section === 'goal' || section === 'training') && hasActivePlan) {
-        adjustChosenRef.current = false
-        setAdjustVisible(true)
-        return
-      }
-      navigation.goBack()
-    } catch (e) {
-      showToast('Failed to save profile. Please try again.', 'error')
+    if (section === 'account' && draft.email !== saved.email) return void saveWithEmail()
+    void saveProfile(pickSection(section, draft))
+    // Goal and training shape the generated plan; offer to rebuild it.
+    if ((section === 'goal' || section === 'training') && hasActivePlan) {
+      adjustChosenRef.current = false
+      setAdjustVisible(true)
+      return
     }
+    navigation.goBack()
   }
 
   // ConfirmDialog runs onConfirm then onClose, so the choice is recorded first

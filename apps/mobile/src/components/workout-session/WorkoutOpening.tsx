@@ -1,17 +1,12 @@
-import { useEffect, useState } from 'react'
-import { ActivityIndicator, StyleSheet, View } from 'react-native'
-import Animated, { FadeIn, useSharedValue } from 'react-native-reanimated'
+import { StyleSheet, View } from 'react-native'
+import { useSharedValue } from 'react-native-reanimated'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import type { SessionExerciseDetail } from '@fit-nation/shared'
-import { MOVE } from '../../constants/motion'
-import { useTheme } from '../../context/ThemeContext'
 import { ExerciseStripStill } from './ExerciseNavTabs'
+import { SlowSign } from './SlowSign'
 import type { TopSizes } from './topSizes'
 import { WorkoutBar } from './WorkoutBar'
 import { ExerciseTitle, WorkoutHead, WorkoutPhoto } from './WorkoutTop'
-
-/** Nobody is told to wait for something that is there a moment later. */
-const SLOW_MS = 1500
 
 const nothing = () => {}
 
@@ -30,14 +25,8 @@ interface WorkoutOpeningProps {
  * sets come up.
  */
 export function WorkoutOpening({ exercises, image, sizes, onCancel }: WorkoutOpeningProps) {
-  const { colors } = useTheme()
   const elapsedSV = useSharedValue(0)
   const first = exercises[0]?.session_exercise.exercise
-  const [isSlow, setIsSlow] = useState(false)
-  useEffect(() => {
-    const slow = setTimeout(() => setIsSlow(true), SLOW_MS)
-    return () => clearTimeout(slow)
-  }, [])
 
   return (
     <>
@@ -56,11 +45,7 @@ export function WorkoutOpening({ exercises, image, sizes, onCancel }: WorkoutOpe
             </View>
           )}
         </WorkoutHead>
-        {isSlow && (
-          <Animated.View entering={FadeIn.duration(MOVE.fade.duration)} style={styles.slow}>
-            <ActivityIndicator color={colors.textSecondary} />
-          </Animated.View>
-        )}
+        <SlowSign />
       </SafeAreaView>
     </>
   )
@@ -68,5 +53,4 @@ export function WorkoutOpening({ exercises, image, sizes, onCancel }: WorkoutOpe
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  slow: { paddingTop: 96, alignItems: 'center' },
 })

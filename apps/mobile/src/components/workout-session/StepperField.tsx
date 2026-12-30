@@ -81,6 +81,8 @@ export const StepperField = memo(function StepperField({
         style={[styles.value, { width: width < STEPPER_FIELD.narrow ? STEPPER_FIELD.valueWidthNarrow : STEPPER_FIELD.valueWidth }]}
       >
         <TextInput
+          // Android leaves the box empty when its placeholder changes just after it appeared. It never changes while someone types.
+          key={placeholder}
           ref={input}
           value={value}
           onChangeText={onChangeText}
