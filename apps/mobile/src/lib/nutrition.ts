@@ -45,21 +45,43 @@ export function staysInside(url: string, deficitOrigin: string): boolean {
   return originOf(url) === deficitOrigin
 }
 
-/** What Deficit tells the app (deficit #78). Its login ran out: the app opens Nutrition again with a new link. */
-export type NutritionMessage = { type: 'login-expired' }
+/**
+ * What Deficit tells the app:
+ * - its login ran out (deficit #78): the app opens Nutrition again with a new link;
+ * - its page is drawn, numbers and all, so the app's opening can fade away. `day`:
+ *   it is the day page, not the questions a new member is asked first;
+ * - someone tapped the X on its page.
+ */
+export type NutritionMessage = { type: 'login-expired' } | { type: 'drawn'; day: boolean } | { type: 'close' }
 
 /** Deficit's message from `window.ReactNativeWebView.postMessage`, or null for anything else. */
 export function parseNutritionMessage(data: string): NutritionMessage | null {
   try {
     const parsed: unknown = JSON.parse(data)
-    if (typeof parsed === 'object' && parsed !== null && (parsed as { type?: unknown }).type === 'login-expired') {
-      return { type: 'login-expired' }
-    }
+    if (typeof parsed !== 'object' || parsed === null) return null
+    const { type, day } = parsed as { type?: unknown; day?: unknown }
+    if (type === 'login-expired' || type === 'close') return { type }
+    if (type === 'drawn') return { type, day: day === true }
   } catch {
     // Not one of Deficit's messages.
   }
   return null
 }
+
+/**
+ * Deficit fills the whole screen, under the clock too, so its page has to know
+ * how much to leave free (dp). Run before its own code: `window.fitNation`.
+ */
+export function roomScript(room: { top: number; bottom: number }): string {
+  return `window.fitNation = ${JSON.stringify({ top: Math.round(room.top), bottom: Math.round(room.bottom) })}; true;`
+}
+
+/**
+ * A page that has loaded and still hasn't said "drawn" after this long never
+ * will (an older Deficit, or its code broke). It is shown as it is, under an X
+ * of the app's own: an iPhone has no back button to get out with.
+ */
+export const SILENT_MS = 2500
 
 /**
  * A login that runs out again this soon after a new link isn't an expiry:

@@ -184,14 +184,17 @@ describe('ui standards', () => {
 
   it('a page that comes up from the bottom closes with an X, and no other page does', () => {
     const navigator = readFileSync(join(SRC, 'navigation/AppNavigator.tsx'), 'utf8');
-    for (const name of ['ExerciseDetail', 'WorkoutSessionExerciseDetail', 'ProgramDetail', 'ExercisePicker', 'WorkoutPreviewExercisePicker']) {
+    for (const name of ['ExerciseDetail', 'WorkoutSessionExerciseDetail', 'ProgramDetail', 'ExercisePicker', 'WorkoutPreviewExercisePicker', 'Nutrition']) {
       const screen = navigator.match(new RegExp(`name="${name}"[\\s\\S]*?/>`))?.[0];
       expect(screen, name).toContain("animation: 'slide_from_bottom'");
     }
     const closing = offenders(everything(), /<ScreenBar closes onBack|^ +closes$/gm).map((hit) => hit.split(':')[0]);
     expect(closing.sort()).toEqual([
       'components/exercises/ExercisePage.tsx',
+      'components/nutrition/NutritionOpening.tsx',
       'screens/placeholders/ExercisePickerScreen.tsx',
+      'screens/placeholders/NutritionScreen.tsx',
+      'screens/placeholders/NutritionScreen.tsx',
       'screens/placeholders/ProgramDetailScreen.tsx',
       'screens/placeholders/WorkoutPreviewExercisePickerScreen.tsx',
     ]);
