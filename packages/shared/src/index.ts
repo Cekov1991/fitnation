@@ -23,6 +23,7 @@ export * from './schemas/setsReps'
 export * from './hooks/useApi'
 export { isProvisionalSetLogId, persistedSetLogId, type PersistedSetLogId } from './hooks/setLogMutations'
 export * from './hooks/useUnits'
+export { patchSessionExercise, patchSetLog, removeSessionExercise, removeSetLog } from './hooks/sessionCache'
 
 // Constants
 export * from './constants/trainingStyles'

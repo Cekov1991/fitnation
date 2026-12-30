@@ -42,7 +42,8 @@ export type AppStackParamList = {
   /** The paywall opened by choice (See Plans during the Signup Trial): not the gate, so it can be left. */
   SubscriptionPlans: undefined
   /** Opened with a workout there is, or with only its template (none: a blank one), which the page then starts. */
-  WorkoutSession: { sessionId?: string; templateId?: number }
+  /** With `draft` it is the one from the preview, which only has to be told that it starts. */
+  WorkoutSession: { sessionId?: string; templateId?: number; draft?: { generationParams?: RegenerateWorkoutInput } }
   WorkoutSummary: { sessionId: string; newPrs?: NewPrResource[] }
   WorkoutSessionExerciseDetail: { sessionId: string; exerciseId: number; tab: ExerciseTab }
   GenerateWorkout: undefined

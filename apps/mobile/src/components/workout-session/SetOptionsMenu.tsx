@@ -15,7 +15,6 @@ interface SetOptionsMenuProps {
   onRemoveSet: () => void
   canEdit: boolean
   canRemove: boolean
-  isRemoveLoading?: boolean
 }
 
 export function SetOptionsMenu({
@@ -26,7 +25,6 @@ export function SetOptionsMenu({
   onRemoveSet,
   canEdit,
   canRemove,
-  isRemoveLoading = false,
 }: SetOptionsMenuProps) {
   const { colors } = useTheme()
 
@@ -36,11 +34,10 @@ export function SetOptionsMenu({
         {canEdit && <MenuRow label="Edit Set" description="Modify weight and reps" icon={Pencil} onPress={onEditSet} />}
         {canRemove && (
           <MenuRow
-            label={isRemoveLoading ? 'Removing...' : 'Remove Set'}
+            label="Remove Set"
             description="Delete this set"
             icon={Trash2}
             destructive
-            loading={isRemoveLoading}
             onPress={onRemoveSet}
           />
         )}

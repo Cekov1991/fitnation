@@ -87,6 +87,8 @@ spellings of the same caption.
 | The heavy part of a page that slides in: a long list, a chart, rows that can be dragged | `ui/OnceArrived`: it comes when the page stands still. Until then something light (`exercises/ExerciseRowsLoading`), or, with `alike`, plain rows in the same place (`ExerciseRestingRow`) |
 | What Home already loaded, on a page that asks for it again | `hooks/useAlreadyHere`: the page comes in with its words, not with gray boxes |
 | Starting a workout | `hooks/useStartWorkout`: its page comes up with the tap, with what the phone knows (`workout-session/WorkoutOpening`), and asks the server itself (`hooks/useStartedWorkout`). The top of the opening and of the live page is the same, so only the sets are seen coming |
+| Changing something the phone already knows the result of (add, swap, remove, edit, reorder, rename, delete, set active, cancel) | It is there with the tap, and a page that closes, closes at once. `lib/atOnce` tells the server meanwhile, and takes back that one change with a message if it fails. Use the hook for it: `usePickExercise`, `useWorkoutRows`, `usePlanChanges`, `useCancelWorkout`, `useSaveProfile`; a new kind of change gets its own hook on `useAtOnce`. A button only waits (`loading`) for what the server alone can work out: a new plan or workout, a finished workout's records, signing in, buying |
+| An exercise that was just added or swapped in | `lib/comingExercise`: marked (`isComing`) until the server has it, and until then it can't be moved, swapped or opened |
 | Something over the bottom of the live session (rest timer, Finish Workout) | `workout-session/SessionDock`; the page under it keeps `sessionDockHeight` free |
 
 ### Rule 2 — numbers live in tokens, not in screens

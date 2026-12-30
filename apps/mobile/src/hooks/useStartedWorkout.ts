@@ -18,8 +18,8 @@ export function useStartedWorkout(params: AppStackParamList['WorkoutSession'], a
   // Kept here too: a second tap on Start Workout replaces the params.
   const [started, setStarted] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
-  const { templateId } = params
-  const isAsked = useRef(params.sessionId != null)
+  const { templateId, sessionId, draft } = params
+  const isAsked = useRef(sessionId != null && !draft)
   const isLeft = useRef(false)
 
   useEffect(() => {
@@ -33,7 +33,12 @@ export function useStartedWorkout(params: AppStackParamList['WorkoutSession'], a
     if (isAsked.current) return
     isAsked.current = true
     startWorkout(templateId, () => isLeft.current, {
-      start: sessionsApi.startSession,
+      // One that was made for them is there already, and only has to be told that it starts.
+      start: async (id) => {
+        if (!draft) return sessionsApi.startSession(id)
+        await sessionsApi.confirmDraftSession(Number(sessionId))
+        return { data: { id: Number(sessionId), performed_at: new Date().toISOString() } }
+      },
       load: async (sessionId) => (await sessionsApi.getSession(sessionId)).data,
       cancel: sessionsApi.cancelSession,
     })
@@ -48,14 +53,15 @@ export function useStartedWorkout(params: AppStackParamList['WorkoutSession'], a
       })
       // Last, also for one that was left: Home opens a workout it hears of.
       .finally(() => queryClient.invalidateQueries({ queryKey: queryKeys.sessions.all() }))
-  }, [templateId, navigation, queryClient])
+  }, [templateId, sessionId, draft, navigation, queryClient])
 
   // A page that is still sliding in can't turn around.
   useEffect(() => {
     if (!failed || !arrived) return
     showToast("Couldn't start the workout. Check your connection and try again.", 'error')
-    navigation.goBack()
-  }, [failed, arrived, navigation])
+    if (draft && sessionId != null) navigation.replace('WorkoutPreview', { sessionId, ...draft })
+    else navigation.goBack()
+  }, [failed, arrived, draft, sessionId, navigation])
 
-  return params.sessionId ?? started
+  return draft ? started : (sessionId ?? started)
 }

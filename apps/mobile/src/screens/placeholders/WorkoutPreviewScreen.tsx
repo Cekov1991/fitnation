@@ -1,20 +1,18 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useRef } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { Plus, RefreshCw, X } from 'lucide-react-native'
 import {
   useSession,
-  useConfirmDraftSession,
   useRegenerateDraftSession,
-  useCancelSession,
-  useRemoveSessionExercise,
-  useUpdateSessionExercise,
-  useReorderSessionExercises,
   useWeightUnit,
   suggestedWeight,
   targetLabels,
   formatWeight,
 } from '@fit-nation/shared'
 import { useTheme } from '../../context/ThemeContext'
+import { useCancelWorkout } from '../../hooks/useCancelWorkout'
+import { useSessionRows } from '../../hooks/useWorkoutRows'
+import { isComing, rowKey } from '../../lib/comingExercise'
 import { showToast } from '../../lib/toast'
 import { SCREEN, STACK_GAP } from '../../constants/layout'
 import { TYPE } from '../../constants/type'
@@ -45,12 +43,9 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
   const destructiveContent = useButtonContentColor('destructive')
 
   const { data: draftSession, isLoading, refetch } = useSession(numericSessionId)
-  const confirmDraft = useConfirmDraftSession()
   const regenerateDraft = useRegenerateDraftSession()
-  const cancelSession = useCancelSession()
-  const removeExercise = useRemoveSessionExercise()
-  const updateExercise = useUpdateSessionExercise()
-  const reorderExercises = useReorderSessionExercises()
+  const cancelWorkout = useCancelWorkout()
+  const rows = useSessionRows(numericSessionId)
 
   const isDraggingRef = useRef(false)
   const openRows = useRef<OpenRows>(new Map())
@@ -60,44 +55,27 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
   const [ordered, setOrderedExercises] = useState<SessionExerciseDetail[] | null>(null)
   const orderedExercises = ordered ?? exercisesFromSession
 
-  useEffect(() => {
-    if (!isDraggingRef.current) {
-      setOrderedExercises(exercisesFromSession)
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [draftSession])
+  // While drawing, not in an effect: that would draw all rows twice, and a new one would come late.
+  const [seen, setSeen] = useState(draftSession)
+  if (seen !== draftSession) {
+    setSeen(draftSession)
+    if (!isDraggingRef.current) setOrderedExercises(exercisesFromSession)
+  }
 
-  async function handleDragEnd(data: SessionExerciseDetail[]) {
+  function handleDragEnd(data: SessionExerciseDetail[]) {
     isDraggingRef.current = false
     // Dropped back into its own slot: the list hands back the same array.
     if (data === orderedExercises) return
     setOrderedExercises(data)
-    const exerciseIds = data.map(e => e.session_exercise.id)
-    try {
-      await reorderExercises.mutateAsync({ sessionId: numericSessionId, exerciseIds })
-    } catch {
-      // user-feedback: the list snapping back to the server order is the
-      // message; a toast on top of it would say the same thing twice.
-      setOrderedExercises(exercisesFromSession)
-    }
+    void rows.reorder(data.filter(row => !isComing(row)).map(row => row.session_exercise.id))
   }
 
   const [selectedExercise, setSelectedExercise] = useState<SessionExerciseDetail | null>(null)
   const [menuExercise, setMenuExercise] = useState<SessionExerciseDetail | null>(null)
   const [cancelVisible, setCancelVisible] = useState(false)
-  // Shown inside the edit sheet rather than as a toast: the sheet is a native
-  // Modal, and a toast raised underneath one is invisible.
-  const [editError, setEditError] = useState<string | null>(null)
 
-  const handleConfirm = async () => {
-    try {
-      await confirmDraft.mutateAsync(numericSessionId)
-      navigation.replace('WorkoutSession', { sessionId })
-    } catch (error) {
-      console.error('Failed to confirm workout:', error)
-      showToast("Couldn't start the workout.", 'error')
-    }
-  }
+  // The workout's page comes up with the tap, and asks the server itself.
+  const handleConfirm = () => navigation.replace('WorkoutSession', { sessionId, draft: { generationParams } })
 
   const handleRegenerate = async () => {
     try {
@@ -122,19 +100,9 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
     setCancelVisible(true)
   }
 
-  const performCancel = async () => {
-    try {
-      await cancelSession.mutateAsync(numericSessionId)
-      navigation.goBack()
-    } catch (error) {
-      console.error('Failed to cancel session:', error)
-      showToast("Couldn't cancel the workout.", 'error')
-    }
-  }
-
-  const openEdit = (exerciseDetail: SessionExerciseDetail) => {
-    setEditError(null)
-    setSelectedExercise(exerciseDetail)
+  const performCancel = () => {
+    navigation.goBack()
+    void cancelWorkout(numericSessionId)
   }
 
   const openSwap = ({ session_exercise: se }: SessionExerciseDetail) =>
@@ -151,40 +119,8 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
   const openExercise = ({ session_exercise: se }: SessionExerciseDetail) =>
     se.exercise && navigation.navigate('ExerciseDetail', { exerciseName: se.exercise.name })
 
-  const handleSwipeRemove = async (exerciseDetail: SessionExerciseDetail) => {
-    try {
-      await removeExercise.mutateAsync({
-        sessionId: numericSessionId,
-        exerciseId: exerciseDetail.session_exercise.id,
-      })
-    } catch (error) {
-      console.error('Failed to remove exercise:', error)
-      showToast("Couldn't remove that exercise.", 'error')
-    }
-  }
-
-  const handleSaveEdit = async ({ sets, minReps, maxReps }: ExerciseTargets) => {
-    if (!selectedExercise) return
-    setEditError(null)
-    try {
-      await updateExercise.mutateAsync({
-        sessionId: numericSessionId,
-        exerciseId: selectedExercise.session_exercise.id,
-        data: {
-          target_sets: sets,
-          min_target_reps: minReps,
-          max_target_reps: maxReps,
-        },
-      })
-      setSelectedExercise(null)
-    } catch (error) {
-      console.error('Failed to update exercise:', error)
-      // Deliberately leaves the sheet open: the targets the user just typed are
-      // only held in the sheet's state, so closing on a network blip would
-      // make them retype the lot. The error goes in the sheet beside them.
-      setEditError("Couldn't update the exercise.")
-    }
-  }
+  const remove = ({ session_exercise: se }: SessionExerciseDetail) =>
+    void rows.remove(se.id, se.exercise?.name ?? 'the exercise')
 
   if (isLoading) {
     return (
@@ -217,7 +153,7 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
       <SortableList
         style={styles.fill}
         data={orderedExercises}
-        keyExtractor={(item) => String(item.session_exercise.id)}
+        keyExtractor={(item) => rowKey('session', item.session_exercise.id)}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
         rowGap={SWIPE_ROW_GAP}
@@ -256,7 +192,6 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
                 label="Cancel Workout"
                 variant="destructive"
                 icon={<X size={BUTTON.md.icon} color={destructiveContent} />}
-                loading={cancelSession.isPending}
                 onPress={handleCancel}
               />
             </View>
@@ -269,7 +204,8 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
           const weight = suggestedWeight(exerciseDetail)
           return (
             <ExerciseSwipeRow
-              id={String(se.id)}
+              id={rowKey('session', se.id)}
+              isComing={isComing(exerciseDetail)}
               rows={openRows.current}
               name={se.exercise.name}
               image={se.exercise.image}
@@ -277,15 +213,15 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
               onOpenMenu={() => setMenuExercise(exerciseDetail)}
               onOpenExercise={() => openExercise(exerciseDetail)}
               onSwap={() => openSwap(exerciseDetail)}
-              onEdit={() => openEdit(exerciseDetail)}
-              onRemove={() => handleSwipeRemove(exerciseDetail)}
+              onEdit={() => setSelectedExercise(exerciseDetail)}
+              onRemove={() => remove(exerciseDetail)}
             />
           )
         }}
       />
 
       <PageFooter>
-        <Button label="Start Workout" loading={confirmDraft.isPending} onPress={handleConfirm} />
+        <Button label="Start Workout" onPress={handleConfirm} />
       </PageFooter>
 
       <ActionSheet
@@ -296,9 +232,9 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
           menuExercise
             ? exerciseActions({
                 onView: () => openExercise(menuExercise),
-                onEdit: () => openEdit(menuExercise),
+                onEdit: () => setSelectedExercise(menuExercise),
                 onSwap: () => openSwap(menuExercise),
-                onRemove: () => handleSwipeRemove(menuExercise),
+                onRemove: () => remove(menuExercise),
               })
             : []
         }
@@ -308,9 +244,7 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
         visible={!!editing}
         name={editing?.exercise?.name ?? ''}
         targets={{ sets: editing?.target_sets ?? 3, minReps: editing?.min_target_reps ?? 8, maxReps: editing?.max_target_reps ?? 12 }}
-        saving={updateExercise.isPending}
-        error={editError}
-        onSave={handleSaveEdit}
+        onSave={(targets) => editing && void rows.edit(editing.id, editing.exercise?.name ?? 'the exercise', targets)}
         onClose={() => setSelectedExercise(null)}
       />
 

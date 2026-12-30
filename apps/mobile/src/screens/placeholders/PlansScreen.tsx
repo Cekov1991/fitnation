@@ -7,12 +7,8 @@ import {
   usePrograms,
   useProgramLibrary,
   useBrowsableRoutines,
-  useDeletePlan,
-  useDeleteTemplate,
-  useUpdatePlan,
-  useUpdateProgram,
-  useDeleteProgram,
 } from '@fit-nation/shared'
+import { usePlanChanges } from '../../hooks/usePlanChanges'
 import { useStartWorkout } from '../../hooks/useStartWorkout'
 import type {
   PlanResource,
@@ -60,11 +56,7 @@ export function PlansScreen() {
   const { data: programs = [], isLoading: isProgramsLoading, isLoadingError: programsFailed, refetch: refetchPrograms } = usePrograms()
   const { data: libraryPrograms = [] } = useProgramLibrary()
   const { data: browsableRoutines = [] } = useBrowsableRoutines()
-  const deletePlan = useDeletePlan()
-  const deleteTemplate = useDeleteTemplate()
-  const updatePlan = useUpdatePlan()
-  const updateProgram = useUpdateProgram()
-  const deleteProgram = useDeleteProgram()
+  const changes = usePlanChanges()
   const startWorkout = useStartWorkout()
 
   // ── Custom Plans ──
@@ -99,53 +91,6 @@ export function PlansScreen() {
     [visiblePrograms],
   )
 
-  // ── Handlers ──
-  const handleTogglePlanActive = async (plan: PlanResource) => {
-    try {
-      await updatePlan.mutateAsync({
-        planId: plan.id,
-        data: { name: plan.name, description: plan.description || '', is_active: !plan.is_active },
-      })
-    } catch (e) {
-      console.error('Toggle plan failed', e)
-    }
-  }
-
-  const handleDeletePlan = async (plan: PlanResource) => {
-    try {
-      await deletePlan.mutateAsync(plan.id)
-    } catch (e) {
-      console.error('Delete plan failed', e)
-    }
-  }
-
-  const handleDeleteWorkout = async (template: WorkoutTemplateResource) => {
-    try {
-      await deleteTemplate.mutateAsync(template.id)
-    } catch (e) {
-      console.error('Delete workout failed', e)
-    }
-  }
-
-  const handleToggleProgramActive = async (program: ProgramResource) => {
-    try {
-      await updateProgram.mutateAsync({
-        programId: program.id,
-        data: { is_active: !program.is_active },
-      })
-    } catch (e) {
-      console.error('Toggle program failed', e)
-    }
-  }
-
-  const handleDeleteProgram = async (program: ProgramResource) => {
-    try {
-      await deleteProgram.mutateAsync(program.id)
-    } catch (e) {
-      console.error('Delete program failed', e)
-    }
-  }
-
   const planSheetActions = useMemo(() => {
     if (!planSheet) return []
     return [
@@ -165,7 +110,7 @@ export function PlansScreen() {
         label: planSheet.is_active ? 'Deactivate' : 'Set as Active',
         description: planSheet.is_active ? 'Remove from active rotation' : 'Make this your current plan',
         icon: planSheet.is_active ? XCircle : CheckCircle,
-        onPress: () => handleTogglePlanActive(planSheet),
+        onPress: () => void changes.togglePlan(planSheet),
       },
       {
         label: 'Delete Plan',
@@ -219,7 +164,7 @@ export function PlansScreen() {
         label: programSheet.is_active ? 'Deactivate' : 'Set as Active',
         description: programSheet.is_active ? 'Remove from active rotation' : 'Make this your current program',
         icon: programSheet.is_active ? XCircle : CheckCircle,
-        onPress: () => handleToggleProgramActive(programSheet),
+        onPress: () => void changes.toggleProgram(programSheet),
       },
       {
         label: 'Delete Program',
@@ -393,7 +338,7 @@ export function PlansScreen() {
         }
         confirmLabel="Delete"
         destructive
-        onConfirm={() => planToDelete && handleDeletePlan(planToDelete)}
+        onConfirm={() => planToDelete && void changes.deletePlan(planToDelete)}
       />
       <ConfirmDialog
         visible={!!workoutToDelete}
@@ -406,7 +351,7 @@ export function PlansScreen() {
         }
         confirmLabel="Delete"
         destructive
-        onConfirm={() => workoutToDelete && handleDeleteWorkout(workoutToDelete)}
+        onConfirm={() => workoutToDelete && void changes.deleteWorkout(workoutToDelete)}
       />
       <ConfirmDialog
         visible={!!programToDelete}
@@ -419,7 +364,7 @@ export function PlansScreen() {
         }
         confirmLabel="Delete"
         destructive
-        onConfirm={() => programToDelete && handleDeleteProgram(programToDelete)}
+        onConfirm={() => programToDelete && void changes.deleteProgram(programToDelete)}
       />
     </Page>
   )

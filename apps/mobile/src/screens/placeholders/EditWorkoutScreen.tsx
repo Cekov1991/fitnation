@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { useTemplate, useUpdateTemplate, useDeleteTemplate } from '@fit-nation/shared'
+import { useTemplate } from '@fit-nation/shared'
 import { Settings2, Trash2 } from 'lucide-react-native'
 import { STACK_GAP } from '../../constants/layout'
 import { Button, BUTTON, useButtonContentColor } from '../../components/ui/Button'
@@ -11,7 +11,7 @@ import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { FormField } from '../../components/ui/FormField'
 import { FormPage } from '../../components/ui/FormPage'
 import { SkeletonBox } from '../../components/ui/SkeletonBox'
-import { showToast } from '../../lib/toast'
+import { usePlanChanges } from '../../hooks/usePlanChanges'
 import type { AppScreenProps } from '../../navigation/types'
 
 const workoutFormSchema = z.object({
@@ -27,15 +27,14 @@ export function EditWorkoutScreen({ route, navigation }: Props) {
   const secondaryColor = useButtonContentColor('secondary')
   const destructiveColor = useButtonContentColor('destructive')
   const { data: template, isLoading } = useTemplate(templateId)
-  const updateTemplate = useUpdateTemplate()
-  const deleteTemplate = useDeleteTemplate()
+  const changes = usePlanChanges()
   const [deleteVisible, setDeleteVisible] = useState(false)
 
   const {
     control,
     handleSubmit,
     reset,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<WorkoutFormData>({
     resolver: zodResolver(workoutFormSchema),
     defaultValues: { name: '', description: '' },
@@ -50,25 +49,14 @@ export function EditWorkoutScreen({ route, navigation }: Props) {
     }
   }, [template, reset])
 
-  async function onSubmit(data: WorkoutFormData) {
-    try {
-      await updateTemplate.mutateAsync({
-        templateId,
-        data: { name: data.name, description: data.description },
-      })
-      navigation.goBack()
-    } catch (e: any) {
-      showToast(e?.message || 'Failed to save workout', 'error')
-    }
+  function onSubmit(data: WorkoutFormData) {
+    navigation.goBack()
+    void changes.saveWorkout(templateId, { name: data.name, description: data.description ?? '' })
   }
 
-  async function performDelete() {
-    try {
-      await deleteTemplate.mutateAsync(templateId)
-      navigation.goBack()
-    } catch (e: any) {
-      showToast(e?.message || 'Failed to delete workout', 'error')
-    }
+  function performDelete() {
+    navigation.goBack()
+    if (template) void changes.deleteWorkout(template)
   }
 
   return (
@@ -78,12 +66,7 @@ export function EditWorkoutScreen({ route, navigation }: Props) {
         onBack={() => navigation.goBack()}
         footer={
           !isLoading && (
-            <Button
-              label={isSubmitting ? 'Saving...' : 'Save Changes'}
-              loading={isSubmitting}
-              onPress={handleSubmit(onSubmit)}
-              disabled={isSubmitting}
-            />
+            <Button label="Save Changes" onPress={handleSubmit(onSubmit)} />
           )
         }
       >

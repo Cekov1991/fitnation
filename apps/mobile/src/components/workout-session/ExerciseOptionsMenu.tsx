@@ -14,7 +14,6 @@ interface ExerciseOptionsMenuProps {
   onView: () => void
   onSwap: () => void
   onRemove: () => void
-  isRemoveLoading?: boolean
   canRemove: boolean
   /** Sets logged on this exercise today: a swap takes them out of the workout, so the menu says so. */
   loggedSets: number
@@ -28,7 +27,6 @@ export function ExerciseOptionsMenu({
   onView,
   onSwap,
   onRemove,
-  isRemoveLoading = false,
   canRemove,
   loggedSets,
 }: ExerciseOptionsMenuProps) {
@@ -48,11 +46,10 @@ export function ExerciseOptionsMenu({
         />
         {canRemove && (
           <MenuRow
-            label={isRemoveLoading ? 'Removing...' : 'Remove Exercise'}
+            label="Remove Exercise"
             description="Delete from workout"
             icon={Trash2}
             destructive
-            loading={isRemoveLoading}
             onPress={onRemove}
           />
         )}
