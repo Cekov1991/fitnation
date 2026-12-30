@@ -3,7 +3,7 @@ import { AppState, StyleSheet, View, useWindowDimensions } from 'react-native'
 import type { NavigationAction } from '@react-navigation/native'
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
-import Animated, { useAnimatedStyle, useSharedValue, useFrameCallback } from 'react-native-reanimated'
+import Animated, { FadeIn, useAnimatedStyle, useSharedValue, useFrameCallback } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
 import { useKeepAwake } from 'expo-keep-awake'
 import { usePreventRemove } from '@react-navigation/native'
@@ -39,6 +39,7 @@ import { useWorkoutAlreadyHere } from '../../hooks/useAlreadyHere'
 import { usePageArrived } from '../../hooks/usePageArrived'
 import { useStartedWorkout } from '../../hooks/useStartedWorkout'
 import { openingExercises } from '../../lib/alreadyHere'
+import { isComing, rowKey } from '../../lib/comingExercise'
 import { glide } from '../../lib/glide'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { ExerciseOptionsMenu } from '../../components/workout-session/ExerciseOptionsMenu'
@@ -56,6 +57,9 @@ interface SetDraft {
 }
 
 const EMPTY_DRAFT: SetDraft = { weight: '', reps: '' }
+
+/** In a workout that began empty: what its first exercise brings with it. */
+const comesUp = FadeIn.duration(MOVE.in.duration)
 
 const draftKeyOf = ({ session_exercise: row }: SessionExerciseDetail) => `${row.id}:${row.exercise_id}`
 
@@ -251,7 +255,9 @@ function LiveWorkout({ sessionId, navigation, screenHeight }: LiveWorkoutProps) 
     return () => sub.remove()
   }, [elapsedSV])
 
-  const exercises: SessionExerciseDetail[] = (sessionData as any)?.exercises ?? []
+  // One that was just added is in the strip at once, and can be opened when the server has it.
+  const inStrip: SessionExerciseDetail[] = useMemo(() => (sessionData as any)?.exercises ?? [], [sessionData])
+  const exercises = useMemo(() => inStrip.filter((detail) => !isComing(detail.session_exercise.id)), [inStrip])
   const exerciseCount = exercises.length
 
   // Move to the landing exercise as soon as the removal shows up in the list,
@@ -284,6 +290,9 @@ function LiveWorkout({ sessionId, navigation, screenHeight }: LiveWorkoutProps) 
   const currentExercise: SessionExerciseDetail | undefined =
     exerciseCount > 0 ? exercises[safeIndex] : undefined
   const draftKey = currentExercise != null ? draftKeyOf(currentExercise) : null
+  // The first one of a blank workout has its photo and name at once too; its sets come with the server's answer.
+  const onTop: SessionExerciseDetail | undefined = currentExercise ?? inStrip[0]
+  const [wasBlank] = useState(onTop === undefined)
 
   const goToPage = useCallback((idx: number) => {
     setCurrentIndex(idx)
@@ -509,7 +518,7 @@ function LiveWorkout({ sessionId, navigation, screenHeight }: LiveWorkoutProps) 
   const room = sessionDockHeight({ timer: true, finish: allDone, inset: bottomInset })
 
   const openMenu = () => currentExercise && setMenuExercise(currentExercise)
-  const image = currentExercise?.session_exercise.exercise?.image ?? null
+  const image = onTop?.session_exercise.exercise?.image ?? null
   const top = topSizes({
     height: screenHeight - topInset - bottomInset,
     hasPhoto: image != null,
@@ -552,7 +561,7 @@ function LiveWorkout({ sessionId, navigation, screenHeight }: LiveWorkoutProps) 
 
   return (
     <View style={[styles.fill, { backgroundColor: colors.bgBase }]}>
-      {currentExercise && <WorkoutPhoto image={image} sizes={top} takesOver />}
+      {onTop && <WorkoutPhoto image={image} sizes={top} takesOver={!wasBlank} />}
       <SafeAreaView style={styles.fill} edges={['top']}>
         <WorkoutBar
           elapsedSV={elapsedSV}
@@ -564,21 +573,27 @@ function LiveWorkout({ sessionId, navigation, screenHeight }: LiveWorkoutProps) 
           isFinishing={completeSession.isPending}
         />
 
-        {currentExercise && draftKey && (
-          <WorkoutHead sizes={top}>
-            <PageSlide page={draftKey} rowId={currentExercise.session_exercise.id} index={safeIndex}>
-              <ExerciseTitle name={currentExercise.session_exercise.exercise?.name ?? `Exercise ${safeIndex + 1}`} onOpenMenu={openMenu} />
-            </PageSlide>
-            <View style={{ height: top.strip }}>
-              <ExerciseNavTabs
-                exercises={exercises}
-                currentIndex={safeIndex}
-                onSelect={goToPage}
-                onOpenMenu={setMenuExercise}
-                onAddExercise={handleAddExercise}
-              />
-            </View>
-          </WorkoutHead>
+        {onTop && (
+          <Animated.View entering={wasBlank ? comesUp : undefined}>
+            <WorkoutHead sizes={top}>
+              <PageSlide
+                page={`${rowKey('session', onTop.session_exercise.id)}:${onTop.session_exercise.exercise_id}`}
+                rowId={onTop.session_exercise.id}
+                index={safeIndex}
+              >
+                <ExerciseTitle name={onTop.session_exercise.exercise?.name ?? `Exercise ${safeIndex + 1}`} onOpenMenu={openMenu} />
+              </PageSlide>
+              <View style={{ height: top.strip }}>
+                <ExerciseNavTabs
+                  exercises={inStrip}
+                  currentIndex={safeIndex}
+                  onSelect={goToPage}
+                  onOpenMenu={setMenuExercise}
+                  onAddExercise={handleAddExercise}
+                />
+              </View>
+            </WorkoutHead>
+          </Animated.View>
         )}
 
         {/* Current exercise. keyboard-controller's KAV on both platforms,
@@ -590,17 +605,19 @@ function LiveWorkout({ sessionId, navigation, screenHeight }: LiveWorkoutProps) 
             it stands. */}
         <KeyboardAvoidingView behavior="padding" style={styles.fill}>
           {currentExercise && draftKey ? (
-            <PageSlide
-              page={draftKey}
-              rowId={currentExercise.session_exercise.id}
-              index={safeIndex}
-              ahead={() => ahead.map((i) => pageOf(exercises[i], i))}
-              outline={<PageOutline />}
-              aheadKey={ahead.map((i) => draftKeyOf(exercises[i])).join()}
-            >
-              {pageOf(currentExercise, safeIndex).node}
-            </PageSlide>
-          ) : (
+            <Animated.View entering={wasBlank ? comesUp : undefined} style={styles.fill}>
+              <PageSlide
+                page={draftKey}
+                rowId={currentExercise.session_exercise.id}
+                index={safeIndex}
+                ahead={() => ahead.map((i) => pageOf(exercises[i], i))}
+                outline={<PageOutline />}
+                aheadKey={ahead.map((i) => draftKeyOf(exercises[i])).join()}
+              >
+                {pageOf(currentExercise, safeIndex).node}
+              </PageSlide>
+            </Animated.View>
+          ) : onTop ? null : (
             <EmptyState
               title="No exercises added"
               description="Add an exercise to get this session going."

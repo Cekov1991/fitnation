@@ -1,9 +1,10 @@
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { View } from 'react-native'
 import type { StyleProp, ViewStyle } from 'react-native'
-import Animated, { interpolateColor, useAnimatedRef, useAnimatedStyle } from 'react-native-reanimated'
+import Animated, { interpolateColor, useAnimatedRef, useAnimatedStyle, withDelay, withTiming } from 'react-native-reanimated'
 import Sortable, { useItemContext } from 'react-native-sortables'
 import type { SortableGridRenderItemInfo } from 'react-native-sortables'
+import { MOVE } from '../../constants/motion'
 
 /**
  * The one drag-to-reorder list of the app, built on react-native-sortables.
@@ -45,6 +46,16 @@ interface SortableListProps<T> {
   showsVerticalScrollIndicator?: boolean
 }
 
+/** A new row, once the list has made room for it: sooner, and it would lie across what has to move over. */
+const ROOM_MS = 220
+const RowComes = () => {
+  'worklet'
+  return {
+    initialValues: { opacity: 0 },
+    animations: { opacity: withDelay(ROOM_MS, withTiming(1, MOVE.fade)) },
+  }
+}
+
 export function SortableList<T>({
   data,
   keyExtractor,
@@ -61,6 +72,11 @@ export function SortableList<T>({
 }: SortableListProps<T>) {
   // The library scrolls this container itself when a row is dragged near an edge.
   const scrollableRef = useAnimatedRef<Animated.ScrollView>()
+  // The first rows are simply there; only what is added later is seen coming.
+  const isShown = useRef(false)
+  useEffect(() => {
+    isShown.current = true
+  }, [])
 
   return (
     <Animated.ScrollView
@@ -82,6 +98,9 @@ export function SortableList<T>({
           // Only the grip (SortableHandle) starts a drag; the rest of a row keeps
           // its own gestures — swipe actions, taps.
           customHandle
+          // What stands under the list glides along when a row comes or goes.
+          dimensionsAnimationType="worklet"
+          itemEntering={isShown.current ? RowComes : null}
           scrollableRef={scrollableRef}
           overDrag="vertical"
           activeItemScale={1.02}

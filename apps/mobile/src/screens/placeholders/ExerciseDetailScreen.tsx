@@ -1,11 +1,10 @@
 import { useMemo } from 'react'
 import {
-  useAddSessionExercise,
-  useAddTemplateExercise,
   useExercises,
   useSwapSessionExercise,
   useSwapTemplateExercise,
 } from '@fit-nation/shared'
+import { useAddExercise } from '../../hooks/useAddExercise'
 import { ExercisePage } from '../../components/exercises/ExercisePage'
 import { Button } from '../../components/ui/Button'
 import { PageFooter } from '../../components/ui/PageFooter'
@@ -20,43 +19,24 @@ export function ExerciseDetailScreen({ route, navigation }: AppScreenProps<'Exer
     [exercises, exerciseName]
   )
 
-  const addTemplateExercise = useAddTemplateExercise()
+  const addExercise = useAddExercise()
   const swapTemplateExercise = useSwapTemplateExercise()
-  const addSessionExercise = useAddSessionExercise()
   const swapSessionExercise = useSwapSessionExercise()
 
   const isSwapAction = action?.kind === 'swap-in-template' || action?.kind === 'swap-in-session'
-  const actionPending =
-    addTemplateExercise.isPending ||
-    swapTemplateExercise.isPending ||
-    addSessionExercise.isPending ||
-    swapSessionExercise.isPending
+  const actionPending = swapTemplateExercise.isPending || swapSessionExercise.isPending
 
   async function handleAction() {
     if (!action || !exercise || actionPending) return
+    // This page and the list it was opened from.
+    if (action.kind === 'add-to-template') return addExercise({ kind: 'template', templateId: action.templateId }, exercise, 2)
+    if (action.kind === 'add-to-session') return addExercise({ kind: 'session', sessionId: action.sessionId }, exercise, 2)
     try {
       switch (action.kind) {
-        case 'add-to-template':
-          await addTemplateExercise.mutateAsync({
-            templateId: action.templateId,
-            data: {
-              exercise_id: exercise.id,
-              target_sets: 3,
-              min_target_reps: 8,
-              max_target_reps: 12,
-            },
-          })
-          break
         case 'swap-in-template':
           await swapTemplateExercise.mutateAsync({
             templateId: action.templateId,
             pivotId: action.pivotId,
-            data: { exercise_id: exercise.id },
-          })
-          break
-        case 'add-to-session':
-          await addSessionExercise.mutateAsync({
-            sessionId: action.sessionId,
             data: { exercise_id: exercise.id },
           })
           break
@@ -70,7 +50,7 @@ export function ExerciseDetailScreen({ route, navigation }: AppScreenProps<'Exer
       }
       navigation.pop(2)
     } catch (e: any) {
-      showToast(e?.message || (isSwapAction ? 'Failed to swap exercise' : 'Failed to add exercise'), 'error')
+      showToast(e?.message || 'Failed to swap exercise', 'error')
     }
   }
 

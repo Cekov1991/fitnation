@@ -1,11 +1,11 @@
 import { useState, useMemo } from 'react'
+import { useAddExercise } from '../../hooks/useAddExercise'
 import { useDebounce } from '../../hooks/useDebounce'
 import { FlatList, StyleSheet, View } from 'react-native'
 import {
   useExercises,
   useMuscleGroups,
   useEquipmentTypes,
-  useAddSessionExercise,
   useSwapSessionExercise,
 } from '@fit-nation/shared'
 import { ExerciseFilters } from '../../components/exercises/ExerciseFilters'
@@ -45,7 +45,7 @@ export function WorkoutPreviewExercisePickerScreen({ route, navigation }: Props)
   const outgoing = catalog?.find((exercise) => exercise.id === swapping?.exerciseId)
   const { data: muscleGroups = [] } = useMuscleGroups()
   const { data: equipmentTypes = [] } = useEquipmentTypes()
-  const addExercise = useAddSessionExercise()
+  const addExercise = useAddExercise()
   const swapExercise = useSwapSessionExercise()
 
   const filtered = useMemo(() => {
@@ -56,21 +56,15 @@ export function WorkoutPreviewExercisePickerScreen({ route, navigation }: Props)
   const isNarrowed = search.length > 0 || hasActiveFilter(filters)
 
   const handleSelectExercise = async (exercise: ExerciseResource) => {
+    if (!swapExerciseId) return addExercise({ kind: 'session', sessionId: numericSessionId }, exercise)
     if (addingId) return
     setAddingId(exercise.id)
     try {
-      if (isSwap && swapExerciseId) {
-        await swapExercise.mutateAsync({
-          sessionId: numericSessionId,
-          exerciseId: swapExerciseId,
-          data: { exercise_id: exercise.id },
-        })
-      } else {
-        await addExercise.mutateAsync({
-          sessionId: numericSessionId,
-          data: { exercise_id: exercise.id },
-        })
-      }
+      await swapExercise.mutateAsync({
+        sessionId: numericSessionId,
+        exerciseId: swapExerciseId,
+        data: { exercise_id: exercise.id },
+      })
       navigation.goBack()
     } catch {
       setAddingId(null)

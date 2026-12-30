@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useRef } from 'react'
+import { memo, useCallback, useEffect, useRef, type ReactNode } from 'react'
 import { ScrollView, StyleSheet, TouchableOpacity, View, useWindowDimensions } from 'react-native'
 import { countCompletedSlots, withAlpha } from '@fit-nation/shared'
 import type { SessionExerciseDetail } from '@fit-nation/shared'
@@ -8,6 +8,7 @@ import { Dumbbell, Plus } from 'lucide-react-native'
 import { SCREEN } from '../../constants/layout'
 import { MOVE } from '../../constants/motion'
 import { useTheme } from '../../context/ThemeContext'
+import { isComing, rowKey } from '../../lib/comingExercise'
 import { glide } from '../../lib/glide'
 
 interface ExerciseNavTabsProps {
@@ -70,6 +71,22 @@ export function ExerciseStripStill({ exercises }: { exercises: SessionExerciseDe
   )
 }
 
+/** Something that takes its place in the strip while it is looked at: a new exercise grows in, the plus moves over. */
+function Arrives({ from, children }: { from: 'nothing' | 'before' | null; children: ReactNode }) {
+  // Only how it comes; a later draw changes nothing.
+  const how = useRef(from).current
+  const p = useSharedValue(how ? 0 : 1)
+  useEffect(() => {
+    p.value = glide(1, MOVE.in)
+  }, [p])
+  const comes = useAnimatedStyle(() =>
+    how === 'nothing'
+      ? { opacity: p.value, transform: [{ scale: 0.5 + p.value / 2 }] }
+      : { transform: [{ translateX: how === 'before' ? (p.value - 1) * STEP : 0 }] }
+  )
+  return <Animated.View style={comes}>{children}</Animated.View>
+}
+
 interface ExerciseTabProps {
   detail: SessionExerciseDetail
   index: number
@@ -92,6 +109,7 @@ const ExerciseTab = memo(function ExerciseTab({ detail, index, isActive, onSelec
     <TouchableOpacity
       onPress={() => onSelect(index)}
       onLongPress={() => onOpenMenu(detail)}
+      disabled={isComing(detail.session_exercise.id)}
       activeOpacity={0.7}
       hitSlop={{ left: EXERCISE_STRIP.gap / 2, right: EXERCISE_STRIP.gap / 2, top: 8, bottom: 8 }}
       accessibilityRole="tab"
@@ -151,6 +169,15 @@ export const ExerciseNavTabs = memo(function ExerciseNavTabs({
 
   const add = useCallback(() => onAddExercise(), [onAddExercise])
 
+  // One more than before: it is seen coming in at the end, so the strip goes there.
+  const count = exercises.length
+  const before = useRef(count)
+  const grew = count > before.current
+  useEffect(() => {
+    if (count > before.current) scrollRef.current?.scrollToEnd({ animated: true })
+    before.current = count
+  }, [count])
+
   if (exercises.length === 0) return null
 
   return (
@@ -163,24 +190,21 @@ export const ExerciseNavTabs = memo(function ExerciseNavTabs({
       contentContainerStyle={styles.row}
     >
       {exercises.map((detail, index) => (
-        <ExerciseTab
-          key={detail.session_exercise.id}
-          detail={detail}
-          index={index}
-          isActive={index === currentIndex}
-          onSelect={select}
-          onOpenMenu={onOpenMenu}
-        />
+        <Arrives key={rowKey('session', detail.session_exercise.id)} from={grew && index >= before.current ? 'nothing' : null}>
+          <ExerciseTab detail={detail} index={index} isActive={index === currentIndex} onSelect={select} onOpenMenu={onOpenMenu} />
+        </Arrives>
       ))}
-      <TouchableOpacity
-        onPress={add}
-        activeOpacity={0.7}
-        accessibilityRole="button"
-        accessibilityLabel="Add Exercise"
-        style={[styles.thumb, styles.middle, styles.add, { backgroundColor: colors.bgSurface, borderColor: colors.border }]}
-      >
-        <Plus size={20} color={colors.textPrimary} />
-      </TouchableOpacity>
+      <Arrives key={`add ${count}`} from={grew ? 'before' : null}>
+        <TouchableOpacity
+          onPress={add}
+          activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="Add Exercise"
+          style={[styles.thumb, styles.middle, styles.add, { backgroundColor: colors.bgSurface, borderColor: colors.border }]}
+        >
+          <Plus size={20} color={colors.textPrimary} />
+        </TouchableOpacity>
+      </Arrives>
       <Animated.View pointerEvents="none" style={[styles.ring, { borderColor: colors.primary }, ring]} />
     </ScrollView>
   )

@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useRef } from 'react'
+import { useState, useMemo, useRef } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { Plus } from 'lucide-react-native'
 import {
@@ -32,6 +32,7 @@ import { PageFooter } from '../../components/ui/PageFooter'
 import { PageTitle, ScreenBar } from '../../components/ui/ScreenHeader'
 import { SkeletonBox } from '../../components/ui/SkeletonBox'
 import { SortableList } from '../../components/ui/SortableList'
+import { isComing, rowKey } from '../../lib/comingExercise'
 import { workoutMetaLine } from '../../lib/programOverview'
 import { showToast } from '../../lib/toast'
 import type { AppScreenProps } from '../../navigation/types'
@@ -39,6 +40,7 @@ import type { AppScreenProps } from '../../navigation/types'
 interface ExerciseItem {
   id: string
   pivotId: number
+  isComing: boolean
   exerciseId: number
   name: string
   sets: number
@@ -78,8 +80,9 @@ export function ManageExercisesScreen({ route, navigation }: Props) {
   const exercisesFromTemplate = useMemo<ExerciseItem[]>(() => {
     if (!template?.exercises) return []
     return template.exercises.map((ex: TemplateExercise) => ({
-      id: `pivot-${ex.pivot.id}`,
+      id: rowKey('template', ex.pivot.id),
       pivotId: ex.pivot.id,
+      isComing: isComing(ex.pivot.id),
       exerciseId: ex.id,
       name: ex.name,
       sets: ex.pivot.target_sets ?? 0,
@@ -96,11 +99,12 @@ export function ManageExercisesScreen({ route, navigation }: Props) {
   const [ordered, setExercises] = useState<ExerciseItem[] | null>(null)
   const exercises = ordered ?? exercisesFromTemplate
 
-  useEffect(() => {
-    if (!isDraggingRef.current) {
-      setExercises(exercisesFromTemplate)
-    }
-  }, [exercisesFromTemplate])
+  // While drawing, not in an effect: that would draw all rows twice, and a new one would come late.
+  const [seen, setSeen] = useState(exercisesFromTemplate)
+  if (seen !== exercisesFromTemplate) {
+    setSeen(exercisesFromTemplate)
+    if (!isDraggingRef.current) setExercises(exercisesFromTemplate)
+  }
 
   function handleSwapExercise(item: ExerciseItem) {
     navigation.navigate('ExercisePicker', {
@@ -116,7 +120,7 @@ export function ManageExercisesScreen({ route, navigation }: Props) {
     // Dropped back into its own slot: the list hands back the same array.
     if (data === exercises) return
     setExercises(data)
-    const pivotIds = data.map((ex) => ex.pivotId)
+    const pivotIds = data.filter((ex) => !ex.isComing).map((ex) => ex.pivotId)
     try {
       await reorderExercises.mutateAsync({ templateId, order: pivotIds })
     } catch {
@@ -233,6 +237,7 @@ export function ManageExercisesScreen({ route, navigation }: Props) {
                 name={item.name}
                 image={item.imageUrl}
                 meta={metaOf(item)}
+                isComing={item.isComing}
                 onOpenMenu={() => setMenuItem(item)}
                 onOpenExercise={() => openExercise(item)}
                 onSwap={() => handleSwapExercise(item)}

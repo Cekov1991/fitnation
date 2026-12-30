@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useRef } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { Plus, RefreshCw, X } from 'lucide-react-native'
 import {
@@ -15,6 +15,7 @@ import {
   formatWeight,
 } from '@fit-nation/shared'
 import { useTheme } from '../../context/ThemeContext'
+import { isComing, rowKey } from '../../lib/comingExercise'
 import { showToast } from '../../lib/toast'
 import { SCREEN, STACK_GAP } from '../../constants/layout'
 import { TYPE } from '../../constants/type'
@@ -60,19 +61,19 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
   const [ordered, setOrderedExercises] = useState<SessionExerciseDetail[] | null>(null)
   const orderedExercises = ordered ?? exercisesFromSession
 
-  useEffect(() => {
-    if (!isDraggingRef.current) {
-      setOrderedExercises(exercisesFromSession)
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [draftSession])
+  // While drawing, not in an effect: that would draw all rows twice, and a new one would come late.
+  const [seen, setSeen] = useState(draftSession)
+  if (seen !== draftSession) {
+    setSeen(draftSession)
+    if (!isDraggingRef.current) setOrderedExercises(exercisesFromSession)
+  }
 
   async function handleDragEnd(data: SessionExerciseDetail[]) {
     isDraggingRef.current = false
     // Dropped back into its own slot: the list hands back the same array.
     if (data === orderedExercises) return
     setOrderedExercises(data)
-    const exerciseIds = data.map(e => e.session_exercise.id)
+    const exerciseIds = data.map(e => e.session_exercise.id).filter(id => !isComing(id))
     try {
       await reorderExercises.mutateAsync({ sessionId: numericSessionId, exerciseIds })
     } catch {
@@ -217,7 +218,7 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
       <SortableList
         style={styles.fill}
         data={orderedExercises}
-        keyExtractor={(item) => String(item.session_exercise.id)}
+        keyExtractor={(item) => rowKey('session', item.session_exercise.id)}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
         rowGap={SWIPE_ROW_GAP}
@@ -269,7 +270,8 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
           const weight = suggestedWeight(exerciseDetail)
           return (
             <ExerciseSwipeRow
-              id={String(se.id)}
+              id={rowKey('session', se.id)}
+              isComing={isComing(se.id)}
               rows={openRows.current}
               name={se.exercise.name}
               image={se.exercise.image}

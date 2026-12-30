@@ -19,6 +19,8 @@ interface ExerciseSwipeRowProps {
   name: string
   image?: string | null
   meta: ReactNode
+  /** Just added and still being saved: there to see, not yet to move or change. */
+  isComing?: boolean
   /** A tap on the row: the same things as behind it, with words. */
   onOpenMenu: () => void
   onOpenExercise: () => void
@@ -32,7 +34,7 @@ interface ExerciseSwipeRowProps {
  * hold the grip to move it, tap it for its menu, or swipe it left for the same
  * three things.
  */
-export function ExerciseSwipeRow({ id, rows, name, image, meta, onOpenMenu, onOpenExercise, onSwap, onEdit, onRemove }: ExerciseSwipeRowProps) {
+export function ExerciseSwipeRow({ id, rows, name, image, meta, isComing = false, onOpenMenu, onOpenExercise, onSwap, onEdit, onRemove }: ExerciseSwipeRowProps) {
   const { colors } = useTheme()
   const closeAnd = (act: () => void) => () => {
     rows.get(id)?.close()
@@ -53,6 +55,7 @@ export function ExerciseSwipeRow({ id, rows, name, image, meta, onOpenMenu, onOp
           <SwipeAction icon={Trash2} label="Remove" tone="destructive" onPress={closeAnd(onRemove)} />
         </Beside>
       )}
+      enabled={!isComing}
       overshootRight={false}
       containerStyle={styles.past}
     >
@@ -68,12 +71,19 @@ export function ExerciseSwipeRow({ id, rows, name, image, meta, onOpenMenu, onOp
           image={image}
           meta={meta}
           onPress={onOpenMenu}
+          disabled={isComing}
           onPressImage={onOpenExercise}
           right={
-            /* Hold to lift the row */
-            <SortableHandle style={styles.grip}>
-              <GripVertical size={20} color={colors.textMuted} />
-            </SortableHandle>
+            isComing ? (
+              <View style={styles.grip}>
+                <GripVertical size={20} color={colors.textMuted} />
+              </View>
+            ) : (
+              /* Hold to lift the row */
+              <SortableHandle style={styles.grip}>
+                <GripVertical size={20} color={colors.textMuted} />
+              </SortableHandle>
+            )
           }
         />
       </SortableItemSurface>

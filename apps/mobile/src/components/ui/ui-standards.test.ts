@@ -207,6 +207,11 @@ describe('ui standards', () => {
     expect(offenders(screens(), /<SearchField[^>]*autoFocus/g)).toEqual([]);
   });
 
+  it('an exercise is added with useAddExercise: the picker closes with the tap, nobody waits for the server', () => {
+    expect(offenders(everything(), /\b(useAddTemplateExercise|useAddSessionExercise)\b/g)).toEqual([]);
+    expect(offenders(everything(), /\b(templatesApi|sessionsApi)\.addExercise\b/g)).toEqual([]);
+  });
+
   it('a workout is started with useStartWorkout: its page comes up with the tap and asks the server itself', () => {
     expect(offenders(everything(), /\buseStartSession\b/g)).toEqual([]);
     expect(offenders(everything(), /sessionsApi\.startSession\b/g)).toEqual([]);

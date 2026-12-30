@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react'
+import { useAddExercise } from '../../hooks/useAddExercise'
 import { useDebounce } from '../../hooks/useDebounce'
 import { FlatList, StyleSheet, View } from 'react-native'
 import { Dumbbell } from 'lucide-react-native'
@@ -6,7 +7,6 @@ import {
   useExercises,
   useMuscleGroups,
   useEquipmentTypes,
-  useAddTemplateExercise,
   useSwapTemplateExercise,
 } from '@fit-nation/shared'
 import { ExerciseCard } from '../../components/exercises/ExerciseCard'
@@ -50,7 +50,7 @@ export function ExercisePickerScreen({ route, navigation }: Props) {
   const outgoing = catalog?.find((exercise) => exercise.id === swapping?.exerciseId)
   const { data: muscleGroups = [] } = useMuscleGroups()
   const { data: equipmentTypes = [] } = useEquipmentTypes()
-  const addTemplateExercise = useAddTemplateExercise()
+  const addExercise = useAddExercise()
   const swapTemplateExercise = useSwapTemplateExercise()
 
   async function handleSwap(exercise: ExerciseResource) {
@@ -128,26 +128,7 @@ export function ExercisePickerScreen({ route, navigation }: Props) {
                     <PickExerciseButton
                       kind="add"
                       name={item.name}
-                      loading={actionId === item.id}
-                      onPress={async () => {
-                        if (actionId === item.id) return
-                        setActionId(item.id)
-                        try {
-                          await addTemplateExercise.mutateAsync({
-                            templateId,
-                            data: {
-                              exercise_id: item.id,
-                              target_sets: 3,
-                              min_target_reps: 8,
-                              max_target_reps: 12,
-                            },
-                          })
-                          navigation.goBack()
-                        } catch (e: any) {
-                          showToast(e?.message || 'Failed to add exercise', 'error')
-                          setActionId(null)
-                        }
-                      }}
+                      onPress={() => addExercise({ kind: 'template', templateId }, item)}
                     />
                   )
                 ) : (
