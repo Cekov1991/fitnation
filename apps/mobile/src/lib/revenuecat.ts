@@ -1,6 +1,8 @@
 import Purchases, { INTRO_ELIGIBILITY_STATUS, LOG_LEVEL } from 'react-native-purchases'
 import { Platform } from 'react-native'
+import { isUsTimeZone } from '@fit-nation/shared'
 import { Entitlement } from './entitlements'
+import { currentTimezone } from './notifications'
 
 let configured = false
 
@@ -24,6 +26,23 @@ export const configureRevenueCat = () => {
     configured = true
   } catch (e) {
     console.warn('[RC] configure failed — purchases disabled', e)
+  }
+  if (configured) void askWhichAppleAd()
+}
+
+/**
+ * Lets RevenueCat ask Apple whether this iPhone installed the app from an App
+ * Store ad, and which one. Apple's answer names the ad and never the person,
+ * so there is no tracking question. Only in the US, where the ads would run:
+ * in other places the law wants a question first. The privacy policy (Ads &
+ * Measurement) says the same, so change them together.
+ */
+const askWhichAppleAd = async () => {
+  if (Platform.OS !== 'ios' || !isUsTimeZone(currentTimezone())) return
+  try {
+    await Purchases.enableAdServicesAttributionTokenCollection()
+  } catch (e) {
+    console.warn('[RC] Apple Ads attribution unavailable', e)
   }
 }
 

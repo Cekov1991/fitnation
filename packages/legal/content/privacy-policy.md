@@ -1,6 +1,6 @@
 ---
 title: Privacy Policy
-lastUpdated: December 12, 2026
+lastUpdated: December 23, 2026
 path: /privacy
 canonicalUrl: https://joinfitnation.com/privacy
 description: How Fit Nation collects, uses, stores and protects your personal and training data.
@@ -23,6 +23,7 @@ Creating an account is required to access the Platform's core features. We colle
 - Password (stored as a cryptographic hash — we never store your plaintext password)
 - Partner identifier (used to apply the correct white-label branding)
 - Your access: a free trial, access through a partner gym, or a subscription with its plan, status, and renewal or end date. We never receive your payment details
+- Where you heard about Fit Nation: the answer you pick when you set up the mobile app, from version 1.0.16
 
 ### b. Fitness & Training Data
 
@@ -52,11 +53,14 @@ Collected only if you use Nutrition, the food and weight tracker inside the app 
 - Operating system and app version
 - IP address (logged by our hosting infrastructure)
 - General usage activity within the app
+- If you allow notifications: your phone's notification token, and its time zone, so that they arrive at a sensible hour
+- On an iPhone in the United States: whether you installed the app from one of our ads in the App Store, and which one — see [Ads & Measurement](#ads)
 
 ### e. Location Data
 
-Collected only if you grant the location permission, and only for the moment
-of a nearby-gym lookup — see [Location & Nearby Gyms](#location):
+From version 1.0.16, the mobile app never asks for your location. Version
+1.0.15 and older collect it only if you grant the location permission, and only
+for the moment of a nearby-gym lookup — see [Location & Nearby Gyms](#location):
 
 - Your device's coordinates at the moment the app looks up partner gyms near you
 
@@ -66,16 +70,19 @@ of a nearby-gym lookup — see [Location & Nearby Gyms](#location):
   Subscriptions are bought through the Apple App Store or Google Play; you
   provide your payment details directly to Apple or Google under their own
   terms, and those details are never transmitted to or stored by us
-- Location history or background location. If you allow it, your location is
-  read momentarily in the foreground only to find nearby partner gyms and is
-  never stored — see [Location & Nearby Gyms](#location)
+- Location history or background location. From version 1.0.16 the app never
+  reads your location; older versions do so only momentarily, in the foreground,
+  if you allow it — see [Location & Nearby Gyms](#location)
 - Device contacts or calendar
 - Biometric data (fingerprint, Face ID, etc.)
 - Data from third-party analytics, advertising, or tracking SDKs
 
 ## Location & Nearby Gyms {#location}
 
-If your gym partners with Fit Nation, the app can offer you that gym's
+**From version 1.0.16, the app never asks for your location.** The rest of this
+section is about version 1.0.15 and older.
+
+If your gym partners with Fit Nation, those versions can offer you that gym's
 membership when you are physically there. To make this offer, the app reads
 your device's location — only if you have granted the location permission, and
 only while the app is in the foreground. Your location is used solely to find
@@ -101,6 +108,16 @@ Nutrition is a food, calorie and weight tracker that opens inside the Fit Nation
 - Nutrition keeps you signed in with a login cookie and a security cookie that protects against forged requests, in a private browser view inside the app. Neither is used for tracking, and the login ends after 2 hours without use.
 - When you delete your Fit Nation account, your Nutrition account and all its data are deleted too.
 
+## Ads & Measurement {#ads}
+
+We show no ads in the app. We do advertise Fit Nation in other places, and we want to know what brings people to us. This is all we use for that:
+
+- **Your own answer.** When you set up the app, we ask where you heard about Fit Nation. We keep your answer with your account.
+- **Links.** A link in one of our posts or ads can carry the name of that post or ad. The App Store and Google Play then tell us how many people installed the app from it, never who.
+- **App Store ads, on an iPhone in the United States.** Apple can tell the app whether it was installed from one of our ads in the App Store, and which one. Apple's answer says nothing about who you are. RevenueCat keeps it with your account, so that we see which ads lead to subscriptions.
+
+We never use your workouts, your body data or what you eat for advertising, and no advertising company receives them.
+
 ## How We Use Your Information {#how-we-use}
 
 We use your data to:
@@ -110,9 +127,10 @@ We use your data to:
 - Track and display your training progress and performance metrics
 - Apply the correct partner branding to your experience
 - Manage your access to the Platform: your free trial, your subscription, or your access through a partner gym
-- Offer you nearby partner gyms, if you have enabled location (see [Location & Nearby Gyms](#location))
+- Offer you nearby partner gyms, in app version 1.0.15 and older and if you have enabled location (see [Location & Nearby Gyms](#location))
 - Provide Nutrition: work out your calorie and macro targets, track your food, weight and progress, and read the nutrition labels you scan (see [Nutrition](#nutrition))
-- Send service-related communications (account verification, password reset, security alerts)
+- Send service-related communications: account verification, password reset, security alerts, and reminders about your own account and training (see [Marketing & Communications](#marketing))
+- Learn where people hear about Fit Nation and which of our ads work (see [Ads & Measurement](#ads))
 - Improve Platform features, usability, and reliability
 - Ensure platform security and detect misuse
 - Comply with legal obligations
@@ -125,7 +143,7 @@ We process personal data under the following legal bases (GDPR Article 6 and Art
 
 - **Contract performance** — to provide access to the Platform and its core features
 - **Explicit consent** — for health-related fitness and nutrition data (special category data under GDPR Article 9)
-- **Legitimate interests** — to improve, secure, and optimise the Platform
+- **Legitimate interests** — to improve, secure, and optimise the Platform, to remind you about your own plan, and to learn what brings people to Fit Nation
 - **Legal obligations** — to comply with applicable laws
 
 You may withdraw your consent for health-related data processing at any time by deleting your account or contacting us at [support@fitnation.mk](mailto:support@fitnation.mk). Withdrawal of consent does not affect the lawfulness of processing before withdrawal.
@@ -150,11 +168,11 @@ We share only the minimum necessary data with the following trusted service prov
 - **Laravel Cloud** — runs our servers and databases on the AWS infrastructure in Frankfurt, Germany. Laravel is based in the United States (see [International Data Transfers](#international-transfers))
 - **Cloudflare** — content delivery network and DDoS protection sitting in front of our website and API; processes IP addresses and request metadata for routing and security purposes
 - **Sentry** — crash reporting and error diagnostics for the mobile app and backend; receives limited diagnostic data such as IP address, authenticated user ID, and request metadata when an error occurs. Sensitive fields (passwords, tokens) are scrubbed automatically
-- **Resend** — transactional email delivery for verification, password reset, and security notifications; processes email addresses and message content for these purposes only
-- **Expo (expo.dev)** — over-the-air JavaScript bundle updates for the mobile app
+- **Resend** — delivery of the emails listed under [Marketing & Communications](#marketing); processes email addresses and message content for this purpose only
+- **Expo (expo.dev)** — over-the-air JavaScript bundle updates for the mobile app, and delivery of the notifications you allow; it receives your phone's notification token and the text of the notification
 - **Anthropic** — reads the nutrition label in a photo when you use Scan label in Nutrition, with its artificial intelligence model Claude. It receives only the photo, uses it to read the label, and never uses it to train its models. Anthropic may keep a request for a limited time where its safety checks or the law require it. Anthropic is based in the United States (see [International Data Transfers](#international-transfers))
 - **Apple App Store / Google Play** — app distribution; crash reports and device diagnostics are collected by these platforms under their own privacy policies, not by us
-- **RevenueCat** — manages subscriptions bought through the App Store and Google Play. It receives your Fit Nation account ID and your purchases from Apple or Google, never your payment details, and tells us your subscription status. RevenueCat is based in the United States (see [International Data Transfers](#international-transfers))
+- **RevenueCat** — manages subscriptions bought through the App Store and Google Play. It receives your Fit Nation account ID and your purchases from Apple or Google, never your payment details, and tells us your subscription status. On an iPhone in the United States it also receives which App Store ad the app was installed from, if any (see [Ads & Measurement](#ads)). RevenueCat is based in the United States (see [International Data Transfers](#international-transfers))
 
 All service providers are required to process data securely and in accordance with applicable data protection laws.
 
@@ -164,7 +182,7 @@ When you select a partner gym during sign-up, that gym's administrators can see 
 
 Aggregate analytics — such as the gym-wide member count and percentile rankings displayed within the Platform — are computed server-side without exposing any individual user's data to gym administrators.
 
-**We do not use advertising, marketing analytics, or behavioural tracking services.** We do not sell personal data.
+**We share no data with advertising, marketing analytics, or behavioural tracking companies.** What we learn about our own ads is described under [Ads & Measurement](#ads). We do not sell personal data.
 
 ## International Data Transfers {#international-transfers}
 
@@ -178,10 +196,10 @@ When you use Scan label in Nutrition, the photo of the label is sent to Anthropi
 
 ## Browser Storage & Authentication {#storage}
 
-Fit Nation uses browser and device storage strictly to keep you signed in:
+Fit Nation uses browser and device storage to keep you signed in and to make the app work:
 
 - **Web app** — your authentication token is stored in your browser's `localStorage`. No third-party tracking cookies are set.
-- **Mobile app** — your authentication token is stored in `expo-secure-store`, a secure encrypted storage layer on your device.
+- **Mobile app** — your authentication token is stored in `expo-secure-store`, a secure encrypted storage layer on your device. In its private storage, the app also keeps a copy of your profile for when you're offline, and small settings such as the time you picked for your first workout.
 - **Nutrition** — inside the mobile app, Nutrition keeps you signed in with a login cookie and a security cookie against forged requests, in a private browser view. Its login ends after 2 hours without use.
 
 We do not use cookies for advertising, analytics, or tracking purposes. No cookie consent banner is shown because no non-essential cookies are set.
@@ -245,11 +263,18 @@ If you believe a child has provided us with personal data, please contact us at 
 
 ## Marketing & Communications {#marketing}
 
-We currently send only the following service-related communications:
+We currently send only the following service-related emails:
 
 - Account verification emails
 - Password reset emails
 - Security-related account notifications
+- Reminders to finish your account: to confirm your email address or to set up your plan. There are at most three
+- Reminders to start your first workout, one of which can say that your free trial is about to end. There are at most three
+- A weekly summary of your training
+
+The reminders about your first workout and the weekly summary have a link that stops them with one click.
+
+If you allow notifications, your phone also shows reminders about your training. You can turn them off in the app, under **Profile → Notifications**, or in your phone's settings.
 
 We do not currently send marketing or promotional emails. If we introduce marketing communications in the future, we will only do so with your explicit opt-in consent. You will be able to opt out at any time.
 
