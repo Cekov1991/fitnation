@@ -1,7 +1,6 @@
 // The start chat's answers, on this phone, from the last question until there
-// is an account with a plan made from them: signing up may take a trip to the
-// mailbox, and the app can be closed on the way. Best effort: what cannot be
-// read back is asked again.
+// is an account with a plan made from them: the app can be closed on the way.
+// Best effort: what cannot be read back is asked again.
 import { useEffect, useSyncExternalStore } from 'react'
 import * as SecureStore from 'expo-secure-store'
 import { hasPlanAnswers, type StartAnswers } from '../screens/Onboarding/startAnswers'

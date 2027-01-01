@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native'
 import * as Application from 'expo-application'
 import { useNavigation } from '@react-navigation/native'
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
-import { User, Ruler, Target, Dumbbell, LogOut, Building2 } from 'lucide-react-native'
+import { User, Ruler, Target, Dumbbell, LogOut, Building2, MailWarning } from 'lucide-react-native'
 import { privacyPolicy } from '@fit-nation/legal'
 import type { LucideIcon } from 'lucide-react-native'
 import {
@@ -53,7 +53,7 @@ const NOT_SET = 'Not set'
 export function ProfileScreen() {
   const { colors } = useTheme()
   const navigation = useNavigation<Nav>()
-  const { logout } = useAuth()
+  const { user, logout } = useAuth()
   const { data: profile, isLoading, isError, refetch } = useProfile()
   const updateNotificationSettings = useUpdateNotificationSettings()
   const { has, subscription } = useEntitlements()
@@ -162,14 +162,25 @@ export function ProfileScreen() {
         {/* One row per section; each opens its own edit page. */}
         <SectionLabel style={styles.first}>Your Details</SectionLabel>
         {SECTION_ROWS.map(({ key, icon }, index) => (
-          <ProfileSectionRow
-            key={key}
-            icon={icon}
-            title={PROFILE_SECTIONS[key].title}
-            summary={summaries[key]}
-            last={index === SECTION_ROWS.length - 1}
-            onPress={() => navigation.navigate('EditProfileSection', { section: key })}
-          />
+          <Fragment key={key}>
+            <ProfileSectionRow
+              icon={icon}
+              title={PROFILE_SECTIONS[key].title}
+              summary={summaries[key]}
+              last={index === SECTION_ROWS.length - 1}
+              onPress={() => navigation.navigate('EditProfileSection', { section: key })}
+            />
+            {/* Under the email it is about, until the link is tapped (backend ADR-0016). Nothing waits for it. */}
+            {key === 'account' && user?.email_verified_at === null && (
+              <ProfileSectionRow
+                tone="danger"
+                icon={MailWarning}
+                title="Confirm your email"
+                summary="Tap the link we sent you"
+                onPress={() => navigation.navigate('EmailVerification')}
+              />
+            )}
+          </Fragment>
         ))}
 
         {/* Subscribing is one tap from here: without access, and through the

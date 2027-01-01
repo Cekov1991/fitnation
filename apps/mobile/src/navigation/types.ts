@@ -36,7 +36,6 @@ export interface SwappedOut {
 
 export type AppStackParamList = {
   Tabs: NavigatorScreenParams<TabParamList> | undefined
-  EmailVerification: undefined
   Onboarding: undefined
   Paywall: undefined
   /** The paywall opened by choice (See Plans during the Signup Trial): not the gate, so it can be left. */
@@ -68,6 +67,8 @@ export type AppStackParamList = {
   CreatePlan: undefined
   EditPlan: { planId: number }
   EditProfileSection: { section: ProfileSectionKey }
+  /** Opened from the red line on Profile while the email isn't confirmed. */
+  EmailVerification: undefined
   Subscription: undefined
   /** Deficit inside the app (app #113): opened from the Profile tab while `user.nutrition` is true. */
   Nutrition: undefined

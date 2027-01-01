@@ -210,6 +210,9 @@ to ask for someone's weight.
   `ArrowLeft` is reserved for `ScreenHeader`.
 - Scroll bottom padding is `SCREEN.paddingBottom` (24) or, under a pinned footer,
   `SCREEN.paddingBottomWithFooter` (120). The old 36/40 values were drift.
+- An email that isn't confirmed stops nobody (backend ADR-0016). Profile has a red
+  line under the account while it is open, `EmailVerificationScreen` helps, and both
+  go by themselves. Never put a page in the way for it.
 - A file that uses `StyleSheet.create` keeps its static numbers there and applies
   theme colours inline: `style={[styles.row, { color: colors.textSecondary }]}`. A
   module-scope colour table becomes a function of `colors: AppColors`.

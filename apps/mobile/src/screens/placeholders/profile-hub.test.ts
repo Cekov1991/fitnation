@@ -30,6 +30,17 @@ describe('the Profile hub', () => {
     expect(hub).not.toMatch(/label="Log Out"/)
   })
 
+  // Backend ADR-0016: nothing waits for a confirmed email, so this line is the only thing that says it is open.
+  it('says under the account that the email is not confirmed, and leads to the page that helps', () => {
+    expect(hub).toMatch(/\{key === 'account' && user\?\.email_verified_at === null && \(/)
+    expect(hub).toMatch(/title="Confirm your email"/)
+    expect(hub).toMatch(/navigation\.navigate\('EmailVerification'\)/)
+  })
+
+  it('a changed email reaches the whole app at once, so the line is there when the page closes', () => {
+    expect(account).toMatch(/const \{ user \} = await updateProfile\.mutateAsync\(pickSection\(section, draft\)\)\n\s+setUser\(user\)/)
+  })
+
   it('no longer deletes the account from the tab', () => {
     expect(hub).not.toMatch(/DeleteAccountSheet|Delete account|useDeleteAccount/)
   })

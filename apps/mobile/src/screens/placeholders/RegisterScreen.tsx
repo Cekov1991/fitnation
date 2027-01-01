@@ -20,7 +20,6 @@ import { useTheme } from '../../context/ThemeContext'
 import { identifyRevenueCatUser } from '../../lib/revenuecat'
 import { readStartAnswers, saveStartAnswers, useStartAnswers } from '../../lib/startAnswersStore'
 import type { AuthScreenProps } from '../../navigation/types'
-import { profilePayload } from '../Onboarding/startAnswers'
 
 /** Longer than any first name, shorter than a line on the dashboard. */
 const FIRST_NAME_MAX_LENGTH = 40
@@ -40,7 +39,7 @@ function RegisterForm({ onSignIn }: { onSignIn: () => void }) {
   const insets = useSafeAreaInsets()
 
   const [error, setError] = useState<string | null>(null)
-  // Someone who signed out to correct their email has typed it before.
+  // Someone who signed out before their plan was made has typed it before.
   const answered = useStartAnswers()
   const [firstName, setFirstName] = useState(answered?.name ?? '')
   const scrollRef = useRef<ScrollView>(null)
@@ -59,7 +58,7 @@ function RegisterForm({ onSignIn }: { onSignIn: () => void }) {
       setError(null)
       const response = await authApi.register(data)
       await SecureStore.setItemAsync(AUTH_TOKEN_KEY, response.token)
-      await sendAnswers(firstName.trim())
+      await keepName(firstName.trim())
       setUser(response.user)
       // Attach the RevenueCat identity now — without this, a purchase made
       // before the next cold start would land on an anonymous app_user_id.
@@ -164,14 +163,14 @@ function RegisterForm({ onSignIn }: { onSignIn: () => void }) {
 }
 
 /**
- * The answers go to the new account at once, name included, so the plan can be
- * made on whichever phone the email gets confirmed on. Behind the scenes and
- * best effort: they are on this phone too, and sent again with the plan.
+ * The name joins the chat's answers on this phone: the plan page comes next and
+ * sends them all in one go, so nothing goes ahead of it. Without answers the
+ * chat comes first and doesn't ask for a name, so then it goes on its own.
  */
-async function sendAnswers(name: string) {
+async function keepName(name: string) {
   const answers = await readStartAnswers()
   if (answers) await saveStartAnswers({ ...answers, name })
-  if (answers || name) void profileApi.updateProfile(answers ? profilePayload({ ...answers, name }) : { name }).catch(() => {})
+  else if (name) void profileApi.updateProfile({ name }).catch(() => {})
 }
 
 const styles = StyleSheet.create({

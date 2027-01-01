@@ -176,7 +176,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Refresh user when app returns to foreground (so email_verified_at updates automatically)
+  // Refresh the user when the app comes back: a tapped confirmation link, a purchase, a gym's change.
   useEffect(() => {
     const subscription = AppState.addEventListener('change', async (nextState: AppStateStatus) => {
       const prev = appStateRef.current

@@ -18,13 +18,19 @@ describe('the start chat is wired in', () => {
     expect(login).not.toMatch(/navigate\('Register'/)
   })
 
-  it('the answers are kept on the phone, and sent with a new account', () => {
+  it('the answers are kept on the phone, and the name joins them with a new account', () => {
     expect(read('screens/placeholders/StartScreen.tsx')).toMatch(/onAnswered=\{\(answers\) => void saveStartAnswers\(answers\)\}/)
     const register = read('screens/placeholders/RegisterScreen.tsx')
-    // The token first: the request needs it. The user last: it takes this screen away.
-    const order = ['SecureStore.setItemAsync(AUTH_TOKEN_KEY', 'await sendAnswers(', 'setUser(response.user)'].map((line) => register.indexOf(line))
+    // The token first: every request after it needs it. The user last: it takes this screen away and the plan is made.
+    const order = ['SecureStore.setItemAsync(AUTH_TOKEN_KEY', 'await keepName(', 'setUser(response.user)'].map((line) => register.indexOf(line))
     expect(order.every((at) => at > 0)).toBe(true)
     expect([...order].sort((a, b) => a - b)).toEqual(order)
+  })
+
+  // The plan page opens right after Create Account. Two saves of a new profile at the same moment can clash.
+  it('only the plan page sends the answers', () => {
+    expect(read('screens/placeholders/RegisterScreen.tsx')).not.toMatch(/profilePayload/)
+    expect(read('screens/placeholders/OnboardingScreen.tsx')).toMatch(/profile: profilePayload\(from\)/)
   })
 
   it('they go when the user has a plan', () => {
