@@ -21,7 +21,7 @@ import { PageOutline } from '../../components/workout-session/PageOutline'
 import { PageSlide, type Page } from '../../components/workout-session/PageSlide'
 import { SessionDock, sessionDockHeight } from '../../components/workout-session/SessionDock'
 import { RestTimer } from '../../components/workout-session/RestTimer'
-import { nextExerciseName } from '../../components/workout-session/afterRest'
+import { nextExercise, resumeIndex } from '../../components/workout-session/afterRest'
 import { aheadOf, landingIndex } from '../../components/workout-session/sessionMoves'
 import { WorkoutBar } from '../../components/workout-session/WorkoutBar'
 import { SlowSign } from '../../components/workout-session/SlowSign'
@@ -141,7 +141,9 @@ function useKnownExercises({ sessionId, templateId }: Props['route']['params']):
   return useState(() => {
     if (sessionId != null) {
       const session = queryClient.getQueryData(queryKeys.sessions.detail(Number(sessionId)))
-      return (session as { exercises?: SessionExerciseDetail[] } | undefined)?.exercises ?? []
+      const exercises = (session as { exercises?: SessionExerciseDetail[] } | undefined)?.exercises ?? []
+      // The first page only knows how a workout starts: one that goes on further down comes up without it.
+      return resumeIndex(exercises) === 0 ? exercises : []
     }
     const today = queryClient.getQueryData<TodayWorkoutResponse['data']>(queryKeys.sessions.today())
     return openingExercises(workout, today?.session)
@@ -169,7 +171,7 @@ function LiveWorkout({ sessionId, navigation, screenHeight }: LiveWorkoutProps) 
   const cancelWorkout = useCancelWorkout()
   const rows = useSessionRows(numericSessionId)
 
-  const [currentIndex, setCurrentIndex] = useState(0)
+  const [currentIndex, setCurrentIndex] = useState(() => resumeIndex(sessionData?.exercises ?? []))
 
   // Confirmation dialog state
   const [backInterceptAction, setBackInterceptAction] = useState<NavigationAction | null>(null)
@@ -284,16 +286,32 @@ function LiveWorkout({ sessionId, navigation, screenHeight }: LiveWorkoutProps) 
   }, [])
 
   // Read through a ref so handleStartRest keeps a stable identity for ExercisePage.
-  const nextExerciseNameRef = useRef<string | null>(null)
-  nextExerciseNameRef.current = nextExerciseName(exercises, safeIndex)
+  const aroundRef = useRef<{ here?: SessionExerciseDetail; next: SessionExerciseDetail | null }>({ next: null })
+  aroundRef.current = { here: currentExercise, next: nextExercise(exercises, safeIndex) }
+  // The exercise the rest leads to: the one the phone's notification is about.
+  const afterRestIdRef = useRef<number | null>(null)
 
   // 0013 R1: the OS-side alert is scheduled at rest start and cancelled on
   // every way a rest ends, so the phone interrupts the user even when locked.
   const handleStartRest = useCallback((seconds: number, nextSet: string | null) => {
+    const { here, next } = aroundRef.current
+    afterRestIdRef.current = (nextSet != null ? here : next)?.session_exercise.id ?? null
     setRestSeconds(seconds)
     setRestRunId(id => id + 1)
-    startRestAlert({ seconds, next: nextSet ?? nextExerciseNameRef.current })
+    startRestAlert({ seconds, next: nextSet ?? next?.session_exercise.exercise?.name ?? null })
   }, [])
+
+  // 0013 R13: who leaves the app during a rest comes back to that exercise.
+  // Turned on the way out, not on the tap: Android's notification can't say
+  // that it was tapped, and this way the page is there when the app opens.
+  useEffect(() => {
+    if (!isRestRunning) return
+    const sub = AppState.addEventListener('change', (state) => {
+      const index = exercises.findIndex((detail) => detail.session_exercise.id === afterRestIdRef.current)
+      if (state === 'background' && index !== -1) setCurrentIndex(index)
+    })
+    return () => sub.remove()
+  }, [isRestRunning, exercises])
 
   // Skip: the user is looking at the screen, so the OS alert is unwanted.
   const handleRestSkipped = useCallback(() => {

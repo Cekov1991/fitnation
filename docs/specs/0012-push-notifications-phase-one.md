@@ -70,7 +70,7 @@ Notification payload the server sends (what `data` contains on tap):
 1. `pnpm --filter mobile add expo-notifications expo-device`
 2. `app.json` plugins: add
    ```json
-   ["expo-notifications", { "icon": "./assets/notification-icon.png", "color": "#0F0F0F", "defaultChannel": "default" }]
+   ["expo-notifications", { "icon": "./assets/notification-icon.png", "color": "#00B4C5", "defaultChannel": "default" }]
    ```
    The icon must be a **white-on-transparent** 96×96 PNG (Android renders it
    as a silhouette). Create `assets/notification-icon.png` from the logo.
