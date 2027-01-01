@@ -550,12 +550,7 @@ export function ExercisePage({
       place,
       face: 'waiting',
       node: (
-        <PendingSetRow
-          setNumber={slot.setNumber}
-          allowWeightLogging={allowWeightLogging}
-          weightUnit={weightUnit}
-          onOpenMenu={handleOpenSetMenu}
-        />
+        <PendingSetRow setNumber={slot.setNumber} onOpenMenu={handleOpenSetMenu} />
       ),
     }
   })

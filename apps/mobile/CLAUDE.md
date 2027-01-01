@@ -73,7 +73,7 @@ spellings of the same caption.
 | The Swap / Add button on a picker's row | `exercises/PickExerciseButton`; what a swap offers, and in which order, in `lib/swapCandidates.ts` |
 | The top of the live session: the exercise's photo, its name, the strip of small photos | `workout-session/WorkoutTop`, `ExerciseNavTabs`; how high it is in `topSizes.ts`. It folds away under the keyboard |
 | The open set (to log or to edit), the one surface on that page | `workout-session/SetBox` |
-| A number of a set with its − and + (weight, reps) — tappable for keyboard entry, suggestion as placeholder | `workout-session/StepperField` |
+| A number of a set with its − and + (weight, reps) — a tap selects it for the keyboard, and a suggestion stands in it as a real number | `workout-session/StepperField` |
 | Why today's weight is what it is: a line that always stands over the sets (with the Use / Keep choice), and the story behind it, also first in the exercise's history | `workout-session/WhyLine`, `ExerciseInfoSheet`, `TodayStory`; every word in `progressionCopy.ts` |
 | A subscription to choose on the payment page | `paywall/PlanChoice` |
 | Loading placeholder | `ui/SkeletonBox` |

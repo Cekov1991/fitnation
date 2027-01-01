@@ -20,6 +20,10 @@ describe('tapping the numbers of a set', () => {
     expect(page).toMatch(/slot\?\.kind !== 'completed' \|\| isProvisionalSetLogId\(slot\.setLogId\)\) return/)
   })
 
+  it('finds no numbers in a waiting set: they come when it opens', () => {
+    expect(page).toMatch(/<PendingSetRow setNumber=\{slot\.setNumber\} onOpenMenu=\{handleOpenSetMenu\} \/>/)
+  })
+
   // CompletedSetRow is a memo(): a new function each time would draw every row again with each logged set.
   it('hands the rows the same function every time', () => {
     expect(page).toMatch(/const handleEditSet = useStableCallback\(/)

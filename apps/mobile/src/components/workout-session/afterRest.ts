@@ -40,7 +40,20 @@ export function labelAfter(detail: SessionExerciseDetail, logged: SetNumbers, un
  * unfinished one after it, else the first one skipped before it. Null when
  * nothing is left.
  */
-export function nextExerciseName(exercises: SessionExerciseDetail[], current: number): string | null {
+export function nextExercise(exercises: SessionExerciseDetail[], current: number): SessionExerciseDetail | null {
   const others = [...exercises.slice(current + 1), ...exercises.slice(0, current)]
-  return others.find((detail) => !isExerciseComplete(detail))?.session_exercise.exercise?.name ?? null
+  return others.find((detail) => !isExerciseComplete(detail)) ?? null
+}
+
+/**
+ * Where a workout goes on when it is opened again, for example because the phone
+ * closed the app during a rest: at the exercise of the last logged set, or at
+ * the next one when that is done. At the first while nothing is logged.
+ */
+export function resumeIndex(exercises: SessionExerciseDetail[]): number {
+  // Ids count up, so the highest one belongs to the last set.
+  const lastLogs = exercises.map(({ logged_sets }) => Math.max(0, ...logged_sets.map((set) => set.id)))
+  const last = Math.max(0, lastLogs.indexOf(Math.max(0, ...lastLogs)))
+  const next = exercises[last] && isExerciseComplete(exercises[last]) ? nextExercise(exercises, last) : null
+  return next ? exercises.indexOf(next) : last
 }

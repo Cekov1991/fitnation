@@ -84,9 +84,9 @@ export function SetLogCard({
   const { colors } = useTheme()
   const weightInput = useRef<TextInput>(null)
 
-  // The stepper's centre is a tappable input: the suggestion shows as a
-  // placeholder until the user steps or types, and both paths write the same
-  // draft, so Log Set records whatever is on screen either way.
+  // The stepper's centre is a tappable input: the suggestion stands in it
+  // until the user steps or types, and both paths write the same draft, so Log
+  // Set records whatever is on screen either way.
   const currentWeight = draftWeight(weight, defaultWeight)
   const parsedReps = parseInt(reps, 10)
   const currentReps = isNaN(parsedReps) || parsedReps <= 0 ? defaultReps : parsedReps
@@ -133,7 +133,8 @@ export function SetLogCard({
           unit={weightUnit}
           keyboardType="decimal-pad"
           inputRef={weightInput}
-          placeholder={defaultWeight == null ? '--' : formatWeight(defaultWeight)}
+          suggestion={defaultWeight == null ? undefined : formatWeight(defaultWeight)}
+          placeholder="--"
         />
       )}
       <StepperField
@@ -143,7 +144,8 @@ export function SetLogCard({
         onChangeText={typeReps}
         onStep={bumpReps}
         keyboardType="number-pad"
-        placeholder={defaultReps > 0 ? defaultReps.toString() : '0'}
+        suggestion={defaultReps > 0 ? String(defaultReps) : undefined}
+        placeholder="0"
       />
 
       {/* Also after the first set: the card keeps its height on its way to the next one. */}

@@ -67,6 +67,7 @@ before the module existed.
 | R10 | **Launch check.** Once per cold start, after auth resolves and only while the user is on `Tabs`, the app checks OS notification permission. `granted` → nothing. Otherwise the existing `NotificationPermissionSheet` is shown, at most **once every 7 days**. This supersedes 0012's M3 "never re-prompted": "Not now" now means "not for a week". |
 | R11 | When permission is **`denied`** (the OS will never prompt again), the same sheet is shown on the same cadence with **Open Settings** in place of **Turn on**, since Settings is the only way back. |
 | R12 | The cadence is one SecureStore timestamp, `pushPromptLastShownAt`, written whenever the sheet is shown from anywhere (onboarding included). It replaces the `pushPromptDismissed` boolean. |
+| R13 | Leaving the app during a rest turns the workout to the exercise the notification names, so a tap on "Resting" or "Rest over" opens there (added Jan 2027). It turns on the way out and so for every way back: the Android service's notification opens the app like its icon does and can't say that it was tapped. If the phone closed the app in the meantime, Home opens the workout by itself, and that page goes on at the last logged set or the exercise after it (`resumeIndex`): the same place. |
 
 ## Behaviour
 
@@ -78,7 +79,8 @@ before the module existed.
 | Session finish / cancel / leave | cancel | stop service |
 | App killed mid-rest | notification still fires (OS-held) | service keeps running (that is the point); if the OS kills it anyway there is no alert — measured in the step-4 device test |
 | Alert fires while session screen visible | suppressed (R9) | suppressed (R9); ongoing notification already gone because the JS timer completed first |
-| Alert tapped | opens the app; no navigation change — the session screen is already the top of the stack | same |
+| App left mid-rest | the workout turns to the exercise that comes next (R13) | same |
+| Alert tapped | opens the app, on that exercise; no navigation change — the session screen is already the top of the stack | same |
 
 Copy per R2, worded in `components/workout-session/afterRest.ts` at rest start,
 from the same read model the set card opens with. After the last set of the
