@@ -20,12 +20,16 @@ describe('every way into a swap names what it replaces', () => {
     expect(count(source, /swapping: \{/g)).toBe(1)
   })
 
-  it('during a workout, the pill beside How-To is the menu\'s own swap, until the first set', () => {
+  it('during a workout, the pill beside How-To is the menu\'s own swap, and stays when sets are logged', () => {
     const page = readFileSync(join(SCREENS, '..', '..', 'components', 'workout-session', 'ExercisePage.tsx'), 'utf8')
-    expect(page).toMatch(/label="How-To"[^\n]*\n[^\n]*\n\s*<FadeAway shown=\{logged_sets\.length === 0\}>\s*<Pill\s+small\s+label="Swap"\s+spoken="Swap Exercise"/)
+    expect(page).toMatch(/label="How-To"[^\n]*\n[^\n]*\n\s*<Pill\s+small\s+label="Swap"\s+spoken="Swap Exercise"/)
     expect(page.match(/onPress=\{onSwap\}/g)).toHaveLength(1)
     expect(read('WorkoutSessionScreen.tsx')).toMatch(/onSwap=\{\(\) => handleSwap\(detail\)\}/)
     expect(read('WorkoutSessionScreen.tsx')).toMatch(/onSwap=\{\(\) => runOnMenuExercise\(handleSwap\)\}/)
+  })
+
+  it('the page it opens says that the logged sets go too', () => {
+    expect(read('WorkoutPreviewExercisePickerScreen.tsx')).toMatch(/subtitle=\{removes \?\?/)
   })
 
   it.each(['WorkoutPreviewExercisePickerScreen.tsx', 'ExercisePickerScreen.tsx'])('%s orders by it', (file) => {

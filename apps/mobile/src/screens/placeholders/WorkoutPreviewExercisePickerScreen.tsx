@@ -1,8 +1,10 @@
 import { useState, useMemo } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { usePickExercise } from '../../hooks/usePickExercise'
 import { useDebounce } from '../../hooks/useDebounce'
 import { FlatList, StyleSheet, View } from 'react-native'
 import {
+  queryKeys,
   useExercises,
   useMuscleGroups,
   useEquipmentTypes,
@@ -19,8 +21,9 @@ import { ScreenHeader } from '../../components/ui/ScreenHeader'
 import { SCREEN } from '../../constants/layout'
 import { NO_FILTERS, filterExercises, hasActiveFilter, type ExerciseFilterState } from '../../lib/exerciseFilters'
 import { swapCandidates } from '../../lib/swapCandidates'
+import { swapRemoves } from '../../lib/swapRemoves'
 import type { AppScreenProps } from '../../navigation/types'
-import type { ExerciseResource } from '@fit-nation/shared'
+import type { ExerciseResource, SessionExerciseDetail } from '@fit-nation/shared'
 
 type Props = AppScreenProps<'WorkoutPreviewExercisePicker'>
 
@@ -28,6 +31,14 @@ export function WorkoutPreviewExercisePickerScreen({ route, navigation }: Props)
   const { sessionId, swapExerciseId, swapMuscleGroupId, swapping } = route.params
   const numericSessionId = Number(sessionId)
   const isSwap = !!swapExerciseId
+
+  // Looked up once: with the tap on another exercise they are gone already, while this page still slides away.
+  const queryClient = useQueryClient()
+  const [removes] = useState(() => {
+    const session = queryClient.getQueryData(queryKeys.sessions.detail(numericSessionId)) as { exercises?: SessionExerciseDetail[] } | undefined
+    const leaving = session?.exercises?.find((detail) => detail.session_exercise.id === Number(swapExerciseId))
+    return swapRemoves(leaving?.logged_sets.length ?? 0)
+  })
 
   const [search, setSearch] = useState('')
   // A swap starts filtered on the outgoing exercise's primary muscle.
@@ -57,7 +68,7 @@ export function WorkoutPreviewExercisePickerScreen({ route, navigation }: Props)
       <View style={styles.head}>
         <ScreenHeader
           title={isSwap ? 'Swap Exercise' : 'Add Exercise'}
-          subtitle={outgoing ? `Closest to ${outgoing.name} first` : undefined}
+          subtitle={removes ?? (outgoing ? `Closest to ${outgoing.name} first` : undefined)}
           closes
           onBack={() => navigation.goBack()}
         />

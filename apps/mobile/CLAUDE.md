@@ -82,7 +82,6 @@ spellings of the same caption.
 | Delete the account (a bottom sheet confirmed by typing DELETE, never a password) | `profile/DeleteAccountSheet`; copy in `profile/deleteAccountCopy.ts` |
 | Drag-to-reorder list, swipe actions | `ui/SortableList`, `ui/SwipeAction` |
 | A short stack whose items come, go or turn into something else (an exercise's sets) | `ui/SoftList`: a lasting `place` and a `face` per item |
-| Something in a row that isn't offered any more, without moving the rest (Swap after the first set) | `ui/FadeAway` |
 | One exercise sliding in for another in the live session | `workout-session/PageSlide`: the slide starts with the tap. The two likeliest pages are drawn ahead (`AHEAD_MAX`; more of them slow down logging a set), any other comes in as `PageOutline` |
 | The heavy part of a page that slides in: a long list, a chart, rows that can be dragged | `ui/OnceArrived`: it comes when the page stands still. Until then something light (`exercises/ExerciseRowsLoading`), or, with `alike`, plain rows in the same place (`ExerciseRestingRow`) |
 | What Home already loaded, on a page that asks for it again | `hooks/useAlreadyHere`: the page comes in with its words, not with gray boxes |

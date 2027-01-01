@@ -19,7 +19,6 @@ import { SCREEN } from '../../constants/layout'
 import { DEAF_MS, MOVE } from '../../constants/motion'
 import { useTheme } from '../../context/ThemeContext'
 import { BUTTON, Button, useButtonContentColor } from '../ui/Button'
-import { FadeAway } from '../ui/FadeAway'
 import { PILL, Pill } from '../ui/Pill'
 import { SoftList, type SoftItem } from '../ui/SoftList'
 import type { Rest } from '../ui/softListMoves'
@@ -79,7 +78,7 @@ interface ExercisePageProps {
   /** `nextSet`: the set after the rest, for the phone's alert. Null once this exercise is done. */
   onStartRest: (seconds: number, nextSet: string | null) => void
   onNext?: () => void
-  /** Another exercise in its place: offered beside How-To until the first set is logged. */
+  /** Another exercise in its place: offered beside How-To. */
   onSwap: () => void
   /** The exercise's own page: how it went, or how it is done. */
   onOpenHistory: () => void
@@ -430,16 +429,14 @@ export function ExercisePage({
         <View style={styles.doors}>
           <Pill small label="History" icon={<ChartLine size={16} color={colors.textPrimary} />} onPress={onOpenHistory} />
           <Pill small label="How-To" icon={<Play size={16} color={colors.textPrimary} />} onPress={onOpenHowTo} />
-          {/* In sight while it costs nothing; later it is still in the exercise's menu, which says what goes with it. */}
-          <FadeAway shown={logged_sets.length === 0}>
-            <Pill
-              small
-              label="Swap"
-              spoken="Swap Exercise"
-              icon={<ArrowUpDown size={16} color={colors.textPrimary} />}
-              onPress={onSwap}
-            />
-          </FadeAway>
+          {/* Also with sets logged, which go with a swap: the page it opens says so. */}
+          <Pill
+            small
+            label="Swap"
+            spoken="Swap Exercise"
+            icon={<ArrowUpDown size={16} color={colors.textPrimary} />}
+            onPress={onSwap}
+          />
         </View>
       ),
     },
