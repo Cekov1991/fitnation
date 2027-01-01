@@ -2,7 +2,7 @@ import { useRef, useState, useEffect, useCallback, useMemo } from 'react'
 import { AppState, StyleSheet, View, useWindowDimensions } from 'react-native'
 import type { NavigationAction } from '@react-navigation/native'
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Animated, { FadeIn, useAnimatedStyle, useSharedValue, useFrameCallback } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
 import { useKeepAwake } from 'expo-keep-awake'
@@ -475,12 +475,12 @@ function LiveWorkout({ sessionId, navigation, screenHeight }: LiveWorkoutProps) 
 
   if (isMissing) {
     return (
-      <SafeAreaView edges={['top']} style={[styles.fill, { backgroundColor: colors.bgBase }]}>
+      <View style={[styles.fill, { backgroundColor: colors.bgBase, paddingTop: topInset }]}>
         <ErrorState what="your workout" onRetry={() => refetch()} />
         <PageFooter>
           <Button label="Go Back" variant="secondary" onPress={() => navigation.goBack()} />
         </PageFooter>
-      </SafeAreaView>
+      </View>
     )
   }
 
@@ -539,7 +539,9 @@ function LiveWorkout({ sessionId, navigation, screenHeight }: LiveWorkoutProps) 
   return (
     <View style={[styles.fill, { backgroundColor: colors.bgBase }]}>
       {currentExercise && <WorkoutPhoto image={image} sizes={top} takesOver={!wasBlank} />}
-      <SafeAreaView style={styles.fill} edges={['top']}>
+      {/* Not a SafeAreaView: on an iPhone it measures itself here, and drawn while
+          the page still slides in it finds no top edge, and stays under the clock. */}
+      <View style={[styles.fill, { paddingTop: topInset }]}>
         <WorkoutBar
           elapsedSV={elapsedSV}
           index={safeIndex}
@@ -599,7 +601,7 @@ function LiveWorkout({ sessionId, navigation, screenHeight }: LiveWorkoutProps) 
             />
           )}
         </KeyboardAvoidingView>
-      </SafeAreaView>
+      </View>
 
       {/* The rest timer lives outside the page so it outlives an exercise
           switch; the Finish button comes once all sets are done. */}
