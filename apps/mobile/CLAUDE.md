@@ -77,7 +77,7 @@ spellings of the same caption.
 | Why today's weight is what it is: a line that always stands over the sets (with the Use / Keep choice), and the story behind it, also first in the exercise's history | `workout-session/WhyLine`, `ExerciseInfoSheet`, `TodayStory`; every word in `progressionCopy.ts` |
 | A subscription to choose on the payment page | `paywall/PlanChoice` |
 | Loading placeholder | `ui/SkeletonBox` |
-| Confirm before a destructive action | `ui/ConfirmDialog` |
+| Confirm before a destructive action | `ui/ConfirmDialog`; with `leavesPage` when the yes closes the page |
 | A menu at the bottom of the screen: it slides up, the backdrop only fades | `ui/SlideUpSheet` draws the surface, the title and the message; put `ui/MenuRow`s in it, or use `ui/ActionSheet`, `ui/OptionSheet`. What a tap leads to waits for `onClosed` (an iPhone shows one pop-up at a time) |
 | Delete the account (a bottom sheet confirmed by typing DELETE, never a password) | `profile/DeleteAccountSheet`; copy in `profile/deleteAccountCopy.ts` |
 | Drag-to-reorder list, swipe actions | `ui/SortableList`, `ui/SwipeAction` |

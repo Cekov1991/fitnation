@@ -117,6 +117,7 @@ export function EditWorkoutScreen({ route, navigation }: Props) {
         message={`Are you sure you want to delete "${template?.name}"? This cannot be undone.`}
         confirmLabel="Delete"
         destructive
+        leavesPage
         onConfirm={performDelete}
       />
     </>

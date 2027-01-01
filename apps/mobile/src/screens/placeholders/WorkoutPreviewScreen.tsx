@@ -273,6 +273,7 @@ export function WorkoutPreviewScreen({ route, navigation }: Props) {
         confirmLabel="Cancel Workout"
         cancelLabel="Keep it"
         destructive
+        leavesPage
         onConfirm={performCancel}
       />
     </Page>

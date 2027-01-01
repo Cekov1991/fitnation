@@ -444,7 +444,7 @@ function LiveWorkout({ sessionId, navigation, screenHeight }: LiveWorkoutProps) 
     setCancelVisible(true)
   }, [])
 
-  /** The page closes with the tap; the server hears of it meanwhile. */
+  /** The page closes as soon as the question is gone; the server hears of it meanwhile. */
   const cancelAndLeave = (leave: () => void) => {
     isCleanExitRef.current = true
     cancelRestAlert()
@@ -646,6 +646,7 @@ function LiveWorkout({ sessionId, navigation, screenHeight }: LiveWorkoutProps) 
         confirmLabel="Cancel Workout"
         cancelLabel="Keep Going"
         destructive
+        leavesPage
         onConfirm={() => backInterceptAction && cancelAndLeave(() => navigation.dispatch(backInterceptAction))}
       />
 
@@ -657,6 +658,7 @@ function LiveWorkout({ sessionId, navigation, screenHeight }: LiveWorkoutProps) 
         confirmLabel="Cancel Workout"
         cancelLabel="Keep Going"
         destructive
+        leavesPage
         onConfirm={() => cancelAndLeave(() => navigation.goBack())}
       />
 
@@ -667,6 +669,7 @@ function LiveWorkout({ sessionId, navigation, screenHeight }: LiveWorkoutProps) 
         message="Are you sure you want to end this session?"
         confirmLabel="Finish"
         cancelLabel="Keep Going"
+        leavesPage
         onConfirm={performFinish}
       />
 
