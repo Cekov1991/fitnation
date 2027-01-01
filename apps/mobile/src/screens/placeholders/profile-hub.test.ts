@@ -56,13 +56,10 @@ describe('the Profile hub', () => {
     expect(hub).toMatch(/To change gyms, contact support/)
   })
 
-  // App #113: Nutrition (Deficit inside the app) is a row on the tab, shown
-  // only while the server says so (fail-closed, ADR 0004), opening its own
-  // screen on the stack, so the tabs are hidden.
-  it('offers Nutrition only behind the server flag, as a row that opens its screen', () => {
-    expect(hub).toMatch(/\{showsNutrition\(profile\) && \(/)
-    expect(hub).toMatch(/title="Nutrition"/)
-    expect(hub).toMatch(/navigation\.navigate\('Nutrition'\)/)
+  // Home always shows the way to Nutrition (start-wiring.test.ts), so Profile
+  // has no second one. Its screen is on the stack, so the tabs are hidden.
+  it('leaves Nutrition to home', () => {
+    expect(hub).not.toMatch(/Nutrition/)
     expect(read('../../navigation/AppNavigator.tsx')).toMatch(/<Stack\.Screen\s+name="Nutrition"\s+component=\{NutritionScreen\}/)
   })
 

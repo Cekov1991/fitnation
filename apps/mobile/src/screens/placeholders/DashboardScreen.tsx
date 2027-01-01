@@ -23,6 +23,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useTheme } from '../../context/ThemeContext'
 import { isOnline } from '../../lib/connectivity'
 import { firstNameOf, greeting } from '../../lib/firstName'
+import { gymLogo, isGym } from '../../lib/gymLogo'
 import { showsNutrition } from '../../lib/nutrition'
 import { planWeeks } from '../../lib/planShape'
 import { isWorkoutCompleted, workoutMetaLine } from '../../lib/programOverview'
@@ -96,7 +97,6 @@ export function DashboardScreen() {
 
   const profile = profileData?.profile ?? null
   const partnerName = user?.partner?.name || 'Fit Nation'
-  const partnerLogo = user?.partner?.visual_identity?.logo || null
 
   // ─── Programs tab ───
   const activeProgram = useMemo(
@@ -238,7 +238,8 @@ export function DashboardScreen() {
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <HomeHeader
           partnerName={partnerName}
-          partnerLogo={partnerLogo}
+          gym={isGym(user?.partner)}
+          gymLogo={gymLogo(user?.partner)}
           greeting={greeting(firstName, isNew)}
           onNutrition={showsNutrition(profileData) ? () => navigation.navigate('Nutrition') : undefined}
         />

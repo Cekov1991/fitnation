@@ -3,7 +3,7 @@ import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native'
 import * as Application from 'expo-application'
 import { useNavigation } from '@react-navigation/native'
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
-import { User, Ruler, Target, Dumbbell, LogOut, Building2, Utensils } from 'lucide-react-native'
+import { User, Ruler, Target, Dumbbell, LogOut, Building2 } from 'lucide-react-native'
 import { privacyPolicy } from '@fit-nation/legal'
 import type { LucideIcon } from 'lucide-react-native'
 import {
@@ -20,7 +20,6 @@ import { useAuth } from '../../context/AuthContext'
 import { useTheme } from '../../context/ThemeContext'
 import { SCREEN } from '../../constants/layout'
 import { TYPE } from '../../constants/type'
-import { DoorButton } from '../../components/ui/DoorButton'
 import { Page } from '../../components/ui/Page'
 import { PageTitle } from '../../components/ui/ScreenHeader'
 import { SectionLabel } from '../../components/ui/SectionLabel'
@@ -35,7 +34,6 @@ import { PROFILE_SECTIONS } from '../../components/profile'
 import type { ProfileSectionKey } from '../../components/profile'
 import { grantPushPermission } from '../../lib/notifications'
 import { showsChangeGymLine } from '../../lib/changeGymLine'
-import { showsNutrition } from '../../lib/nutrition'
 import { usePushPermissionStatus } from '../../hooks/usePushPermissionStatus'
 import { Entitlement, useEntitlements } from '../../hooks/useEntitlements'
 import type { AppStackParamList } from '../../navigation/types'
@@ -174,19 +172,6 @@ export function ProfileScreen() {
           />
         ))}
 
-        {/* Nutrition (Deficit inside the app, app #113): only while the server
-            says this member can open it, fail-closed on a missing flag. */}
-        {showsNutrition(profile) && (
-          <View style={styles.door}>
-            <DoorButton
-              icon={Utensils}
-              title="Nutrition"
-              detail="Food, calories and weight"
-              onPress={() => navigation.navigate('Nutrition')}
-            />
-          </View>
-        )}
-
         {/* Subscribing is one tap from here: without access, and through the
             Signup Trial, whose days left show here. A plan that exists is
             managed — changed, cancelled — under Account → Subscription, not on
@@ -263,7 +248,6 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: SCREEN.paddingX, paddingBottom: SCREEN.paddingBottom },
   loading: { gap: 16, paddingTop: SCREEN.paddingTop },
   first: { marginBottom: 0 },
-  door: { marginTop: 20 },
   part: { marginTop: 28, marginBottom: 4 },
   logOut: { marginTop: 20 },
   version: { ...TYPE.label, marginTop: 8 },

@@ -275,7 +275,12 @@ function Ghost({ id, fade, style, onGone, children }: GhostProps) {
 }
 
 const styles = StyleSheet.create({
-  cut: { overflow: 'hidden' },
+  // Cut off at its edge, as with 'hidden'; nothing scrolls. But a phone squeezes
+  // what is in a 'hidden' box into the height it has: in one that is still
+  // closed it says everything is 0 high, and a new item had nowhere to unfold
+  // to and popped in at the end. What may scroll is measured at its own height.
+  // A browser does that either way, so the preview on a computer never shows it.
+  cut: { overflow: 'scroll' },
   under: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   over: { position: 'absolute', left: 0, right: 0, top: 0 },
 })

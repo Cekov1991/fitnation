@@ -67,7 +67,6 @@ spellings of the same caption.
 | A screen of the start: first page, chat, sign-up, the climbing weight, the plan page | `start/StartScene`; sizes in `START`, movement in `start/motion.ts` |
 | A body weight picked on a ruler (the start chat; the Profile tab types it) | `start/WeightPicker` |
 | A settings row on Profile or the Account page: icon, title, summary (`tone="danger"` for Delete account) | `profile/ProfileSectionRow` |
-| The way into something as big as the page it is on (Nutrition) | `ui/DoorButton` |
 | The Profile hub's subscription status (plan or gym, renewal date, Manage Subscription / See Plans) | `profile/SubscriptionCard` |
 | An exercise with its thumbnail, name, second line, trailing control | `exercises/ExerciseRow` |
 | A row from an `ExerciseResource` in a FlatList | `exercises/ExerciseCard` (thin `ExerciseRow` wrapper) |
@@ -83,6 +82,7 @@ spellings of the same caption.
 | Delete the account (a bottom sheet confirmed by typing DELETE, never a password) | `profile/DeleteAccountSheet`; copy in `profile/deleteAccountCopy.ts` |
 | Drag-to-reorder list, swipe actions | `ui/SortableList`, `ui/SwipeAction` |
 | A short stack whose items come, go or turn into something else (an exercise's sets) | `ui/SoftList`: a lasting `place` and a `face` per item |
+| Something in a row that isn't offered any more, without moving the rest (Swap after the first set) | `ui/FadeAway` |
 | One exercise sliding in for another in the live session | `workout-session/PageSlide`: the slide starts with the tap. The two likeliest pages are drawn ahead (`AHEAD_MAX`; more of them slow down logging a set), any other comes in as `PageOutline` |
 | The heavy part of a page that slides in: a long list, a chart, rows that can be dragged | `ui/OnceArrived`: it comes when the page stands still. Until then something light (`exercises/ExerciseRowsLoading`), or, with `alike`, plain rows in the same place (`ExerciseRestingRow`) |
 | What Home already loaded, on a page that asks for it again | `hooks/useAlreadyHere`: the page comes in with its words, not with gray boxes |
@@ -165,8 +165,8 @@ goes to the edge, a list is photos and words on it, a figure is a big number
 with a quiet word under it. Between parts: `SectionHeader`'s room, or nothing.
 
 `bgSurface` stays only where it says "you can touch this" or "this lies over
-the page": the open set, menus and dialogs, pills, round buttons, fields, the
-way in to Nutrition. On such a surface the darker `bgElevated` is the pill or
+the page": the open set, menus and dialogs, pills, round buttons, fields.
+On such a surface the darker `bgElevated` is the pill or
 field (`onSurface`). A button, a word or a card has one solid colour: a gradient
 exists only as `PageFade`.
 

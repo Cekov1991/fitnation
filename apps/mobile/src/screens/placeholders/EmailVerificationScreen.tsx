@@ -8,6 +8,7 @@ import { useTheme } from '../../context/ThemeContext'
 import { AuthPage } from '../../components/ui/AuthPage'
 import { Button } from '../../components/ui/Button'
 import { TYPE } from '../../constants/type'
+import { gymLogo } from '../../lib/gymLogo'
 import { showToast } from '../../lib/toast'
 import type { AppScreenProps } from '../../navigation/types'
 
@@ -116,7 +117,7 @@ export function EmailVerificationScreen({ navigation }: AppScreenProps<'EmailVer
 
   return (
     <AuthPage
-      logoUrl={user?.partner?.visual_identity?.logo ?? null}
+      logoUrl={gymLogo(user?.partner)}
       title="Check your email"
       subtitle="We sent a verification link to"
       footer={

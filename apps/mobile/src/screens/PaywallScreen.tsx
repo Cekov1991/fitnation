@@ -33,6 +33,7 @@ import { packageDiscount, paywallPlans } from './paywallOffering'
 import { productsWithIntroTrial, storeTrial } from './paywallTrial'
 import { runPurchaseFlow, type PurchaseFlowResult } from '../lib/purchaseFlow'
 import { purchaseLiftsRefusal } from '../navigation/gate'
+import { gymLogo } from '../lib/gymLogo'
 import { revenueCatIdentity, trialEligibleProducts } from '../lib/revenuecat'
 import { showToast } from '../lib/toast'
 import type { AppScreenProps } from '../navigation/types'
@@ -244,7 +245,7 @@ export function PaywallScreen({ navigation, route }: AppScreenProps<'Paywall' | 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Big style={isGate ? styles.gateTitle : styles.title}>{headline}</Big>
         <Text style={[styles.subtitle, { color: colors.textSecondary }]}>{subheadline}</Text>
-        {discountLine && <PartnerDiscount title={discountLine} logoUrl={user?.partner?.visual_identity?.logo} />}
+        {discountLine && <PartnerDiscount title={discountLine} logoUrl={gymLogo(user?.partner)} />}
 
         {/* What the subscription unlocks */}
         <View style={styles.features}>
