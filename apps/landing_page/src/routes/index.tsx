@@ -5,8 +5,9 @@ import { Hero } from "@/components/landing/hero";
 import { Features } from "@/components/landing/features";
 import { Faq } from "@/components/landing/faq";
 import { FinalCta, SiteFooter } from "@/components/landing/final-cta";
-import { ForCoaches, HowItWorks, ProblemSolution, Values } from "@/components/landing/sections";
-import { APP_STORE_URL, PLAY_STORE_URL, SITE_URL } from "@/components/landing/data";
+import { HowItWorks, ProblemSolution, Values } from "@/components/landing/sections";
+import { SITE_URL } from "@/components/landing/data";
+import { APP_STORE_URL, PLAY_STORE_URL } from "@/lib/store-links";
 
 const title = "Fit Nation — Personalized Workout Plans & Tracking";
 const description =
@@ -51,7 +52,6 @@ function LandingPage() {
         <ProblemSolution />
         <Features />
         <HowItWorks />
-        <ForCoaches />
         <Values />
         <Faq />
         <FinalCta />

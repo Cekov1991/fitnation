@@ -71,9 +71,21 @@ Also run `pnpm typecheck` and `pnpm lint`. Lint has 6 pre-existing
 
 ## Content lives in one file
 
-Copy, store links, and the feature list are in
-`src/components/landing/data.ts`. Prefer editing that over the section
-components in `src/components/landing/`.
+Copy and the feature list are in `src/components/landing/data.ts`. Prefer
+editing that over the section components in `src/components/landing/`.
+`public/llms.txt` says the same things for assistants: change them together.
+
+## Links in posts, bios and ads
+
+Use `https://joinfitnation.com/get?from=<where>-<which one>`, for example
+`/get?from=tiktok-reel-4`. A phone goes straight to its store and a computer to
+the home page, and the stores then show how many people installed the app from
+that link. The home page understands `?from=` too. No rebuild for a new name:
+small letters, digits and dashes, at most 30 characters.
+
+`src/lib/store-links.ts` makes the store links and says where the numbers show
+up. Components take them from `useStoreLinks()`, never a hard-coded store URL.
+The App Store only counts once `APP_STORE_PROVIDER_TOKEN` is filled in there.
 
 ## Images
 

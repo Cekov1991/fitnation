@@ -2,7 +2,8 @@ import { Link } from "@tanstack/react-router";
 
 import { StoreBadges } from "./store-badges";
 import { Glow } from "./glow";
-import { APP_STORE_URL, PLAY_STORE_URL, logoUrl } from "./data";
+import { logoUrl } from "./data";
+import { useStoreLinks } from "./use-store-links";
 
 export function FinalCta() {
   return (
@@ -27,6 +28,8 @@ export function FinalCta() {
 }
 
 export function SiteFooter() {
+  const { appStore, googlePlay } = useStoreLinks();
+
   return (
     <footer className="bg-background py-16 sm:py-20">
       <div className="mx-auto max-w-6xl px-5 sm:px-6">
@@ -54,7 +57,6 @@ export function SiteFooter() {
             {[
               { href: "#features", label: "Features" },
               { href: "#how", label: "How it works" },
-              { href: "#coaches", label: "For coaches" },
             ].map((l) => (
               <a
                 key={l.href}
@@ -65,7 +67,7 @@ export function SiteFooter() {
               </a>
             ))}
             <a
-              href={APP_STORE_URL}
+              href={appStore}
               target="_blank"
               rel="noopener noreferrer"
               className="text-muted-foreground transition-colors hover:text-navy"
@@ -73,7 +75,7 @@ export function SiteFooter() {
               App Store
             </a>
             <a
-              href={PLAY_STORE_URL}
+              href={googlePlay}
               target="_blank"
               rel="noopener noreferrer"
               className="text-muted-foreground transition-colors hover:text-navy"

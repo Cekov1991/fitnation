@@ -136,7 +136,10 @@ export function LegalPage({ doc }: { doc: LegalDocument }) {
           <footer className="mt-16 border-t border-navy/[0.08] pt-8 text-sm">
             <p>
               Questions? Contact us at{" "}
-              <a href={`mailto:${doc.contactEmail}`} className="text-primary underline underline-offset-4">
+              <a
+                href={`mailto:${doc.contactEmail}`}
+                className="text-primary underline underline-offset-4"
+              >
                 {doc.contactEmail}
               </a>
             </p>

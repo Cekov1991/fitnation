@@ -6,8 +6,8 @@ with `apps/web` or `apps/mobile`.
 - **Framework**: TanStack Start on Vite 8, prerendered to static HTML — no server at runtime
 - **UI**: React 19, Tailwind CSS 4, shadcn/ui (new-york), lucide icons
 - **Content**: a single route, `src/routes/index.tsx`, composed from
-  `src/components/landing/*`. Copy, store links and feature blurbs live in
-  `src/components/landing/data.ts`.
+  `src/components/landing/*`. Copy and feature blurbs live in
+  `src/components/landing/data.ts`, the store links in `src/lib/store-links.ts`.
 
 ## Commands
 
