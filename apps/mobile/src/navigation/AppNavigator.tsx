@@ -56,7 +56,7 @@ export function AppNavigator({ launchReady }: AppNavigatorProps) {
   const initialRouteName = entryRoute(user, has(Entitlement.AppAccess))
 
   // 0013 R10: the permission explainer, at most weekly, only on a launch that
-  // lands on Tabs — EmailVerification and Onboarding keep their own moments.
+  // lands on Tabs — Onboarding keeps its own moment.
   const launchPrompt = useLaunchPermissionCheck({ initialRoute: initialRouteName, ready: launchReady })
 
   return (
@@ -69,11 +69,6 @@ export function AppNavigator({ launchReady }: AppNavigatorProps) {
       initialRouteName={initialRouteName}
     >
       <Stack.Screen name="Tabs" component={TabNavigator} />
-      <Stack.Screen
-        name="EmailVerification"
-        component={EmailVerificationScreen}
-        options={{ gestureEnabled: false }}
-      />
       <Stack.Screen
         name="Onboarding"
         component={OnboardingScreen}
@@ -129,6 +124,7 @@ export function AppNavigator({ launchReady }: AppNavigatorProps) {
       <Stack.Screen name="CreatePlan" component={CreatePlanScreen} options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="EditPlan" component={EditPlanScreen} options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="EditProfileSection" component={EditProfileSectionScreen} options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="EmailVerification" component={EmailVerificationScreen} options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="Subscription" component={SubscriptionScreen} options={{ animation: 'slide_from_right' }} />
       <Stack.Screen
         name="Nutrition"

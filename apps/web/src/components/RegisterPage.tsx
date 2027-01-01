@@ -51,9 +51,8 @@ export function RegisterPage() {
     setError(null);
     try {
       await registerUser(data);
-      // Gym Signups are auto-verified (ADR-0004) and head straight for the
-      // App Download Screen; a House signup gets bounced to /verify-email
-      // by the AuthGuard gate.
+      // Everyone new goes on in the app (ADR-0003). Nobody waits for the
+      // confirmation email (back-end ADR-0016).
       history.replace('/get-the-app');
     } catch (err: any) {
       setError(err.message || 'Registration failed. Please try again.');

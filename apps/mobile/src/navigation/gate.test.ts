@@ -1,16 +1,22 @@
 import { describe, expect, it } from 'vitest'
 import { entitlementReroute, entryRoute, gateEntitlements, gateRoute, hasBackendAppAccess, purchaseLiftsRefusal } from './gate'
 
-const verified = { email_verified_at: '2026-10-02T10:00:00Z', onboarding_completed_at: null }
-const onboarded = { ...verified, onboarding_completed_at: '2026-10-02T10:05:00Z' }
+const onboarded = { onboarding_completed_at: '2026-10-02T10:05:00Z' }
 
 describe('entryRoute', () => {
-  it('walks the prerequisites before the gate', () => {
-    expect(entryRoute(null, true)).toBe('EmailVerification')
-    expect(entryRoute({ email_verified_at: null, onboarding_completed_at: null }, true)).toBe('EmailVerification')
-    expect(entryRoute(verified, true)).toBe('Onboarding')
+  it('walks onboarding before the gate', () => {
+    expect(entryRoute(null, true)).toBe('Onboarding')
+    expect(entryRoute({ onboarding_completed_at: null }, true)).toBe('Onboarding')
     expect(entryRoute(onboarded, false)).toBe('Paywall')
     expect(entryRoute(onboarded, true)).toBe('Tabs')
+  })
+
+  // Backend ADR-0016: someone new goes straight to their plan, and confirms the email when they like.
+  it('does not ask for a confirmed email', () => {
+    const unconfirmed = { email_verified_at: null }
+    expect(entryRoute({ ...unconfirmed, onboarding_completed_at: null }, true)).toBe('Onboarding')
+    expect(entryRoute({ ...unconfirmed, ...onboarded }, true)).toBe('Tabs')
+    expect(entryRoute({ ...unconfirmed, ...onboarded }, false)).toBe('Paywall')
   })
 
   it('gateRoute is the last step on its own', () => {
@@ -60,10 +66,14 @@ describe('purchaseLiftsRefusal', () => {
 })
 
 describe('entitlementReroute', () => {
-  it('never overrides a prerequisite screen', () => {
+  it('never overrides onboarding', () => {
     expect(entitlementReroute('Onboarding', false)).toBeNull()
-    expect(entitlementReroute('EmailVerification', false)).toBeNull()
     expect(entitlementReroute(undefined, false)).toBeNull()
+  })
+
+  it('treats the email page, opened from Profile, as any page in the app', () => {
+    expect(entitlementReroute('EmailVerification', true)).toBeNull()
+    expect(entitlementReroute('EmailVerification', false)).toBe('Paywall')
   })
 
   // Finding #5: the hand-over from Onboarding to Tabs, re-checked on arrival.

@@ -17,6 +17,8 @@ interface AuthContextType {
   }) => Promise<void>;
   resendVerification: () => Promise<void>;
   refetchUser: () => Promise<void>;
+  /** The user as the server just sent them back, from a saved profile. */
+  setUser: (user: UserResource) => void;
 }
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({
@@ -166,7 +168,8 @@ export function AuthProvider({
     logout,
     register,
     resendVerification,
-    refetchUser
+    refetchUser,
+    setUser
   }}>
     {children}
   </AuthContext.Provider>;

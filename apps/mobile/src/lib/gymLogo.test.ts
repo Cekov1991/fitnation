@@ -25,7 +25,7 @@ describe('whose logo the app shows', () => {
     expect(isGym({ is_house: false })).toBe(true)
   })
 
-  it.each(['screens/placeholders/DashboardScreen.tsx', 'screens/placeholders/EmailVerificationScreen.tsx', 'screens/PaywallScreen.tsx'])(
+  it.each(['screens/placeholders/DashboardScreen.tsx', 'screens/PaywallScreen.tsx'])(
     '%s asks here and not the server file',
     (file) => {
       const source = readFileSync(join(SRC, file), 'utf8')
