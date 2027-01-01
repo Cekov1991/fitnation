@@ -22,6 +22,7 @@ import type {
   RegeneratePlanInput,
   AuthResponse,
   MessageResponse,
+  PasswordCodeResponse,
   UserResource,
   ValidateInvitationResponse,
   ActivePartnersResponse,
@@ -132,6 +133,28 @@ export const authApi = {
   syncSubscription: async (): Promise<{ user: UserResource }> => {
     return authed<{ user: UserResource }>('/subscription/sync', { method: 'POST' });
   },
+  // A new password in the phone app: a 6-digit code by mail, typed there. The
+  // answer never says whether the address has an account.
+  sendPasswordCode: async (email: string): Promise<PasswordCodeResponse> => {
+    return unauthenticated<PasswordCodeResponse>('/password-code', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    });
+  },
+  checkPasswordCode: async (data: { email: string; code: string }): Promise<MessageResponse> => {
+    return unauthenticated<MessageResponse>('/password-code/check', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  },
+  // Sets the password and signs in. A code works once.
+  redeemPasswordCode: async (data: { email: string; code: string; password: string }): Promise<AuthResponse> => {
+    return unauthenticated<AuthResponse>('/password-code/redeem', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  },
+  // The same in the web app, with a link by mail.
   forgotPassword: async (email: string): Promise<MessageResponse> => {
     return unauthenticated<MessageResponse>('/forgot-password', {
       method: 'POST',

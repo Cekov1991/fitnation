@@ -6,9 +6,16 @@ export const forgotPasswordSchema = z.object({
 
 export type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
 
+const newPassword = z.string().min(8, 'Password must be at least 8 characters.');
+
+/** Typed once, where it can be shown. */
+export const newPasswordSchema = z.object({ password: newPassword });
+
+export type NewPasswordFormData = z.infer<typeof newPasswordSchema>;
+
 export const resetPasswordSchema = z
   .object({
-    password: z.string().min(8, 'Password must be at least 8 characters.'),
+    password: newPassword,
     password_confirmation: z.string().min(1, 'Please confirm your password.'),
   })
   .refine((data) => data.password === data.password_confirmation, {

@@ -46,8 +46,11 @@ spellings of the same caption.
 | The page's main button, always on the screen | `ui/PageFooter` under the ScrollView |
 | A page to fill something in, with the button that saves it always in sight | `ui/FormPage` |
 | What is typed: a field, a password; a field that opens a list | `ui/Input` (in a form `ui/FormField`), `ui/PasswordInput`, `ui/SelectField` |
+| A 6-digit code from a mail | `ui/CodeInput`; what counts as the code in something pasted, in `lib/passwordCode` |
 | What went wrong with a form as a whole | `ui/FormError` |
 | A page on the way in: sign in, a new password, check your email | `ui/AuthPage` |
+| "Send Again in 57s" | `hooks/useCountdown`, which goes by the clock |
+| A page that opens with the keyboard | `hooks/useKeyboardOnArrival`: not in the middle of the slide |
 | On or off | `ui/Toggle` |
 | The three dots at the end of a row or a title | `ui/DotsButton` |
 | The picture of a program or routine | `ui/Cover` |

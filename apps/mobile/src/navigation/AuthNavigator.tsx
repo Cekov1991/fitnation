@@ -4,7 +4,8 @@ import { StartScreen } from '../screens/placeholders/StartScreen'
 import { LoginScreen } from '../screens/placeholders/LoginScreen'
 import { RegisterScreen } from '../screens/placeholders/RegisterScreen'
 import { ForgotPasswordScreen } from '../screens/placeholders/ForgotPasswordScreen'
-import { ResetPasswordScreen } from '../screens/placeholders/ResetPasswordScreen'
+import { PasswordCodeScreen } from '../screens/placeholders/PasswordCodeScreen'
+import { NewPasswordScreen } from '../screens/placeholders/NewPasswordScreen'
 import { useSignedInBefore } from '../lib/signedInBefore'
 import { useStartAnswers } from '../lib/startAnswersStore'
 import type { AuthStackParamList } from './types'
@@ -28,7 +29,8 @@ export function AuthNavigator() {
       <Stack.Screen name="Login" component={LoginScreen} />
       <Stack.Screen name="Register" component={RegisterScreen} />
       <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
-      <Stack.Screen name="ResetPassword" component={ResetPasswordScreen} />
+      <Stack.Screen name="PasswordCode" component={PasswordCodeScreen} />
+      <Stack.Screen name="NewPassword" component={NewPasswordScreen} />
     </Stack.Navigator>
   )
 }

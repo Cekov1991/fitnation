@@ -558,6 +558,10 @@ export interface AuthResponse {
 export interface MessageResponse {
   message: string;
 }
+export interface PasswordCodeResponse extends MessageResponse {
+  /** Seconds until another code can be sent. */
+  retry_after: number;
+}
 export interface DataResponse<T> {
   data: T;
 }
