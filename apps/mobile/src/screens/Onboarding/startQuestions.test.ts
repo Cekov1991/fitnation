@@ -85,8 +85,8 @@ describe('sentences', () => {
   })
 
   it('do not claim to set weights from a body weight that was skipped', () => {
-    expect(said('gender', { weight: 80 })).toMatch(/first weights depend on this too/)
-    expect(said('gender')).toMatch(/^No problem, you pick your own first weights\. /)
+    expect(said('gender', { weight: 80 })).toBe("What's your *gender*? It helps us get your first weights right.")
+    expect(said('gender')).toBe("No problem, you pick your own first weights. What's your *gender*?")
   })
 
   it('say "Done." only when the phone will really ping', () => {
