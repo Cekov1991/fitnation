@@ -79,7 +79,7 @@ function RegisterForm({ onSignIn }: { onSignIn: () => void }) {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.title}>
-          <Say>Where should we *save it*?</Say>
+          <Say>Create your *account*</Say>
         </View>
 
         <FormError message={error} />

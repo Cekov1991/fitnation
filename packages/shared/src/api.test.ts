@@ -61,6 +61,42 @@ describe('authApi.syncSubscription', () => {
   });
 });
 
+describe('authApi — a new password with a code', () => {
+  const fetchMock = vi.fn();
+  beforeEach(() => {
+    store.clear();
+    fetchMock.mockReset();
+    vi.stubGlobal('fetch', fetchMock);
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  // Whoever asks is signed out. A token that is still around must not go with it.
+  it.each([
+    ['/password-code', () => authApi.sendPasswordCode('ana@example.com'), { email: 'ana@example.com' }],
+    [
+      '/password-code/check',
+      () => authApi.checkPasswordCode({ email: 'ana@example.com', code: '048291' }),
+      { email: 'ana@example.com', code: '048291' },
+    ],
+    [
+      '/password-code/redeem',
+      () => authApi.redeemPasswordCode({ email: 'ana@example.com', code: '048291', password: 'trainhard27' }),
+      { email: 'ana@example.com', code: '048291', password: 'trainhard27' },
+    ],
+  ])('POSTs %s without a token', async (path, call, body) => {
+    fetchMock.mockResolvedValue(ok({ message: 'ok' }));
+    store.set('authToken', 'tok');
+
+    await call();
+
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe(`https://api.test${path}`);
+    expect(init.method).toBe('POST');
+    expect(JSON.parse(init.body as string)).toEqual(body);
+    expect((init.headers as Record<string, string>).Authorization).toBeUndefined();
+  });
+});
+
 describe('classificationsApi.getEquipmentTypes', () => {
   const fetchMock = vi.fn();
   beforeEach(() => {

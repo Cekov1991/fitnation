@@ -245,6 +245,31 @@ describe('totals — one base, logs are the truth', () => {
     expect(sessionTotals(undefined).totalSets).toBe(0);
   });
 
+  it('leaves out an exercise nothing was logged for', () => {
+    const push = detail([], 3, { progression_mode: 'total_reps' });
+    expect(sessionTotals({ exercises: [weighted, detail([]), push] })).toMatchObject({
+      exercisesCount: 1,
+      totalSets: 4,
+      hasWeighted: true,
+      hasBodyweight: false,
+    });
+    expect(sessionTotals({ exercises: [detail([]), bodyweight] })).toMatchObject({
+      exercisesCount: 1,
+      hasWeighted: false,
+      hasBodyweight: true,
+    });
+  });
+
+  it('knows volume from reps before the first set', () => {
+    const push = detail([], 3, { progression_mode: 'total_reps' });
+    expect(sessionTotals({ exercises: [detail([]), push] })).toMatchObject({
+      exercisesCount: 0,
+      hasWeighted: true,
+      hasBodyweight: false,
+    });
+    expect(sessionTotals({ exercises: [push] }).hasWeighted).toBe(false);
+  });
+
   it('picks the best set by volume', () => {
     expect(exerciseTotals(detail([log(1, 100, 3), log(2, 60, 10)])).bestSet).toEqual({ weight: 60, reps: 10 });
     expect(exerciseTotals(detail([])).bestSet).toBeNull();

@@ -14,7 +14,10 @@ export type AuthStackParamList = {
   Login: undefined
   Register: undefined
   ForgotPassword: undefined
-  ResetPassword: { token?: string; email?: string }
+  /** `retryAfter`: seconds until another code can be sent. */
+  PasswordCode: { email: string; retryAfter: number }
+  /** `code` was right. It is sent once more, with the password. */
+  NewPassword: { email: string; code: string }
 }
 
 // Bottom tabs

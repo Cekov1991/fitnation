@@ -10,6 +10,7 @@ import { SCREEN, STACK_GAP } from '../../constants/layout'
 import { TYPE } from '../../constants/type'
 import { useAuth } from '../../context/AuthContext'
 import { useTheme } from '../../context/ThemeContext'
+import { useCountdown } from '../../hooks/useCountdown'
 import { showToast } from '../../lib/toast'
 import type { AppScreenProps } from '../../navigation/types'
 
@@ -25,7 +26,7 @@ export function EmailVerificationScreen({ navigation }: AppScreenProps<'EmailVer
   const { user, refreshUser } = useAuth()
   const { colors } = useTheme()
   const [isSending, setIsSending] = useState(false)
-  const [wait, setWait] = useState(0)
+  const [wait, startWait] = useCountdown(0)
 
   const isConfirmed = !!user?.email_verified_at
   useEffect(() => {
@@ -43,17 +44,11 @@ export function EmailVerificationScreen({ navigation }: AppScreenProps<'EmailVer
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  useEffect(() => {
-    if (wait === 0) return
-    const timer = setTimeout(() => setWait(wait - 1), 1_000)
-    return () => clearTimeout(timer)
-  }, [wait])
-
   async function sendAgain() {
     setIsSending(true)
     try {
       await authApi.resendVerificationEmail()
-      setWait(SEND_AGAIN_AFTER_S)
+      startWait(SEND_AGAIN_AFTER_S)
       showToast('Sent. Give it a minute, and look in spam too.', 'success')
     } catch (e) {
       const failure = failureOf(e)

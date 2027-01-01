@@ -88,6 +88,8 @@ describe('ui standards', () => {
       'components/ui/Input.tsx',
       // A number of a set, between its minus and plus.
       'components/workout-session/StepperField.tsx',
+      // Six boxes for a code, with one unseen field over them.
+      'components/ui/CodeInput.tsx',
     ]);
     expect(offenders(everything(), /<(?:Switch|TextInput)\b(?! ?\| ?null|>)/g, allow)).toEqual([]);
   });

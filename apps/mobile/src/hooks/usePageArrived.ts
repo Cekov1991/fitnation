@@ -4,7 +4,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
 import type { AppStackParamList } from '../navigation/types'
 
 /** Longer than any page takes to come in: for a page that was simply there, which gets no message. */
-const LATEST_MS = 700
+export const LATEST_MS = 700
 
 /** False while the page is still coming in, true from the moment it stands still. */
 export function usePageArrived(): boolean {
