@@ -24,7 +24,7 @@ import { ScreenBar } from '../ui/ScreenHeader'
  * Where things stand on Deficit's day page (its `DayPage`), so that the real
  * page takes over from this one unseen. Changing one means changing the other.
  */
-const DAY = { left: 68, meter: 10, keys: 20, number: 32, macroBar: 5, extras: 84, value: 24, line: 18, plan: 56, meal: 48, tab: 54 } as const
+const DAY = { left: 68, meter: 10, keys: 20, number: 32, macroBar: 5, extras: 84, value: 24, line: 18, tab: 54 } as const
 
 const TABS: [LucideIcon, string][] = [
   [Calendar, 'Today'],
@@ -76,9 +76,6 @@ export function NutritionOpening({ day, onClose }: NutritionOpeningProps) {
                   <Text style={[TYPE.label, { color: colors.textSecondary }]}>{name}</Text>
                 </View>
               ))}
-            </View>
-            <View style={styles.meal}>
-              <Text style={[TYPE.mid, { color: colors.textPrimary }]}>Breakfast</Text>
             </View>
           </View>
         ) : null}
@@ -135,7 +132,6 @@ const styles = StyleSheet.create({
   extras: { marginTop: 24, paddingVertical: 6, borderTopWidth: 1, borderBottomWidth: 1 },
   // The value and the line under it come below
   extra: { height: DAY.extras, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingBottom: DAY.value + DAY.line + 2 },
-  meal: { height: DAY.meal, justifyContent: 'center', paddingBottom: 2, marginTop: DAY.plan + 10 },
 
   tabs: { flexDirection: 'row', paddingHorizontal: 6 },
   tab: { flex: 1, height: DAY.tab, alignItems: 'center', justifyContent: 'center', gap: 4 },

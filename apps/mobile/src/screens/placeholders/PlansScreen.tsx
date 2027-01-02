@@ -35,7 +35,7 @@ import { SectionLabel } from '../../components/ui/SectionLabel'
 import { SkeletonBox } from '../../components/ui/SkeletonBox'
 import { WordTabs } from '../../components/ui/WordTabs'
 import { byDayOfWeek } from '../../lib/customPlans'
-import { groupProgramWeeks, programMetaLine } from '../../lib/programOverview'
+import { groupProgramWeeks, listedPrograms, programMetaLine } from '../../lib/programOverview'
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
 import type { AppStackParamList } from '../../navigation/types'
 
@@ -70,18 +70,11 @@ export function PlansScreen() {
   )
 
   // ── Programs ──
-  const hasNonAutoPrograms = useMemo(
-    () => programs.some((p: ProgramResource) => !p.is_auto_generated),
-    [programs],
-  )
-  const showProgramsTab = hasNonAutoPrograms || libraryPrograms.length > 0
+  const visiblePrograms = useMemo(() => listedPrograms(programs), [programs])
+  const showProgramsTab = visiblePrograms.length > 0 || libraryPrograms.length > 0
   // Mirror web: if Programs tab is hidden, force custom plans
   const effectiveTab: PlanType = showProgramsTab ? activeTab : 'customPlans'
 
-  const visiblePrograms = useMemo(
-    () => programs.filter((p: ProgramResource) => !p.is_auto_generated),
-    [programs],
-  )
   const activeProgram = useMemo(
     () => visiblePrograms.find((p: ProgramResource) => p.is_active) || null,
     [visiblePrograms],
@@ -212,10 +205,11 @@ export function PlansScreen() {
         key={program.id}
         name={program.name}
         meta={weeks.length > 0 ? programMetaLine(program, weeks) : program.duration_weeks ? `${program.duration_weeks} weeks` : undefined}
-        description={program.description || 'Structured program from your library'}
+        description={program.is_auto_generated ? undefined : program.description || 'Structured program from your library'}
         cover={program.cover_image}
         onPress={() => navigation.navigate('ProgramDetail', { programId: program.id })}
-        onMenu={() => setProgramSheet(program)}
+        // The personalized plan is remade on Home, and never deleted
+        onMenu={program.is_auto_generated ? undefined : () => setProgramSheet(program)}
       >
         {program.is_active && weeks.length > 0 && (
           <View style={styles.weekBar}>
@@ -304,7 +298,9 @@ export function PlansScreen() {
               ) : (
                 inactivePrograms.map(renderProgram)
               )}
-              <Button label="Browse Library" onPress={() => navigation.navigate('ProgramLibrary')} style={styles.library} />
+              {libraryPrograms.length > 0 && (
+                <Button label="Browse Library" onPress={() => navigation.navigate('ProgramLibrary')} style={styles.library} />
+              )}
             </>
           ))}
       </ScrollView>

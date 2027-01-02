@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native'
 import { useSharedValue } from 'react-native-reanimated'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { SessionExerciseDetail } from '@fit-nation/shared'
 import { ExerciseStripStill } from './ExerciseNavTabs'
 import { SlowSign } from './SlowSign'
@@ -25,13 +25,15 @@ interface WorkoutOpeningProps {
  * sets come up.
  */
 export function WorkoutOpening({ exercises, image, sizes, onCancel }: WorkoutOpeningProps) {
+  const { top } = useSafeAreaInsets()
   const elapsedSV = useSharedValue(0)
   const first = exercises[0]?.session_exercise.exercise
 
   return (
     <>
       <WorkoutPhoto image={image} sizes={sizes} />
-      <SafeAreaView style={styles.fill} edges={['top']}>
+      {/* Not a SafeAreaView, for the same reason as in the live page it turns into. */}
+      <View style={[styles.fill, { paddingTop: top }]}>
         <WorkoutBar elapsedSV={elapsedSV} index={0} count={exercises.length} onCancel={onCancel} />
         <WorkoutHead sizes={sizes}>
           {first && (
@@ -46,7 +48,7 @@ export function WorkoutOpening({ exercises, image, sizes, onCancel }: WorkoutOpe
           )}
         </WorkoutHead>
         <SlowSign />
-      </SafeAreaView>
+      </View>
     </>
   )
 }

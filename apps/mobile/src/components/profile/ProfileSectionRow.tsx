@@ -11,7 +11,7 @@ interface ProfileSectionRowProps {
   onPress: () => void
   /** The last of a list, or a row on its own, needs no line under it. */
   last?: boolean
-  /** `danger`: in the error colour — the row that deletes the account. */
+  /** `danger`: in the error colour — the row that deletes the account, or something that still needs doing. */
   tone?: 'default' | 'danger'
   /** Pass false for a row that acts in place instead of opening a page (Log out). */
   chevron?: boolean

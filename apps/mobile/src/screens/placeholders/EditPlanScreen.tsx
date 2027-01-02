@@ -116,6 +116,7 @@ export function EditPlanScreen({ route, navigation }: Props) {
         message={`Are you sure you want to delete "${plan?.name}"? This will also delete all workouts in this plan.`}
         confirmLabel="Delete"
         destructive
+        leavesPage
         onConfirm={performDelete}
       />
     </>

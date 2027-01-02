@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native'
 import { ArrowUpDown, Eye, Trash2 } from 'lucide-react-native'
 import { Button } from '../ui/Button'
+import { swapRemoves } from '../../lib/swapRemoves'
 import { MenuRow } from '../ui/MenuRow'
 import { SlideUpSheet } from '../ui/SlideUpSheet'
 
@@ -36,11 +37,7 @@ export function ExerciseOptionsMenu({
         <MenuRow label="View Exercise" description="See instructions and video" icon={Eye} onPress={onView} />
         <MenuRow
           label="Swap Exercise"
-          description={
-            loggedSets > 0
-              ? `Also removes the ${loggedSets === 1 ? 'set' : `${loggedSets} sets`} you logged`
-              : 'Replace with another exercise'
-          }
+          description={swapRemoves(loggedSets) ?? 'Replace with another exercise'}
           icon={ArrowUpDown}
           onPress={onSwap}
         />

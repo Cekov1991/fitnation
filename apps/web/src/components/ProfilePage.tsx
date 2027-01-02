@@ -13,8 +13,10 @@ import {
   UNIT_OPTIONS,
 } from '@fit-nation/shared';
 import type { UnitSystem } from '@fit-nation/shared';
+import { useAuth } from '../hooks/useAuth';
 import { useInstallPrompt } from '../hooks/useInstallPrompt';
 import { createProfileSchema, ProfileFormData, failureOf, firstFieldError, DEFAULT_SPLIT_FOCUS, FITNESS_GOAL_OPTIONS, SPLIT_FOCUS_OPTIONS, TRAINING_EXPERIENCE_OPTIONS, WORKOUT_DURATION_OPTIONS } from '@fit-nation/shared';
+import { ConfirmEmailLine } from './ConfirmEmailLine';
 import { LoadingButton } from './ui';
 import { ProfilePageSkeleton } from './ProfilePageSkeleton';
 
@@ -31,6 +33,7 @@ export function ProfilePage({ onLogout }: ProfilePageProps) {
   const weightLabel = useWeightUnit();
   const heightLabel = useHeightUnit();
   const { isIOS } = useInstallPrompt();
+  const { setUser } = useAuth();
   const [unitError, setUnitError] = useState<string | null>(null);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [deletePassword, setDeletePassword] = useState('');
@@ -136,7 +139,7 @@ export function ProfilePage({ onLogout }: ProfilePageProps) {
   };
 
   const onSubmit = async (data: ProfileFormData) => {
-    await updateProfile.mutateAsync({
+    const { user } = await updateProfile.mutateAsync({
       name: data.name,
       email: data.email,
       fitness_goal: data.fitness_goal,
@@ -149,6 +152,8 @@ export function ProfilePage({ onLogout }: ProfilePageProps) {
       split_focus: data.split_focus,
       workout_duration_minutes: data.workout_duration_minutes ?? undefined,
     });
+    // A changed email isn't confirmed yet, and the line under it reads the signed-in user.
+    setUser(user);
   };
 
   // Sent on its own so the server re-formats the stored height/weight into the
@@ -249,6 +254,8 @@ export function ProfilePage({ onLogout }: ProfilePageProps) {
                       />
                     </div>
                     {errors.email && <p className="text-xs text-red-400 mt-1">{errors.email.message}</p>}
+                    {/* A new address starts from the beginning. */}
+                    <ConfirmEmailLine key={profile?.email} />
                   </div>
                 </div>
               </div>

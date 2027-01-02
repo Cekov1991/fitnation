@@ -7,7 +7,6 @@ import { PrivacyPolicyPage } from './components/PrivacyPolicyPage';
 import { SupportPage } from './components/SupportPage';
 import { ForgotPasswordPage } from './components/ForgotPasswordPage';
 import { ResetPasswordPage } from './components/ResetPasswordPage';
-import { EmailVerificationPage } from './components/EmailVerificationPage';
 import { AppDownloadPage } from './components/AppDownloadPage';
 import { StationPage } from './components/station/StationPage';
 import { StationExercisePage } from './components/station/StationExercisePage';
@@ -102,10 +101,9 @@ export function AppRoutes() {
             <ResetPasswordPage />
           </Route>
 
+          {/* The stop after sign-up is gone (back-end ADR-0016); the profile says what is still open */}
           <Route exact path="/verify-email">
-            <AuthGuard>
-              <EmailVerificationPage />
-            </AuthGuard>
+            <Redirect to="/profile" />
           </Route>
 
           {/* Onboarding moved to the app (ADR-0003); old links land on the gate */}

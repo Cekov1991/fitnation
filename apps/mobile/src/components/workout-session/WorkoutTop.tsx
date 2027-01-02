@@ -8,6 +8,7 @@ import { MoreVertical } from 'lucide-react-native'
 import { SCREEN } from '../../constants/layout'
 import { MOVE } from '../../constants/motion'
 import { useTheme } from '../../context/ThemeContext'
+import { useInOut, useKept } from '../../hooks/useInOut'
 import { glide } from '../../lib/glide'
 import { Big } from '../ui/Big'
 import { PageFade } from '../ui/PageFade'
@@ -20,17 +21,33 @@ interface WorkoutPhotoProps {
   takesOver?: boolean
 }
 
-/** The exercise's photo behind the top of the page, fading out into it. The next one fades in over it. */
+/**
+ * The exercise's photo behind the top of the page, fading out into it. The next
+ * one fades in over it. Before an exercise without one, the photo fades away
+ * and is taken off the page: without a source, `expo-image` clears the picture
+ * on Android, but on an iPhone it leaves the last one standing.
+ */
 export function WorkoutPhoto({ image, sizes, takesOver = false }: WorkoutPhotoProps) {
-  const [atOnce, setAtOnce] = useState(takesOver)
+  const hasPhoto = image != null
+  const [atOnce, setAtOnce] = useState(takesOver && hasPhoto)
+  const { there, at } = useInOut(hasPhoto)
+  // It goes as it was: an exercise without a photo has a lower top.
+  const last = useKept(hasPhoto, { photo: image, sizes })
   const { top } = useSafeAreaInsets()
   const { progress } = useReanimatedKeyboardAnimation()
   // With the keyboard up the sets come to the top, and stand on black.
-  const seen = useAnimatedStyle(() => ({ opacity: 1 - progress.value }))
+  const seen = useAnimatedStyle(() => ({ opacity: (1 - progress.value) * at.value }))
+  if (!there || last.photo == null) return null
   return (
-    <Animated.View pointerEvents="none" style={[styles.photo, { height: top + sizes.head + WORKOUT_TOP.photoBelow }, seen]}>
+    <Animated.View
+      pointerEvents="none"
+      // Goes as one picture: piece by piece, the photo would show through the black it ends in.
+      needsOffscreenAlphaCompositing={!hasPhoto}
+      renderToHardwareTextureAndroid={!hasPhoto}
+      style={[styles.photo, { height: top + last.sizes.head + WORKOUT_TOP.photoBelow }, seen]}
+    >
       <Image
-        source={image ? { uri: image } : null}
+        source={{ uri: last.photo }}
         style={styles.fill}
         contentFit="cover"
         contentPosition="top"
@@ -38,8 +55,8 @@ export function WorkoutPhoto({ image, sizes, takesOver = false }: WorkoutPhotoPr
         transition={atOnce ? 0 : MOVE.in.duration}
         onDisplay={atOnce ? () => setAtOnce(false) : undefined}
       />
-      {image && <PageFade kind="photoTop" />}
-      {image && <PageFade kind="photo" />}
+      <PageFade kind="photoTop" />
+      <PageFade kind="photo" />
     </Animated.View>
   )
 }

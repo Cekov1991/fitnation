@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
  * Structural guard for the subscription gate (finding #5, 2026-10-02): every
  * hand-over into the app goes through ./gate, and the watcher re-checks on
  * route changes, not only on entitlement changes. A bare `'Tabs'` destination
- * in a prerequisite screen is how a new user ended up on a Dashboard of 403s.
+ * in a screen before the gate is how a new user ended up on a Dashboard of 403s.
  */
 const HERE = dirname(fileURLToPath(import.meta.url))
 const read = (rel: string) => readFileSync(join(HERE, rel), 'utf8')
@@ -23,10 +23,11 @@ describe('the subscription gate decides every entry route', () => {
     expect(src).not.toMatch(/replace\('Tabs'\)/)
   })
 
-  it('EmailVerification hands over through entryRoute', () => {
+  // It was a stop on the way in until 1.0.16. Now it is a page over Profile, and only closes itself.
+  it('the email page hands nobody over', () => {
     const src = read('../screens/placeholders/EmailVerificationScreen.tsx')
-    expect(src).toMatch(/name: entryRoute\(user, has\(Entitlement\.AppAccess\)\)/)
-    expect(src).not.toMatch(/'Tabs'/)
+    expect(src).toMatch(/navigation\.goBack\(\)/)
+    expect(src).not.toMatch(/navigation\.(?:reset|replace)\(|'Tabs'|entryRoute/)
   })
 
   it('EntitlementWatcher re-checks on every navigation state change', () => {

@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { STACK_GAP } from '../../constants/layout'
 import { Button } from './Button'
@@ -11,6 +12,12 @@ interface ConfirmDialogProps {
   confirmLabel?: string
   cancelLabel?: string
   destructive?: boolean
+  /**
+   * For a yes that closes the page this stands on: it waits until the box is
+   * gone. An iPhone told to close both at once can drop the second, and the
+   * page stays behind as a picture on which nothing works.
+   */
+  leavesPage?: boolean
   onConfirm: () => void
 }
 
@@ -27,15 +34,24 @@ export function ConfirmDialog({
   confirmLabel = 'Confirm',
   cancelLabel = 'Cancel',
   destructive = false,
+  leavesPage = false,
   onConfirm,
 }: ConfirmDialogProps) {
+  // As it was at the tap: what it is about may be cleared by the time the box is gone.
+  const afterRef = useRef<(() => void) | null>(null)
   const handleConfirm = () => {
-    onConfirm()
+    if (leavesPage) afterRef.current = onConfirm
+    else onConfirm()
     onClose()
+  }
+  const handleClosed = () => {
+    const run = afterRef.current
+    afterRef.current = null
+    run?.()
   }
 
   return (
-    <SlideUpSheet visible={visible} onClose={onClose} title={title} titleSize="big" message={message}>
+    <SlideUpSheet visible={visible} onClose={onClose} onClosed={handleClosed} title={title} titleSize="big" message={message}>
       <View style={styles.buttons}>
         {destructive ? (
           <>

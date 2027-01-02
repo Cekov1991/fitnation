@@ -1,6 +1,6 @@
 import { useState, useCallback, useMemo, useEffect, useRef } from 'react'
 import { Keyboard, ScrollView, StyleSheet, View } from 'react-native'
-import { useReducedMotion } from 'react-native-reanimated'
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue } from 'react-native-reanimated'
 import { ArrowRight, ArrowUpDown, ChartLine, Play, Plus } from 'lucide-react-native'
 import {
   useLogSet,
@@ -16,7 +16,7 @@ import {
   formatWeight,
 } from '@fit-nation/shared'
 import { SCREEN } from '../../constants/layout'
-import { DEAF_MS } from '../../constants/motion'
+import { DEAF_MS, MOVE } from '../../constants/motion'
 import { useTheme } from '../../context/ThemeContext'
 import { BUTTON, Button, useButtonContentColor } from '../ui/Button'
 import { PILL, Pill } from '../ui/Pill'
@@ -33,6 +33,7 @@ import { scrollToShow } from './sessionMoves'
 import { ExerciseInfoSheet } from './ExerciseInfoSheet'
 import { WhyLine } from './WhyLine'
 import { SetOptionsMenu } from './SetOptionsMenu'
+import { useStableCallback } from '../../hooks/useStableCallback'
 import { useSetRows } from '../../hooks/useWorkoutRows'
 import { showToast } from '../../lib/toast'
 import type { SessionExerciseDetail } from '@fit-nation/shared'
@@ -56,6 +57,9 @@ const progressionChoices = new Map<string, ProgressionChoice>()
 /** The list of sets: where it starts on the page, and the air kept around what is scrolled into view. The rows stand on each other's lines. */
 const LIST = { top: 10, air: 10 } as const
 
+/** Two pictures: by then the phone has given the list its new height. */
+const ROOM_FIRST_MS = 34
+
 /** A set's place in the list, whatever it shows there. */
 const placeOfSet = (setNumber: number) => `set-${setNumber}`
 
@@ -74,7 +78,7 @@ interface ExercisePageProps {
   /** `nextSet`: the set after the rest, for the phone's alert. Null once this exercise is done. */
   onStartRest: (seconds: number, nextSet: string | null) => void
   onNext?: () => void
-  /** Another exercise in its place: offered beside Add Set until the first set is logged. */
+  /** Another exercise in its place: offered beside How-To. */
   onSwap: () => void
   /** The exercise's own page: how it went, or how it is done. */
   onOpenHistory: () => void
@@ -195,6 +199,20 @@ export function ExercisePage({
   const shownPlaceRef = useRef(nextPlace)
   const still = useReducedMotion()
 
+  // A set that was just added is still unfolding when the page scrolls to it,
+  // and a phone scrolls no further than the page is long at that moment: the
+  // card could end under the timer. So the list gets the height it will have
+  // first, for as long as that takes.
+  const contentRef = useRef(0)
+  const roomAhead = useSharedValue(0)
+  const listRoom = useAnimatedStyle(() => ({ minHeight: roomAhead.value }))
+  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([])
+  const stopTimers = () => {
+    timersRef.current.forEach(clearTimeout)
+    timersRef.current = []
+  }
+  useEffect(() => stopTimers, [])
+
   const showNext = (animated: boolean) => {
     const rest = nextPlace != null ? restsRef.current?.[nextPlace] : undefined
     if (!rest || pageHeight <= 0) return
@@ -205,7 +223,17 @@ export function ExercisePage({
       covered,
       air: LIST.air,
     })
-    if (to !== null) scrollRef.current?.scrollTo({ y: to, animated: animated && !still })
+    stopTimers()
+    roomAhead.value = 0
+    if (to === null) return
+    const scroll = () => scrollRef.current?.scrollTo({ y: to, animated: animated && !still })
+    if (to <= contentRef.current - pageHeight) return scroll()
+    roomAhead.value = Math.max(...Object.values(restsRef.current ?? {}).map((place) => place.bottom))
+    timersRef.current = [
+      setTimeout(scroll, ROOM_FIRST_MS),
+      // Unfolded by now: the list is that high by itself.
+      setTimeout(() => (roomAhead.value = 0), MOVE.in.duration + 300),
+    ]
   }
 
   const handleMeasured = (rests: Record<string, Rest>) => {
@@ -341,14 +369,21 @@ export function ExercisePage({
   // re-sequences the remaining sets' set_number after a delete.
   const canRemoveSet = setMenuSetNumber != null && targetSets > 1 && !isActiveSlotProvisional
 
+  const openEdit = (slot: (typeof slots)[number] | null | undefined) => {
+    // Still on its way to the server: it has no id there to change it by.
+    if (slot?.kind !== 'completed' || isProvisionalSetLogId(slot.setLogId)) return
+    setEditingLogId(slot.setLogId)
+    setEditWeight(slot.weight.toString())
+    setEditReps(slot.reps.toString())
+  }
+
   const handleEditFromMenu = () => {
-    if (activeSlot?.kind === 'completed') {
-      setEditingLogId(activeSlot.setLogId)
-      setEditWeight(activeSlot.weight.toString())
-      setEditReps(activeSlot.reps.toString())
-    }
+    openEdit(activeSlot)
     setSetMenuSetNumber(null)
   }
+
+  // A tap on a logged set's numbers. The same function for every draw, or each logged set would draw all rows again.
+  const handleEditSet = useStableCallback((setNumber: number) => openEdit(slots.find(s => s.setNumber === setNumber)))
 
   const handleSaveEdit = () => {
     // The menu already refuses to open an edit on a provisional row; this is
@@ -394,6 +429,14 @@ export function ExercisePage({
         <View style={styles.doors}>
           <Pill small label="History" icon={<ChartLine size={16} color={colors.textPrimary} />} onPress={onOpenHistory} />
           <Pill small label="How-To" icon={<Play size={16} color={colors.textPrimary} />} onPress={onOpenHowTo} />
+          {/* Also with sets logged, which go with a swap: the page it opens says so. */}
+          <Pill
+            small
+            label="Swap"
+            spoken="Swap Exercise"
+            icon={<ArrowUpDown size={16} color={colors.textPrimary} />}
+            onPress={onSwap}
+          />
         </View>
       ),
     },
@@ -461,6 +504,7 @@ export function ExercisePage({
             reps={slot.reps}
             allowWeightLogging={allowWeightLogging}
             weightUnit={weightUnit}
+            onEdit={handleEditSet}
             onOpenMenu={handleOpenSetMenu}
           />
         ),
@@ -506,12 +550,7 @@ export function ExercisePage({
       place,
       face: 'waiting',
       node: (
-        <PendingSetRow
-          setNumber={slot.setNumber}
-          allowWeightLogging={allowWeightLogging}
-          weightUnit={weightUnit}
-          onOpenMenu={handleOpenSetMenu}
-        />
+        <PendingSetRow setNumber={slot.setNumber} onOpenMenu={handleOpenSetMenu} />
       ),
     }
   })
@@ -523,22 +562,13 @@ export function ExercisePage({
       place: 'add',
       face: 'add',
       node: (
-        <View style={styles.adds}>
+        <View style={styles.add}>
           <Button
             variant="plain"
             label="Add Set"
             icon={<Plus size={BUTTON.md.icon} color={colors.primary} />}
             onPress={handleAddSet}
           />
-          {/* In sight while it costs nothing; later it is still in the exercise's menu, which says what goes with it. */}
-          {logged_sets.length === 0 && (
-            <Button
-              variant="plain"
-              label="Swap Exercise"
-              icon={<ArrowUpDown size={BUTTON.md.icon} color={colors.primary} />}
-              onPress={onSwap}
-            />
-          )}
         </View>
       ),
     })
@@ -583,14 +613,17 @@ export function ExercisePage({
       keyboardShouldPersistTaps="handled"
       // An iPhone would stop at the end the list has now, while it is still unfolding.
       scrollToOverflowEnabled
+      onContentSizeChange={(_, height) => {
+        contentRef.current = height
+      }}
       scrollEventThrottle={16}
       onScroll={(e) => {
         scrolledRef.current = e.nativeEvent.contentOffset.y
       }}
     >
-      <View style={styles.sets}>
+      <Animated.View style={[styles.sets, listRoom]}>
         <SoftList items={items} gap={0} stepping="open" onMeasured={handleMeasured} />
-      </View>
+      </Animated.View>
 
       <ExerciseInfoSheet visible={infoOpen} onClose={() => setInfoOpen(false)} detail={exerciseDetail} weightUnit={weightUnit} />
 
@@ -611,7 +644,7 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   sets: { paddingHorizontal: SCREEN.paddingX },
   // In line with the checks of the sets above.
-  adds: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 28, paddingLeft: 14, paddingVertical: 6 },
+  add: { flexDirection: 'row', paddingLeft: 14, paddingVertical: 6 },
   next: { paddingTop: 4 },
   doors: { flexDirection: 'row', flexWrap: 'wrap', gap: PILL.gap, paddingBottom: 4 },
 })

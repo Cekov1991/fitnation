@@ -4,12 +4,11 @@ import { gateRedirect, type GateUser } from './authGate';
 /**
  * ADR-0003: web onboarding moved to the app. A signed-in user who has not
  * onboarded is sent to the App Download Screen (/get-the-app), never to a
- * web onboarding flow. Everything else keeps the old AuthGuard order:
- * verify-email first, then the download gate, then the subscription gate.
+ * web onboarding flow. The download gate comes first, then the subscription
+ * gate. An email that isn't confirmed stops nobody (back-end ADR-0016).
  */
 
 const user = (overrides: Partial<NonNullable<GateUser>> = {}): GateUser => ({
-  email_verified_at: '2026-01-01T00:00:00Z',
   onboarding_completed_at: '2026-01-02T00:00:00Z',
   entitlements: ['app_access'],
   ...overrides,
@@ -20,12 +19,13 @@ describe('gateRedirect', () => {
     expect(gateRedirect(null, '/dashboard')).toBe('/login');
   });
 
-  it('sends an unverified user to verify-email, and renders it once there', () => {
-    expect(gateRedirect(user({ email_verified_at: null }), '/')).toBe('/verify-email');
-    expect(gateRedirect(user({ email_verified_at: null }), '/verify-email')).toBeNull();
+  it('does not ask for a confirmed email', () => {
+    const unconfirmed = { ...user()!, email_verified_at: null };
+    expect(gateRedirect(unconfirmed, '/')).toBeNull();
+    expect(gateRedirect({ ...unconfirmed, onboarding_completed_at: null }, '/')).toBe('/get-the-app');
   });
 
-  it('sends a verified, not-onboarded user to the app download screen', () => {
+  it('sends a not-onboarded user to the app download screen', () => {
     expect(gateRedirect(user({ onboarding_completed_at: null }), '/')).toBe('/get-the-app');
     expect(gateRedirect(user({ onboarding_completed_at: null }), '/onboarding')).toBe('/get-the-app');
     expect(gateRedirect(user({ onboarding_completed_at: null }), '/get-the-app')).toBeNull();
@@ -35,13 +35,8 @@ describe('gateRedirect', () => {
     expect(gateRedirect(user({ onboarding_completed_at: null, entitlements: [] }), '/')).toBe('/get-the-app');
   });
 
-  it('bounces an onboarded user off the download and verify screens', () => {
+  it('bounces an onboarded user off the download screen', () => {
     expect(gateRedirect(user(), '/get-the-app')).toBe('/');
-    expect(gateRedirect(user(), '/verify-email')).toBe('/');
-  });
-
-  it('a verified, not-onboarded user leaving verify-email goes to the download screen', () => {
-    expect(gateRedirect(user({ onboarding_completed_at: null }), '/verify-email')).toBe('/get-the-app');
   });
 
   it('keeps the subscription gate for onboarded users', () => {

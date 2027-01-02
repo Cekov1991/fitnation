@@ -254,8 +254,12 @@ export interface SessionTotals {
   hasBodyweight: boolean;
 }
 
-/** Partitioned by progression mode, which is server-owned: double progression is weighted, total reps is bodyweight. */
+/**
+ * What was done: an exercise without a logged set doesn't count. Partitioned by progression
+ * mode, which is server-owned: double progression is weighted, total reps is bodyweight.
+ */
 export function sessionTotals(session: SessionLike | null | undefined): SessionTotals {
+  const exercises = session?.exercises ?? [];
   const totals: SessionTotals = {
     exercisesCount: 0,
     totalSets: 0,
@@ -264,8 +268,9 @@ export function sessionTotals(session: SessionLike | null | undefined): SessionT
     hasWeighted: false,
     hasBodyweight: false,
   };
-  for (const detail of session?.exercises ?? []) {
+  for (const detail of exercises) {
     const { sets, volume, reps } = exerciseTotals(detail);
+    if (sets === 0) continue;
     totals.exercisesCount++;
     totals.totalSets += sets;
     if (detail.session_exercise.progression_mode === 'double_progression') {
@@ -275,6 +280,10 @@ export function sessionTotals(session: SessionLike | null | undefined): SessionT
       totals.hasBodyweight = true;
       totals.bodyweightReps += reps;
     }
+  }
+  // Nothing logged yet: the plan says whether the zero is volume or reps.
+  if (totals.totalSets === 0) {
+    totals.hasWeighted = exercises.some((detail) => detail.session_exercise.progression_mode === 'double_progression');
   }
   return totals;
 }

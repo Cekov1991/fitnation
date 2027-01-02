@@ -46,14 +46,17 @@ spellings of the same caption.
 | The page's main button, always on the screen | `ui/PageFooter` under the ScrollView |
 | A page to fill something in, with the button that saves it always in sight | `ui/FormPage` |
 | What is typed: a field, a password; a field that opens a list | `ui/Input` (in a form `ui/FormField`), `ui/PasswordInput`, `ui/SelectField` |
+| A 6-digit code from a mail | `ui/CodeInput`; what counts as the code in something pasted, in `lib/passwordCode` |
 | What went wrong with a form as a whole | `ui/FormError` |
 | A page on the way in: sign in, a new password, check your email | `ui/AuthPage` |
+| "Send Again in 57s" | `hooks/useCountdown`, which goes by the clock |
+| A page that opens with the keyboard | `hooks/useKeyboardOnArrival`: not in the middle of the slide |
 | On or off | `ui/Toggle` |
 | The three dots at the end of a row or a title | `ui/DotsButton` |
 | The picture of a program or routine | `ui/Cover` |
 | A plan or program on a page with several; a workout in it; how far someone is | `plans/PlanHead`, `plans/WorkoutLine`, `plans/WeekBar` |
 | An exercise in a workout being put together (drag, tap for its menu, swipe) | `exercises/ExerciseSwipeRow` in a `SortableList`, `exercises/exerciseActions`, `exercises/EditTargetsSheet` |
-| An exercise's own page, in the catalog and in a workout: video or photo, muscles, history | `exercises/ExercisePage` |
+| An exercise's own page, in the catalog and in a workout: video or photo (a big dumbbell without either), muscles, history | `exercises/ExercisePage` |
 | The muscles an exercise works, drawn in the gym's colors | `exercises/MuscleMap` (a muscle it doesn't know: the server's picture) |
 | Numbers from session to session | `exercises/HistoryChart` |
 | The search over a list of exercises | `exercises/SearchField` |
@@ -67,18 +70,17 @@ spellings of the same caption.
 | A screen of the start: first page, chat, sign-up, the climbing weight, the plan page | `start/StartScene`; sizes in `START`, movement in `start/motion.ts` |
 | A body weight picked on a ruler (the start chat; the Profile tab types it) | `start/WeightPicker` |
 | A settings row on Profile or the Account page: icon, title, summary (`tone="danger"` for Delete account) | `profile/ProfileSectionRow` |
-| The way into something as big as the page it is on (Nutrition) | `ui/DoorButton` |
 | The Profile hub's subscription status (plan or gym, renewal date, Manage Subscription / See Plans) | `profile/SubscriptionCard` |
 | An exercise with its thumbnail, name, second line, trailing control | `exercises/ExerciseRow` |
 | A row from an `ExerciseResource` in a FlatList | `exercises/ExerciseCard` (thin `ExerciseRow` wrapper) |
 | The Swap / Add button on a picker's row | `exercises/PickExerciseButton`; what a swap offers, and in which order, in `lib/swapCandidates.ts` |
 | The top of the live session: the exercise's photo, its name, the strip of small photos | `workout-session/WorkoutTop`, `ExerciseNavTabs`; how high it is in `topSizes.ts`. It folds away under the keyboard |
 | The open set (to log or to edit), the one surface on that page | `workout-session/SetBox` |
-| A number of a set with its − and + (weight, reps) — tappable for keyboard entry, suggestion as placeholder | `workout-session/StepperField` |
+| A number of a set with its − and + (weight, reps) — a tap selects it for the keyboard, and a suggestion stands in it as a real number | `workout-session/StepperField` |
 | Why today's weight is what it is: a line that always stands over the sets (with the Use / Keep choice), and the story behind it, also first in the exercise's history | `workout-session/WhyLine`, `ExerciseInfoSheet`, `TodayStory`; every word in `progressionCopy.ts` |
 | A subscription to choose on the payment page | `paywall/PlanChoice` |
 | Loading placeholder | `ui/SkeletonBox` |
-| Confirm before a destructive action | `ui/ConfirmDialog` |
+| Confirm before a destructive action | `ui/ConfirmDialog`; with `leavesPage` when the yes closes the page |
 | A menu at the bottom of the screen: it slides up, the backdrop only fades | `ui/SlideUpSheet` draws the surface, the title and the message; put `ui/MenuRow`s in it, or use `ui/ActionSheet`, `ui/OptionSheet`. What a tap leads to waits for `onClosed` (an iPhone shows one pop-up at a time) |
 | Delete the account (a bottom sheet confirmed by typing DELETE, never a password) | `profile/DeleteAccountSheet`; copy in `profile/deleteAccountCopy.ts` |
 | Drag-to-reorder list, swipe actions | `ui/SortableList`, `ui/SwipeAction` |
@@ -165,8 +167,8 @@ goes to the edge, a list is photos and words on it, a figure is a big number
 with a quiet word under it. Between parts: `SectionHeader`'s room, or nothing.
 
 `bgSurface` stays only where it says "you can touch this" or "this lies over
-the page": the open set, menus and dialogs, pills, round buttons, fields, the
-way in to Nutrition. On such a surface the darker `bgElevated` is the pill or
+the page": the open set, menus and dialogs, pills, round buttons, fields.
+On such a surface the darker `bgElevated` is the pill or
 field (`onSurface`). A button, a word or a card has one solid colour: a gradient
 exists only as `PageFade`.
 
@@ -211,6 +213,9 @@ to ask for someone's weight.
   `ArrowLeft` is reserved for `ScreenHeader`.
 - Scroll bottom padding is `SCREEN.paddingBottom` (24) or, under a pinned footer,
   `SCREEN.paddingBottomWithFooter` (120). The old 36/40 values were drift.
+- An email that isn't confirmed stops nobody (backend ADR-0016). Profile has a red
+  line under the account while it is open, `EmailVerificationScreen` helps, and both
+  go by themselves. Never put a page in the way for it.
 - A file that uses `StyleSheet.create` keeps its static numbers there and applies
   theme colours inline: `style={[styles.row, { color: colors.textSecondary }]}`. A
   module-scope colour table becomes a function of `colors: AppColors`.

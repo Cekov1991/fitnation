@@ -31,14 +31,14 @@ export function AuthGuard({ children }: AuthGuardProps) {
     return <Redirect to={{ pathname: '/login', state: { from: location } }} />;
   }
 
-  // Verify-email → App Download Screen → subscription, decided in authGate.ts
+  // App Download Screen → subscription, decided in authGate.ts
   const redirect = gateRedirect(user, location.pathname);
   if (redirect) {
     return <Redirect to={redirect} />;
   }
   // The gate lets a prerequisite screen through only for the user who
   // belongs on it — render it and skip the active-session redirect below
-  if (['/verify-email', '/get-the-app', '/subscribe'].includes(location.pathname)) {
+  if (['/get-the-app', '/subscribe'].includes(location.pathname)) {
     return <>{children}</>;
   }
 

@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native'
 import * as Application from 'expo-application'
 import { useNavigation } from '@react-navigation/native'
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
-import { User, Ruler, Target, Dumbbell, LogOut, Building2, Utensils } from 'lucide-react-native'
+import { User, Ruler, Target, Dumbbell, LogOut, Building2, MailWarning } from 'lucide-react-native'
 import { privacyPolicy } from '@fit-nation/legal'
 import type { LucideIcon } from 'lucide-react-native'
 import {
@@ -20,7 +20,6 @@ import { useAuth } from '../../context/AuthContext'
 import { useTheme } from '../../context/ThemeContext'
 import { SCREEN } from '../../constants/layout'
 import { TYPE } from '../../constants/type'
-import { DoorButton } from '../../components/ui/DoorButton'
 import { Page } from '../../components/ui/Page'
 import { PageTitle } from '../../components/ui/ScreenHeader'
 import { SectionLabel } from '../../components/ui/SectionLabel'
@@ -35,7 +34,6 @@ import { PROFILE_SECTIONS } from '../../components/profile'
 import type { ProfileSectionKey } from '../../components/profile'
 import { grantPushPermission } from '../../lib/notifications'
 import { showsChangeGymLine } from '../../lib/changeGymLine'
-import { showsNutrition } from '../../lib/nutrition'
 import { usePushPermissionStatus } from '../../hooks/usePushPermissionStatus'
 import { Entitlement, useEntitlements } from '../../hooks/useEntitlements'
 import type { AppStackParamList } from '../../navigation/types'
@@ -55,7 +53,7 @@ const NOT_SET = 'Not set'
 export function ProfileScreen() {
   const { colors } = useTheme()
   const navigation = useNavigation<Nav>()
-  const { logout } = useAuth()
+  const { user, logout } = useAuth()
   const { data: profile, isLoading, isError, refetch } = useProfile()
   const updateNotificationSettings = useUpdateNotificationSettings()
   const { has, subscription } = useEntitlements()
@@ -164,28 +162,26 @@ export function ProfileScreen() {
         {/* One row per section; each opens its own edit page. */}
         <SectionLabel style={styles.first}>Your Details</SectionLabel>
         {SECTION_ROWS.map(({ key, icon }, index) => (
-          <ProfileSectionRow
-            key={key}
-            icon={icon}
-            title={PROFILE_SECTIONS[key].title}
-            summary={summaries[key]}
-            last={index === SECTION_ROWS.length - 1}
-            onPress={() => navigation.navigate('EditProfileSection', { section: key })}
-          />
-        ))}
-
-        {/* Nutrition (Deficit inside the app, app #113): only while the server
-            says this member can open it, fail-closed on a missing flag. */}
-        {showsNutrition(profile) && (
-          <View style={styles.door}>
-            <DoorButton
-              icon={Utensils}
-              title="Nutrition"
-              detail="Food, calories and weight"
-              onPress={() => navigation.navigate('Nutrition')}
+          <Fragment key={key}>
+            <ProfileSectionRow
+              icon={icon}
+              title={PROFILE_SECTIONS[key].title}
+              summary={summaries[key]}
+              last={index === SECTION_ROWS.length - 1}
+              onPress={() => navigation.navigate('EditProfileSection', { section: key })}
             />
-          </View>
-        )}
+            {/* Under the email it is about, until the link is tapped (backend ADR-0016). Nothing waits for it. */}
+            {key === 'account' && user?.email_verified_at === null && (
+              <ProfileSectionRow
+                tone="danger"
+                icon={MailWarning}
+                title="Confirm your email"
+                summary="Tap the link we sent you"
+                onPress={() => navigation.navigate('EmailVerification')}
+              />
+            )}
+          </Fragment>
+        ))}
 
         {/* Subscribing is one tap from here: without access, and through the
             Signup Trial, whose days left show here. A plan that exists is
@@ -263,7 +259,6 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: SCREEN.paddingX, paddingBottom: SCREEN.paddingBottom },
   loading: { gap: 16, paddingTop: SCREEN.paddingTop },
   first: { marginBottom: 0 },
-  door: { marginTop: 20 },
   part: { marginTop: 28, marginBottom: 4 },
   logOut: { marginTop: 20 },
   version: { ...TYPE.label, marginTop: 8 },

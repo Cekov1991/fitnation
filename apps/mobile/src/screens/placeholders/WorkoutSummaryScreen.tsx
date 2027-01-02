@@ -135,7 +135,7 @@ export function WorkoutSummaryScreen({ route, navigation }: Props) {
 
         <View style={styles.figures}>
           <Figure style={styles.half} value={duration} label="Duration" />
-          <Figure style={styles.half} value={String(exercises.length)} label="Exercises" />
+          <Figure style={styles.half} value={String(stats.exercisesCount)} label="Exercises" />
           <Figure style={styles.half} value={String(stats.totalSets)} label="Total Sets" />
           <Figure
             style={styles.half}
@@ -189,7 +189,7 @@ export function WorkoutSummaryScreen({ route, navigation }: Props) {
           }, null)
           const volume = loggedSets.reduce((sum: number, set: SetLogResource) => sum + set.weight * set.reps, 0)
           const sets = `${loggedSets.length} set${loggedSets.length === 1 ? '' : 's'} completed`
-          const best = isBodyweight ? `${totalReps} reps` : bestSet ? `${formatWeight(bestSet.weight)} ${weightUnit} × ${bestSet.reps}` : null
+          const best = !bestSet ? null : isBodyweight ? `${totalReps} reps` : `${formatWeight(bestSet.weight)} ${weightUnit} × ${bestSet.reps}`
 
           return (
             <LineRow

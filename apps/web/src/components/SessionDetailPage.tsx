@@ -49,7 +49,7 @@ export function SessionDetailPage({ sessionId, onBack }: SessionDetailPageProps)
   const formattedDuration = formatDuration(duration) || 'N/A';
 
   // The shared read model's totals — the same numbers the summary screen shows.
-  const { hasWeighted: hasWeightedExercises, weightedVolume: totalVolume, bodyweightReps: totalBodyweightReps } = sessionTotals(sessionData);
+  const { exercisesCount, hasWeighted: hasWeightedExercises, weightedVolume: totalVolume, bodyweightReps: totalBodyweightReps } = sessionTotals(sessionData);
 
   const handleResumeSession = () => {
     history.push(`/session/${sessionId}`);
@@ -188,7 +188,7 @@ export function SessionDetailPage({ sessionId, onBack }: SessionDetailPageProps)
                 >
                   <Dumbbell className="w-4 h-4 mb-1" style={{ color: 'var(--color-secondary)' }} />
                   <p className="text-lg font-bold" style={{ color: 'var(--color-text-primary)' }}>
-                    {sessionData.exercises.length}
+                    {exercisesCount}
                   </p>
                   <p className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
                     Exercises

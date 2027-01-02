@@ -122,15 +122,16 @@ export function SupportPage() {
               <p>
                 Download the Fit Nation app, tap <strong>Create account</strong>, fill in your name,
                 email, and password, then select the gym (partner) you belong to from the dropdown.
-                After registering, check your inbox for a verification email and tap the link inside.
-                You won't be able to access the full app until your email is verified.
+                We then send you an email with a button to confirm your address. You can start
+                training right away and tap it later: a confirmed email is how you get back in if you
+                ever forget your password. (Older versions of the app ask you to confirm it first.)
               </p>
 
-              <SubHeading>I didn't get my verification email.</SubHeading>
+              <SubHeading>I didn't get my confirmation email.</SubHeading>
               <p>
-                Check your spam or junk folder first. If it's not there, sign in with your new
-                credentials and tap <strong>Resend verification email</strong> on the verification
-                screen. The link expires after a period of time, so use the latest one you receive.
+                Check your spam or junk folder first. If it's not there, go to{' '}
+                <strong>Profile → Confirm your email</strong> in the app and tap{' '}
+                <strong>Send Again</strong>. The button in the email works for 7 days.
                 If you're still having trouble, email us at{' '}
                 <a href="mailto:support@fitnation.mk" style={{ color: 'var(--color-primary)' }}>
                   support@fitnation.mk
@@ -166,8 +167,8 @@ export function SupportPage() {
 
               <SubHeading>How do I change my email address?</SubHeading>
               <p>
-                Go to <strong>Profile → Edit profile</strong> and update the email field. You'll need
-                to verify the new address before it takes effect. If you have trouble, email{' '}
+                Go to <strong>Profile → Account</strong> and update the email field. We'll send a
+                link to the new address, so you can confirm it. If you have trouble, email{' '}
                 <a href="mailto:support@fitnation.mk" style={{ color: 'var(--color-primary)' }}>
                   support@fitnation.mk
                 </a>{' '}
@@ -378,9 +379,8 @@ export function SupportPage() {
               <SubHeading>The app won't sign me in.</SubHeading>
               <p>
                 First, double-check your email and password are correct. If you've forgotten your
-                password, use the <strong>Forgot password</strong> link on the sign-in screen. If
-                your email isn't verified, you'll need to complete verification before you can sign in.
-                If none of these apply, try force-quitting and reopening the app, or uninstalling and
+                password, use the <strong>Forgot password</strong> link on the sign-in screen.
+                If that doesn't help, try force-quitting and reopening the app, or uninstalling and
                 reinstalling. If the issue persists, email us with your device model and OS version.
               </p>
 

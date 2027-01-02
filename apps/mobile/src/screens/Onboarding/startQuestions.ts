@@ -11,7 +11,7 @@ import { planDays } from '../../lib/planShape'
  * In a sentence, *stars* mark the key words, drawn in the brand colour.
  */
 export type QuestionId = 'goal' | 'experience' | 'focus' | 'days' | 'minutes' | 'weight' | 'gender' | 'ping' | 'heard_from'
-/** The questions, then "Where should we save it?" for someone without an account. */
+/** The questions, then "Create your account" for someone without one. */
 export type StartStep = QuestionId | 'save'
 
 export interface Choice<V = string | number | boolean> {
@@ -97,8 +97,8 @@ export function sentences(step: StartStep, a: StartAnswers): string[] {
       return ['How much do you *weigh*? It sets your first weights.']
     case 'gender':
       return a.weight === undefined
-        ? ['No problem, you pick your own first weights. Are you *male or female*?']
-        : ['Are you *male or female*? Your first weights depend on this too.']
+        ? ["No problem, you pick your own first weights. What's your *gender*?"]
+        : ["What's your *gender*? It helps us get your first weights right."]
     case 'ping':
       return ['Can we *ping you* when your rest is over, and if you miss a few days?']
     case 'heard_from':
@@ -107,7 +107,7 @@ export function sentences(step: StartStep, a: StartAnswers): string[] {
         'Last question: where did you *hear about us*?',
       ]
     case 'save':
-      return ['Thanks! Your plan is ready to build.', 'Where should we *save it*?']
+      return ['Thanks! One last step.', "Create your *account* and we'll build your plan."]
   }
 }
 

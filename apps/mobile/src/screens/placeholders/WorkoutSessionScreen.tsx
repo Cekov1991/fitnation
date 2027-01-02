@@ -2,7 +2,7 @@ import { useRef, useState, useEffect, useCallback, useMemo } from 'react'
 import { AppState, StyleSheet, View, useWindowDimensions } from 'react-native'
 import type { NavigationAction } from '@react-navigation/native'
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Animated, { FadeIn, useAnimatedStyle, useSharedValue, useFrameCallback } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
 import { useKeepAwake } from 'expo-keep-awake'
@@ -21,7 +21,7 @@ import { PageOutline } from '../../components/workout-session/PageOutline'
 import { PageSlide, type Page } from '../../components/workout-session/PageSlide'
 import { SessionDock, sessionDockHeight } from '../../components/workout-session/SessionDock'
 import { RestTimer } from '../../components/workout-session/RestTimer'
-import { nextExerciseName } from '../../components/workout-session/afterRest'
+import { nextExercise, resumeIndex } from '../../components/workout-session/afterRest'
 import { aheadOf, landingIndex } from '../../components/workout-session/sessionMoves'
 import { WorkoutBar } from '../../components/workout-session/WorkoutBar'
 import { SlowSign } from '../../components/workout-session/SlowSign'
@@ -141,7 +141,9 @@ function useKnownExercises({ sessionId, templateId }: Props['route']['params']):
   return useState(() => {
     if (sessionId != null) {
       const session = queryClient.getQueryData(queryKeys.sessions.detail(Number(sessionId)))
-      return (session as { exercises?: SessionExerciseDetail[] } | undefined)?.exercises ?? []
+      const exercises = (session as { exercises?: SessionExerciseDetail[] } | undefined)?.exercises ?? []
+      // The first page only knows how a workout starts: one that goes on further down comes up without it.
+      return resumeIndex(exercises) === 0 ? exercises : []
     }
     const today = queryClient.getQueryData<TodayWorkoutResponse['data']>(queryKeys.sessions.today())
     return openingExercises(workout, today?.session)
@@ -169,7 +171,7 @@ function LiveWorkout({ sessionId, navigation, screenHeight }: LiveWorkoutProps) 
   const cancelWorkout = useCancelWorkout()
   const rows = useSessionRows(numericSessionId)
 
-  const [currentIndex, setCurrentIndex] = useState(0)
+  const [currentIndex, setCurrentIndex] = useState(() => resumeIndex(sessionData?.exercises ?? []))
 
   // Confirmation dialog state
   const [backInterceptAction, setBackInterceptAction] = useState<NavigationAction | null>(null)
@@ -284,16 +286,32 @@ function LiveWorkout({ sessionId, navigation, screenHeight }: LiveWorkoutProps) 
   }, [])
 
   // Read through a ref so handleStartRest keeps a stable identity for ExercisePage.
-  const nextExerciseNameRef = useRef<string | null>(null)
-  nextExerciseNameRef.current = nextExerciseName(exercises, safeIndex)
+  const aroundRef = useRef<{ here?: SessionExerciseDetail; next: SessionExerciseDetail | null }>({ next: null })
+  aroundRef.current = { here: currentExercise, next: nextExercise(exercises, safeIndex) }
+  // The exercise the rest leads to: the one the phone's notification is about.
+  const afterRestIdRef = useRef<number | null>(null)
 
   // 0013 R1: the OS-side alert is scheduled at rest start and cancelled on
   // every way a rest ends, so the phone interrupts the user even when locked.
   const handleStartRest = useCallback((seconds: number, nextSet: string | null) => {
+    const { here, next } = aroundRef.current
+    afterRestIdRef.current = (nextSet != null ? here : next)?.session_exercise.id ?? null
     setRestSeconds(seconds)
     setRestRunId(id => id + 1)
-    startRestAlert({ seconds, next: nextSet ?? nextExerciseNameRef.current })
+    startRestAlert({ seconds, next: nextSet ?? next?.session_exercise.exercise?.name ?? null })
   }, [])
+
+  // 0013 R13: who leaves the app during a rest comes back to that exercise.
+  // Turned on the way out, not on the tap: Android's notification can't say
+  // that it was tapped, and this way the page is there when the app opens.
+  useEffect(() => {
+    if (!isRestRunning) return
+    const sub = AppState.addEventListener('change', (state) => {
+      const index = exercises.findIndex((detail) => detail.session_exercise.id === afterRestIdRef.current)
+      if (state === 'background' && index !== -1) setCurrentIndex(index)
+    })
+    return () => sub.remove()
+  }, [isRestRunning, exercises])
 
   // Skip: the user is looking at the screen, so the OS alert is unwanted.
   const handleRestSkipped = useCallback(() => {
@@ -444,7 +462,7 @@ function LiveWorkout({ sessionId, navigation, screenHeight }: LiveWorkoutProps) 
     setCancelVisible(true)
   }, [])
 
-  /** The page closes with the tap; the server hears of it meanwhile. */
+  /** The page closes as soon as the question is gone; the server hears of it meanwhile. */
   const cancelAndLeave = (leave: () => void) => {
     isCleanExitRef.current = true
     cancelRestAlert()
@@ -475,12 +493,12 @@ function LiveWorkout({ sessionId, navigation, screenHeight }: LiveWorkoutProps) 
 
   if (isMissing) {
     return (
-      <SafeAreaView edges={['top']} style={[styles.fill, { backgroundColor: colors.bgBase }]}>
+      <View style={[styles.fill, { backgroundColor: colors.bgBase, paddingTop: topInset }]}>
         <ErrorState what="your workout" onRetry={() => refetch()} />
         <PageFooter>
           <Button label="Go Back" variant="secondary" onPress={() => navigation.goBack()} />
         </PageFooter>
-      </SafeAreaView>
+      </View>
     )
   }
 
@@ -539,7 +557,9 @@ function LiveWorkout({ sessionId, navigation, screenHeight }: LiveWorkoutProps) 
   return (
     <View style={[styles.fill, { backgroundColor: colors.bgBase }]}>
       {currentExercise && <WorkoutPhoto image={image} sizes={top} takesOver={!wasBlank} />}
-      <SafeAreaView style={styles.fill} edges={['top']}>
+      {/* Not a SafeAreaView: on an iPhone it measures itself here, and drawn while
+          the page still slides in it finds no top edge, and stays under the clock. */}
+      <View style={[styles.fill, { paddingTop: topInset }]}>
         <WorkoutBar
           elapsedSV={elapsedSV}
           index={safeIndex}
@@ -599,7 +619,7 @@ function LiveWorkout({ sessionId, navigation, screenHeight }: LiveWorkoutProps) 
             />
           )}
         </KeyboardAvoidingView>
-      </SafeAreaView>
+      </View>
 
       {/* The rest timer lives outside the page so it outlives an exercise
           switch; the Finish button comes once all sets are done. */}
@@ -646,6 +666,7 @@ function LiveWorkout({ sessionId, navigation, screenHeight }: LiveWorkoutProps) 
         confirmLabel="Cancel Workout"
         cancelLabel="Keep Going"
         destructive
+        leavesPage
         onConfirm={() => backInterceptAction && cancelAndLeave(() => navigation.dispatch(backInterceptAction))}
       />
 
@@ -657,6 +678,7 @@ function LiveWorkout({ sessionId, navigation, screenHeight }: LiveWorkoutProps) 
         confirmLabel="Cancel Workout"
         cancelLabel="Keep Going"
         destructive
+        leavesPage
         onConfirm={() => cancelAndLeave(() => navigation.goBack())}
       />
 
@@ -667,6 +689,7 @@ function LiveWorkout({ sessionId, navigation, screenHeight }: LiveWorkoutProps) 
         message="Are you sure you want to end this session?"
         confirmLabel="Finish"
         cancelLabel="Keep Going"
+        leavesPage
         onConfirm={performFinish}
       />
 

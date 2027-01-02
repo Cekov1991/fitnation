@@ -1,6 +1,9 @@
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import type { SessionExerciseDetail, SetLogResource } from '@fit-nation/shared'
-import { labelAfter, nextExerciseName, setLabel } from './afterRest'
+import { labelAfter, nextExercise, resumeIndex, setLabel } from './afterRest'
 
 const log = (set_number: number, weight: number, reps: number) => ({ set_number, weight, reps }) as SetLogResource
 
@@ -43,18 +46,58 @@ describe('labelAfter', () => {
   })
 })
 
-describe('nextExerciseName', () => {
+describe('nextExercise', () => {
   const done = (name: string) => detail(name, 1, [log(1, 40, 10)])
+  const nameAfter = (...args: Parameters<typeof nextExercise>) => nextExercise(...args)?.session_exercise.exercise?.name
 
   it('is the next unfinished exercise', () => {
-    expect(nextExerciseName([detail('Squat', 3), done('Row'), detail('Curl', 3)], 0)).toBe('Curl')
+    expect(nameAfter([detail('Squat', 3), done('Row'), detail('Curl', 3)], 0)).toBe('Curl')
   })
 
   it('goes back to one that was skipped', () => {
-    expect(nextExerciseName([detail('Squat', 3), detail('Row', 3), done('Curl')], 1)).toBe('Squat')
+    expect(nameAfter([detail('Squat', 3), detail('Row', 3), done('Curl')], 1)).toBe('Squat')
   })
 
   it('is null when only the current one was left', () => {
-    expect(nextExerciseName([done('Squat'), detail('Row', 3)], 1)).toBeNull()
+    expect(nextExercise([done('Squat'), detail('Row', 3)], 1)).toBeNull()
+  })
+})
+
+describe('resumeIndex', () => {
+  const set = (id: number, set_number = 1) => ({ ...log(set_number, 40, 10), id })
+
+  it('is the first exercise while nothing is logged', () => {
+    expect(resumeIndex([detail('Squat', 2), detail('Row', 2)])).toBe(0)
+    expect(resumeIndex([])).toBe(0)
+  })
+
+  it('is the exercise of the last logged set, also when one before it was left open', () => {
+    expect(resumeIndex([detail('Squat', 3, [set(1)]), detail('Row', 3), detail('Curl', 3, [set(2)])])).toBe(2)
+  })
+
+  it('is the next one when that exercise is done, as the notification says', () => {
+    expect(resumeIndex([detail('Squat', 2, [set(1), set(2, 2)]), detail('Row', 2), detail('Curl', 2)])).toBe(1)
+    expect(resumeIndex([detail('Squat', 2), detail('Row', 2, [set(1), set(2, 2)])])).toBe(0)
+  })
+
+  it('stays where it is when everything is done', () => {
+    expect(resumeIndex([detail('Squat', 1, [set(1)]), detail('Row', 1, [set(2)])])).toBe(1)
+  })
+})
+
+/** Source scan: the screen can't render in the node test environment. */
+describe('the exercise the notification names', () => {
+  const screen = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../../screens/placeholders/WorkoutSessionScreen.tsx'), 'utf8')
+
+  it('is where the app opens again after it was left during a rest', () => {
+    const start = screen.match(/const handleStartRest = useCallback\([\s\S]*?\n  \}, \[\]\)/)?.[0] ?? ''
+    // The same two, in the same order, for the page and for the words.
+    expect(start).toMatch(/afterRestIdRef\.current = \(nextSet != null \? here : next\)\?\.session_exercise\.id \?\? null/)
+    expect(start).toMatch(/startRestAlert\(\{ seconds, next: nextSet \?\? next\?\.session_exercise\.exercise\?\.name \?\? null \}\)/)
+    expect(screen).toMatch(/if \(state === 'background' && index !== -1\) setCurrentIndex\(index\)/)
+  })
+
+  it('is where the workout opens when the phone closed the app in between', () => {
+    expect(screen).toMatch(/useState\(\(\) => resumeIndex\(sessionData\?\.exercises \?\? \[\]\)\)/)
   })
 })

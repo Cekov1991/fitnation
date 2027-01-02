@@ -30,6 +30,17 @@ describe('the Profile hub', () => {
     expect(hub).not.toMatch(/label="Log Out"/)
   })
 
+  // Backend ADR-0016: nothing waits for a confirmed email, so this line is the only thing that says it is open.
+  it('says under the account that the email is not confirmed, and leads to the page that helps', () => {
+    expect(hub).toMatch(/\{key === 'account' && user\?\.email_verified_at === null && \(/)
+    expect(hub).toMatch(/title="Confirm your email"/)
+    expect(hub).toMatch(/navigation\.navigate\('EmailVerification'\)/)
+  })
+
+  it('a changed email reaches the whole app at once, so the line is there when the page closes', () => {
+    expect(account).toMatch(/const \{ user \} = await updateProfile\.mutateAsync\(pickSection\(section, draft\)\)\n\s+setUser\(user\)/)
+  })
+
   it('no longer deletes the account from the tab', () => {
     expect(hub).not.toMatch(/DeleteAccountSheet|Delete account|useDeleteAccount/)
   })
@@ -56,13 +67,10 @@ describe('the Profile hub', () => {
     expect(hub).toMatch(/To change gyms, contact support/)
   })
 
-  // App #113: Nutrition (Deficit inside the app) is a row on the tab, shown
-  // only while the server says so (fail-closed, ADR 0004), opening its own
-  // screen on the stack, so the tabs are hidden.
-  it('offers Nutrition only behind the server flag, as a row that opens its screen', () => {
-    expect(hub).toMatch(/\{showsNutrition\(profile\) && \(/)
-    expect(hub).toMatch(/title="Nutrition"/)
-    expect(hub).toMatch(/navigation\.navigate\('Nutrition'\)/)
+  // Home always shows the way to Nutrition (start-wiring.test.ts), so Profile
+  // has no second one. Its screen is on the stack, so the tabs are hidden.
+  it('leaves Nutrition to home', () => {
+    expect(hub).not.toMatch(/Nutrition/)
     expect(read('../../navigation/AppNavigator.tsx')).toMatch(/<Stack\.Screen\s+name="Nutrition"\s+component=\{NutritionScreen\}/)
   })
 

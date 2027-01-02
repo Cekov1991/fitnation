@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { leavingOf, movesOf, restsOf, withLeaving, type Spot } from './softListMoves'
 
 /** "done open waiting + add next" as the workout screen builds it. */
@@ -70,5 +73,12 @@ describe('where things come to rest', () => {
 
   it('has no answer until the last one is measured', () => {
     expect(restsOf(list('done open'), (spot) => (spot.face === 'open' ? undefined : height[spot.face]))).toBeNull()
+  })
+})
+
+describe('an item that is unfolding', () => {
+  it("is cut off without being squeezed: a phone says that what is in a closed 'hidden' box is 0 high", () => {
+    const list = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'SoftList.tsx'), 'utf8')
+    expect(list).toMatch(/cut: \{ overflow: 'scroll' \}/)
   })
 })

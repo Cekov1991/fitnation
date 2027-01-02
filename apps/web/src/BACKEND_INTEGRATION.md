@@ -154,7 +154,7 @@ POST /api/register
 ```
 *Public endpoint - No authentication required*
 
-Registers a new user under the specified partner. A verification email is sent immediately after registration. The `email_verified_at` field on `UserResource` will be `null` until the user clicks the verification link. The token is issued immediately so the app can display a "check your email" screen while optionally blocking access to protected features until verified.
+Registers a new user under the specified partner. A confirmation email is sent right after. `email_verified_at` on `UserResource` is `null` until the user opens the link in it. The token works at once and nothing waits for the confirmation: go straight on, and say in the profile that the email isn't confirmed yet. Throttled to 10 requests/minute.
 
 **Request Body:**
 ```typescript
@@ -218,8 +218,9 @@ interface ResendVerificationResponse {
 ```
 
 **Notes:**
-- Call `GET /api/user` after the user returns to the app from the verification link to check whether `email_verified_at` is now set.
-- The token issued at registration remains valid regardless of verification status.
+- The link works for 7 days. Changing the email with `PUT /api/profile` sends a new link to the new address by itself.
+- Call `GET /api/user` when the user comes back to check whether `email_verified_at` is now set.
+- The token issued at registration works whether or not the email is confirmed.
 
 ---
 
@@ -3122,15 +3123,15 @@ const registerResponse = await fetch('/api/register', {
 });
 const { token, user } = await registerResponse.json();
 
-// 4. Store the token and show a "check your email" screen
-// user.email_verified_at will be null at this point
+// 4. Store the token and go straight on: onboarding, then the home screen.
+//    user.email_verified_at is null at this point, and nothing waits for it.
 localStorage.setItem('auth_token', token);
 
-// 5. The user taps the verification link in their email, which opens a browser.
-//    The backend validates the link and shows a "Email Verified!" page.
-//    The user then returns to the app.
+// 5. The user opens the link in their email when they like, in a browser.
+//    The backend checks it and shows "Your email is confirmed", with a button
+//    back to the app on a phone.
 
-// 6. On next app open / after user returns, check email_verified_at
+// 6. Each time the app comes back into view, ask for the user again
 const headers = {
   'Authorization': `Bearer ${token}`,
   'Content-Type': 'application/json',
@@ -3139,10 +3140,8 @@ const headers = {
 const userResponse = await fetch('/api/user', { headers });
 const { user: freshUser } = await userResponse.json();
 
-if (freshUser.email_verified_at) {
-  // Proceed to onboarding / home screen
-} else {
-  // Show "waiting for verification" screen with option to resend
+if (!freshUser.email_verified_at) {
+  // The profile shows "Confirm your email", with a way to send the link again
 }
 ```
 

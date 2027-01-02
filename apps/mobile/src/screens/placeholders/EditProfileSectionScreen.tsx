@@ -52,7 +52,7 @@ export function EditProfileSectionScreen({ navigation, route }: AppScreenProps<'
   // Account only: the Subscription row and the Danger Zone (Delete account)
   // live on this page, so the Profile tab keeps a single, prominent way in —
   // subscribing.
-  const { logout } = useAuth()
+  const { logout, setUser } = useAuth()
   const deleteAccount = useDeleteAccount()
   const { subscription, has } = useEntitlements()
   const plan = subscriptionCopy(subscription, has(Entitlement.AppAccess))
@@ -111,10 +111,13 @@ export function EditProfileSectionScreen({ navigation, route }: AppScreenProps<'
     if (unit_system !== undefined) void handleUnitToggle(unit_system)
   }
 
-  // Whether an address is free is something only the server knows, so this one waits for it.
+  // Whether an address is free is something only the server knows, so this one waits for it. A new one
+  // isn't confirmed yet: the whole app hears it from here, and Profile shows its red line at once.
   async function saveWithEmail() {
     try {
-      await updateProfile.mutateAsync(pickSection(section, draft))
+      const { user } = await updateProfile.mutateAsync(pickSection(section, draft))
+      setUser(user)
+      showToast(`Saved. We sent a link to ${user.email} to confirm it.`, 'success')
       navigation.goBack()
     } catch (e) {
       // The message comes up by itself (App.tsx); here it stays under the field.

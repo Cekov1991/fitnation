@@ -16,6 +16,14 @@ export interface ProgramWeek {
   completedCount: number
 }
 
+/**
+ * The programs that are listed on Plans. Of the personalized plans only the one
+ * being followed: making a new one leaves the old ones behind, switched off.
+ */
+export function listedPrograms<P extends Pick<ProgramResource, 'is_auto_generated' | 'is_active'>>(programs: P[]): P[] {
+  return programs.filter((program) => !program.is_auto_generated || program.is_active)
+}
+
 export function isWorkoutCompleted(workout: Pick<WorkoutTemplateResource, 'last_completed_session_id'>): boolean {
   return workout.last_completed_session_id != null
 }

@@ -5,7 +5,7 @@ import { useTheme } from '../../context/ThemeContext'
 import { Input } from './Input'
 
 /** An `Input` for a password, with the eye that shows what was typed. */
-export function PasswordInput(props: Omit<ComponentProps<typeof Input>, 'leftIcon' | 'rightElement' | 'secureTextEntry'>) {
+export function PasswordInput(props: Omit<ComponentProps<typeof Input>, 'leftIcon' | 'rightElement' | 'secureTextEntry' | 'autoCapitalize'>) {
   const { colors } = useTheme()
   const [shown, setShown] = useState(false)
   const Icon = shown ? EyeOff : Eye
@@ -13,6 +13,8 @@ export function PasswordInput(props: Omit<ComponentProps<typeof Input>, 'leftIco
     <Input
       {...props}
       secureTextEntry={!shown}
+      // Else Android's keyboard makes the first letter a capital, and behind the dots nobody sees it.
+      autoCapitalize="none"
       leftIcon={<Lock color={colors.textMuted} size={18} />}
       rightElement={
         <TouchableOpacity

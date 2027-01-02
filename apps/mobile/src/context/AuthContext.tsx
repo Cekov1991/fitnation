@@ -4,7 +4,7 @@ import { hashKey, useQueryClient } from '@tanstack/react-query'
 import * as SecureStore from 'expo-secure-store'
 import { initAuth, setOnUnauthorized, setOnSubscriptionRequired, AUTH_TOKEN_KEY, authApi, queryKeys } from '@fit-nation/shared'
 import { GoogleSignin } from '@react-native-google-signin/google-signin'
-import type { UserResource } from '@fit-nation/shared'
+import type { AuthResponse, UserResource } from '@fit-nation/shared'
 import { useDeviceRegistration, clearLastDeviceRegistration } from '../hooks/useDeviceRegistration'
 import { identifyRevenueCatUser, logOutRevenueCat, revenueCatGrantsAppAccess } from '../lib/revenuecat'
 import { createSubscriptionRecovery } from '../lib/subscriptionRecovery'
@@ -28,6 +28,8 @@ interface AuthContextValue {
   isLoading: boolean
   login: (email: string, password: string) => Promise<void>
   loginWithSocial: (provider: 'google' | 'apple', token: string, name?: string) => Promise<void>
+  /** Sets a new password with the code from a mail, and signs in with it. */
+  loginWithCode: (data: { email: string; code: string; password: string }) => Promise<void>
   logout: () => Promise<void>
   setUser: (user: UserResource | null) => void
   /** Re-reads GET /api/user into the context and returns it, for callers that must route on the fresh answer. */
@@ -53,6 +55,7 @@ const AuthContext = createContext<AuthContextValue>({
   isLoading: true,
   login: async () => {},
   loginWithSocial: async () => {},
+  loginWithCode: async () => {},
   logout: async () => {},
   setUser: () => {},
   refreshUser: async () => null,
@@ -176,7 +179,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Refresh user when app returns to foreground (so email_verified_at updates automatically)
+  // Refresh the user when the app comes back: a tapped confirmation link, a purchase, a gym's change.
   useEffect(() => {
     const subscription = AppState.addEventListener('change', async (nextState: AppStateStatus) => {
       const prev = appStateRef.current
@@ -196,9 +199,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  async function login(email: string, password: string) {
-    const response = await authApi.login(email, password)
-    await SecureStore.setItemAsync(AUTH_TOKEN_KEY, response.token)
+  async function signIn({ token }: AuthResponse) {
+    await SecureStore.setItemAsync(AUTH_TOKEN_KEY, token)
     // Re-fetch after the token is stored — the login response may omit fields
     // like onboarding_completed_at that the navigation logic depends on.
     const { user: fullUser } = await authApi.getCurrentUser()
@@ -206,12 +208,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await identifyRevenueCatUser(String(fullUser.id))
   }
 
+  async function login(email: string, password: string) {
+    await signIn(await authApi.login(email, password))
+  }
+
   async function loginWithSocial(provider: 'google' | 'apple', token: string, name?: string) {
-    const response = await authApi.socialLogin({ provider, token, name })
-    await SecureStore.setItemAsync(AUTH_TOKEN_KEY, response.token)
-    const { user: fullUser } = await authApi.getCurrentUser()
-    setUser(fullUser)
-    await identifyRevenueCatUser(String(fullUser.id))
+    await signIn(await authApi.socialLogin({ provider, token, name }))
+  }
+
+  async function loginWithCode(data: { email: string; code: string; password: string }) {
+    await signIn(await authApi.redeemPasswordCode(data))
   }
 
   // One run at a time: a second tap while the first is in flight joins it
@@ -260,7 +266,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, loginWithSocial, logout, setUser, refreshUser, backendRefused, liftBackendRefusal }}>
+    <AuthContext.Provider value={{ user, isLoading, login, loginWithSocial, loginWithCode, logout, setUser, refreshUser, backendRefused, liftBackendRefusal }}>
       {children}
     </AuthContext.Provider>
   )

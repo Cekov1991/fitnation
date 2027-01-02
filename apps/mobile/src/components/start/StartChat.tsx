@@ -30,7 +30,7 @@ interface StartChatProps {
   onAnswered: (answers: StartAnswers) => void
   /** Back at the first question. Without it there is nowhere to go back to. */
   onLeave?: () => void
-  /** For someone without an account: what stands under "Where should we save it?", after `delay`. */
+  /** For someone without an account: what stands under "Create your account…", after `delay`. */
   saveStep?: (delay: number) => ReactNode
 }
 
