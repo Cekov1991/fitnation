@@ -31,6 +31,9 @@
           }
         }
       }
+    },
+    "patchedDependencies": {
+      "react-native-svg@15.15.5": "patches/react-native-svg@15.15.5.patch"
     }
   },
   "devDependencies": {
